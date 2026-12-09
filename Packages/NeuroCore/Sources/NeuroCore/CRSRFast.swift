@@ -25,19 +25,17 @@ public struct FastItem: Identifiable, Hashable, Codable, Sendable {
     public let guide: HelpGuide
 }
 
-/// CRSR-FAST content.
+/// CRSR-FAST content, from the CRSR-FAST Administration and Scoring Manual (Bodien & Giacino;
+/// Supplementary Information 1 to Bodien et al., Ann Neurol 2023) – read and verified 2026-12-09.
 ///
-/// SOURCES AND KNOWN GAPS (also listed in docs/CLINICAL_LOGIC.md):
-/// - Item set, binary output, 1-minute baseline observation, stop rule ("administered in order until a
-///   scoreable response is elicited", spontaneous behaviours creditable), resting posture and confounders:
-///   Bodien 2023 (verified).
-/// - Order and MCS−/MCS+/eMCS marking of each item: CRSR-FAST record form (Bodien 2023, Figure 1):
-///   command following (MCS+) → fixation/visual pursuit (MCS−) → automatic motor (MCS−) →
-///   localisation to noxious stimulation (MCS−) → intelligible expression (MCS+); supplementary:
-///   functional object use (eMCS), functional accurate communication (eMCS), non-functional intentional
-///   communication (MCS+). The form's response grid (8/8/2/4/2/4/6/1 cells) matches CRS-R trial counts.
-/// - Per-item stimuli/trials/criteria: taken from the full CRS-R 2020 manual for the same behaviour.
-///   NOT VERIFIED against the CRSR-FAST v1 manual, which may use abbreviated trial counts.
+/// General rules (manual, Administration Guidelines 1–13):
+/// - Before: review confounders, lift sedation when possible, observe spontaneous behaviour for 1 minute,
+///   give the Arousal Facilitation Protocol (AFP) if eyes closed / underaroused.
+/// - Items in the order of the record form; 10-s response window; score only clearly discernible responses.
+/// - Stop as soon as the first behavioural sign of consciousness is detected, EXCEPT that the
+///   command-following item is always administered.
+/// - Suspected auditory impairment: re-administer command following and intelligible speech in writing.
+/// - After: assign a Test Completion Code and record confounders.
 public enum CRSRFast {
     public static let baselineObservationSeconds = 60
 
@@ -46,65 +44,64 @@ public enum CRSRFast {
         title: "Reproducible movement to command",
         sign: .mcsPlus, creditableIfSpontaneous: false,
         guide: HelpGuide(
-            materials: ["Two common objects (e.g. cup, comb) if using object-related commands"],
+            materials: ["Two common objects for object-related commands (optional)"],
             howToElicit: [
-                "First observe 1 minute: note how often the patient spontaneously does the movement you plan to ask for (baseline).",
-                "Choose a movement the patient can physically do: e.g. 'Look at the ceiling', 'Stick out your tongue', 'Open your mouth', 'Move your [limb]', or 'Touch the [object]'.",
-                "Give the command clearly, once, and wait up to 10 seconds. Repeat for 4 trials of the same command.",
-                "Leave a short pause between trials; do not touch or move the limb you are testing."
+                "ALWAYS administer this item, even if other signs of consciousness have already been seen.",
+                "Select at least 2 commands of different types: eye movement, limb movement, or oral movement/vocalisation.",
+                "Examples – eye: 'Look at the [object]', 'Look away from me', 'Look up at the ceiling'; limb: 'Take the [object]', 'Kick the [object]', 'Touch your nose', 'Move your [body part]'; oral: 'Stick out your tongue', 'Say ah'.",
+                "Give each command over 4 trials at 10-second intervals, using the same command for all 4 trials of that type.",
+                "If hearing impairment is suspected, repeat using written commands."
             ],
             whatCounts: [
-                "Clear, accurate response within 10 s on at least 3 of 4 trials of one command (CRS-R Auditory 3).",
-                "The response must be clearly more frequent than at baseline."
+                "At least 3 clearly discernible and accurate responses over 4 trials of either type of command.",
+                "Response must occur within 10 s; later responses are noted but not scored."
             ],
             pitfalls: [
-                "Reflex grasp is not command following: use 'let go' or a non-grasp command.",
-                "Eye closure/opening can be spontaneous; prefer commands that are rare at baseline.",
-                "Check hearing aids, language, and that the patient is not paralysed or deeply sedated."
+                "Choose movements that are rare at rest; a frequent spontaneous movement is not a response.",
+                "Reflex grasp is not command following.",
+                "Score only clearly discernible responses: if in doubt, it is absent."
             ],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual", "giacino2002"]))
+            referenceIDs: ["crsrFastManual", "bodien2023", "giacino2002"]))
 
     public static let visual = FastItem(
         id: "fast.visual", order: 2, kind: .core,
-        title: "Visual fixation or visual pursuit",
-        sign: .mcsMinus, creditableIfSpontaneous: true,
+        title: "Fixation / visual pursuit",
+        sign: .mcsMinus, creditableIfSpontaneous: false,
         guide: HelpGuide(
-            materials: ["Hand mirror", "Brightly coloured object"],
+            materials: ["Hand-held mirror"],
             howToElicit: [
-                "Fixation: hold a bright object 15–20 cm in front of the face, then move it rapidly to the upper, lower, left and right fields (4 trials).",
-                "Pursuit: hold a mirror 10–15 cm from the face and slowly move it 45° left and right, up and down (2 trials each direction).",
-                "If no pursuit with both eyes, repeat with one eye covered (eye patch) – strabismus or diplopia may prevent binocular pursuit."
+                "Hold the mirror 4–6 inches (10–15 cm) directly in front of the face and ask the patient to look at it.",
+                "Move the mirror slowly 45° to the right and hold it there for at least 2 seconds.",
+                "Repeat to the left of midline, above midline and below midline.",
+                "Do the whole sequence twice."
             ],
             whatCounts: [
-                "Fixation: eyes move to the new target and hold for > 2 s, on at least 2 trials (CRS-R Visual 2).",
-                "Pursuit: eyes follow the mirror through 45° without losing fixation on 2 occasions in any direction (CRS-R Visual 3)."
+                "Visual pursuit: the eyes follow the mirror for 45° without losing fixation on 2 occasions in any direction.",
+                "Visual fixation: the eyes leave the initial point and re-fixate on the new location for at least 2 s, on at least 2 episodes."
             ],
             pitfalls: [
                 "Roving or nystagmoid eye movements are not pursuit.",
-                "A mirror (own face) elicits pursuit more often than an object: always use it.",
-                "Check for cortical blindness, ptosis, oculomotor palsy."
+                "Check for ptosis, oculomotor palsy, cortical blindness (completion code 2.1)."
             ],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual"]))
+            referenceIDs: ["crsrFastManual", "bodien2023"]))
 
     public static let automaticMotor = FastItem(
         id: "fast.automatic", order: 3, kind: .core,
         title: "Automatic motor response",
         sign: .mcsMinus, creditableIfSpontaneous: true,
         guide: HelpGuide(
-            materials: ["Spoon (for patients with limited limb movement)"],
             howToElicit: [
-                "Watch for spontaneous automatic behaviours during the whole exam: scratching the nose, pulling the sheet, grabbing the bed rail, touching the tube.",
-                "If none: 'Show me how to wave' (while you wave) alternated with 'Do not move at all, just hold still' – 4 trials.",
-                "Limited limb movement: hold a spoon near the lips, 'Open your mouth' alternated with 'Do not move'."
+                "There is no test procedure: observe throughout the examination (baseline included).",
+                "Automatic motor behaviours are complex, over-learned movement sequences triggered by the environment, e.g. scratching the nose, grasping the bed rail, pulling tubes/lines, picking up objects."
             ],
             whatCounts: [
-                "At least 2 clearly non-reflexive automatic episodes (e.g. waving back or opening the mouth on trials 2 and 4) (CRS-R Motor 5)."
+                "At least 2 episodes observed during the examination, each clearly different from a reflexive response."
             ],
             pitfalls: [
-                "Tremor, myoclonus, posturing, chewing or teeth grinding are reflexive: do not credit.",
-                "Pulling at lines and tubes counts only if clearly purposeful and not a reaction to discomfort."
+                "Grasp reflex, tremor, myoclonus, posturing, chewing are reflexive: do not score.",
+                "Restlessness or agitation alone is not an automatic motor sequence."
             ],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual"]))
+            referenceIDs: ["crsrFastManual", "bodien2023"]))
 
     public static let localization = FastItem(
         id: "fast.localization", order: 4, kind: .core,
@@ -112,99 +109,121 @@ public enum CRSRFast {
         sign: .mcsMinus, creditableIfSpontaneous: false,
         guide: HelpGuide(
             howToElicit: [
-                "Check the chart and with the nurse for lines, fractures and skin lesions at the stimulation site.",
-                "Extend all four limbs; record the resting posture.",
-                "Squeeze a finger or toe for at least 5 s, 2 trials on each side (4 trials)."
+                "Check for lines, fractures, contusions or skin lesions at the site first.",
+                "Squeeze a finger or toe between your thumb and index finger as hard as possible for about 5 s.",
+                "2 trials on each side (4 trials). If limb range of motion is restricted, stimulate another region, e.g. chest or thigh."
             ],
             whatCounts: [
-                "The NON-stimulated limb moves to and contacts the stimulated body part (or the examiner's hand) on at least 2 of 4 trials (CRS-R Motor 3)."
+                "The NON-stimulated limb locates and contacts the stimulated body part or the examiner's hand on at least 2 of 4 trials.",
+                "May also be scored from what you see during the Arousal Facilitation Protocol."
             ],
             pitfalls: [
-                "Withdrawal of the stimulated limb is NOT localisation.",
-                "Flexion posturing can bring the hand near the stimulus: look for a goal-directed trajectory and contact.",
-                "Spasticity/contractures (resting posture) can limit this item: record them."
+                "Withdrawal of the stimulated limb is not localisation.",
+                "Flexion posturing can bring the hand near the stimulus: require a goal-directed movement and contact."
             ],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual"]))
+            referenceIDs: ["crsrFastManual", "bodien2023"]))
 
     public static let intelligibleExpression = FastItem(
         id: "fast.verbal", order: 5, kind: .core,
         title: "Intelligible expression",
         sign: .mcsPlus, creditableIfSpontaneous: true,
         guide: HelpGuide(
-            materials: ["Pen and paper or alphabet board (non-intubated or tracheostomy with speaking valve)"],
+            materials: ["Pen and paper or alphabet board (optional)"],
             howToElicit: [
-                "Say 'I would like to hear your voice'. Ask questions such as 'What is your name?', 'How are you?', and show an object 'What is this?'.",
-                "Wait about 10 s between prompts. Spontaneous intelligible words heard at any time also count."
+                "Say: 'I would like to hear your voice.'",
+                "Give each prompt twice: 'The opposite of up is ___?' and 'The colour of grass is ___?'",
+                "If hearing impairment is suspected, present the prompts in writing."
             ],
             whatCounts: [
-                "Each word must contain at least one consonant-vowel-consonant sequence ('mom' yes, 'ma' no).",
-                "At least two different intelligible words (CRS-R Oromotor/Verbal 3). Writing or an alphabet board is acceptable."
+                "Each verbalisation has at least one consonant-vowel-consonant triad ('mom' yes, 'ma' no).",
+                "Two different words documented by the examiner; they need not be accurate but must be fully intelligible.",
+                "Mouthing, writing or alphabet board are acceptable.",
+                "Spontaneous words at any time during the assessment that meet these criteria are also scored."
             ],
             pitfalls: [
-                "Intubated patients usually cannot score this item: rely on other items, do not conclude 'not conscious' from it.",
-                "Moaning or reflexive vocalisation does not count."
+                "A repeated word-like sound is not two words.",
+                "Intubated patients may still mouth or write words."
             ],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual"]))
+            referenceIDs: ["crsrFastManual", "bodien2023"]))
 
     // MARK: Supplementary items
 
     public static let functionalObjectUse = FastItem(
         id: "fast.objectUse", order: 6, kind: .supplementary,
         title: "Functional object use",
-        sign: .emergence, creditableIfSpontaneous: true,
+        sign: .emergence, creditableIfSpontaneous: false,
         guide: HelpGuide(
-            materials: ["Two common objects (comb, cup, toothbrush)"],
+            materials: ["Two common objects (e.g. comb, cup)"],
             howToElicit: [
-                "Place an object in the patient's hand: 'Show me how to use a [object]'.",
-                "2 trials per object, 2 objects (4 trials)."
+                "Place one object in the hand: 'Show me how to use a [object]'. Then the second object, same instruction.",
+                "Repeat with the same objects: 2 trials per object, 4 trials in total."
             ],
-            whatCounts: [
-                "Movements consistent with the object's function on all 4 trials (e.g. comb brought to the head) (CRS-R Motor 6)."
-            ],
-            pitfalls: ["If the patient cannot hold the object because of weakness, do not score: document it."],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual"]))
+            whatCounts: ["Movements generally compatible with each object's function (e.g. comb on or near the head) on all 4 trials."],
+            pitfalls: ["If the patient cannot hold the object because of neuromuscular involvement, note it and do not score the item."],
+            referenceIDs: ["crsrFastManual", "bodien2023"]))
+
+    /// Situational orientation questions of the CRSR-FAST Communication Assessment Protocol.
+    public static let situationalQuestionsVisual = [
+        "Am I touching my ear right now? (touch nose)",
+        "Am I touching my nose right now? (touch nose)",
+        "Am I touching my ear right now? (touch ear)",
+        "Am I touching my ear right now? (touch nose)",
+        "Am I touching my nose right now? (touch ear)",
+        "Am I touching my ear right now? (touch ear)"
+    ]
+    public static let situationalQuestionsAuditory = [
+        "Am I clapping my hands right now? (do not clap)",
+        "Am I clapping my hands right now? (clap)",
+        "Am I clapping my hands right now? (clap)",
+        "Am I clapping my hands right now? (do not clap)",
+        "Am I clapping my hands right now? (clap)",
+        "Am I clapping my hands right now? (do not clap)"
+    ]
 
     public static let functionalCommunication = FastItem(
         id: "fast.functionalComm", order: 7, kind: .supplementary,
-        title: "Functional, accurate communication",
+        title: "Functional: accurate communication",
         sign: .emergence, creditableIfSpontaneous: false,
         guide: HelpGuide(
             howToElicit: [
-                "Establish a yes/no code first (verbal, nod, thumbs-up, eye blink) and check the patient can produce both.",
-                "Ask 6 situational orientation questions, e.g. 'Am I touching my ear?' (while you do or don't), 'Am I clapping my hands?'."
-            ],
-            whatCounts: ["Clear AND accurate response within 10 s on all 6 questions (CRS-R Communication 2)."],
-            pitfalls: ["Use the visual set if hearing is impaired; one repetition per question is allowed."],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual"]))
+                "Administer only if there is command following or spontaneous yes/no responses.",
+                "Ask the 6 situational orientation questions (visual set, auditory set, or both):"
+            ] + situationalQuestionsVisual.map { "Visual – \($0)" } + situationalQuestionsAuditory.map { "Auditory – \($0)" },
+            whatCounts: ["Clearly discernible and accurate responses within 10 s on all 6 questions of the visual or auditory set."],
+            pitfalls: ["Agree the yes/no code (words, nod/shake, thumbs-up) before starting."],
+            referenceIDs: ["crsrFastManual", "bodien2023"]))
 
     public static let intentionalCommunication = FastItem(
         id: "fast.intentionalComm", order: 8, kind: .supplementary,
-        title: "Non-functional intentional communication",
-        sign: .mcsPlus, creditableIfSpontaneous: true,
+        title: "Non-functional: intentional communication",
+        sign: .mcsPlus, creditableIfSpontaneous: false,
         guide: HelpGuide(
-            howToElicit: ["Use the same 6 situational questions as above."],
+            howToElicit: ["Use the same 6 situational orientation questions."],
             whatCounts: [
-                "A clear communicative response (yes/no gesture, nod, thumbs-up) within 10 s on at least 2 of 6 questions, regardless of accuracy (CRS-R Communication 1)."
+                "A clearly discernible communicative response (head nod/shake, thumbs-up) within 10 s on at least 2 of 6 questions, irrespective of accuracy.",
+                "The response must occur more often after verbal prompts (questions) than after non-specific auditory stimulation (e.g. hand clapping)."
             ],
-            pitfalls: ["Spontaneous head movements are frequent: compare with baseline."],
-            referenceIDs: ["crsrManual2020", "bodien2023", "crsrFastManual"]))
+            pitfalls: ["Frequent spontaneous head movements: compare with the clapping control."],
+            referenceIDs: ["crsrFastManual", "bodien2023"]))
 
     public static let coreItems = [commandFollowing, visual, automaticMotor, localization, intelligibleExpression]
     public static let supplementaryItems = [functionalObjectUse, functionalCommunication, intentionalCommunication]
     public static let allItems = coreItems + supplementaryItems
 
-    /// Arousal facilitation protocol (CRS-R 2020 manual), used when eyes close or responsiveness stops
-    /// for about 1 minute during the exam.
+    /// Arousal Facilitation Protocol (CRSR-FAST manual).
     public static let arousalFacilitation = HelpGuide(
         howToElicit: [
-            "Start when the eyelids stay closed or the patient stops responding for about 1 minute.",
-            "Check for IV lines, local injuries or other contraindications first.",
-            "Apply deep pressure: firmly squeeze and roll the muscles of the face, neck, shoulder and sternocleidomastoid on one side, 3–4 times, from face to neck.",
+            "Give it any time the eyes close for ≥ 3 s and/or there is no behavioural response to verbal and tactile stimuli.",
+            "First confirm there are no internal lines, local injuries (fractures, contusions, pressure sores) or systemic complications.",
+            "Deep pressure on one side to the face, neck and shoulder: grasp the muscle firmly at its base between thumb and forefinger and roll it back and forth 3–4 times.",
             "Repeat on the other side, then resume the exam."
         ],
-        whatCounts: ["Purpose is to prolong sustained eye opening, not to score a response."],
-        pitfalls: ["Do not continue testing a patient with eyes closed: responses are much less likely."],
-        referenceIDs: ["crsrManual2020", "intheicu"])
+        whatCounts: [
+            "The goal is to prolong arousal (eye opening), not to score a response.",
+            "Localisation to noxious stimulation may be scored if seen during the AFP."
+        ],
+        pitfalls: ["Record how many times the AFP was given on the form."],
+        referenceIDs: ["crsrFastManual", "intheicu"])
 }
 
 /// Result of each CRSR-FAST item at the bedside.

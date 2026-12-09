@@ -56,7 +56,7 @@ struct CRSRFastView: View {
     private var precheck: some View {
         Form {
             Section {
-                Text("Use when the patient is not consistently following commands. Validated in adults with acute TBI in the ICU; use in non-traumatic DoC is still being studied.")
+                Text("Use when the patient is not consistently following commands. Validated in adults with acute TBI in the ICU; use in non-traumatic DoC is still being studied. When possible, examine after sedation has been lifted.")
                     .font(.callout)
             }
             Section("Confounders – CRSR-FAST record form") {
@@ -93,8 +93,10 @@ struct CRSRFastView: View {
         let item = CRSRFast.coreItems[index]
         return FastItemStep(item: item, position: "Core item \(index + 1) of \(CRSRFast.coreItems.count)",
                             result: resultBinding(item)) {
+            // Manual rule 11: stop at the first sign of consciousness. Command following (item 1) is
+            // always administered first, which satisfies the manual's exception (rule 9).
             if payload.session.result(for: item) == .present || index == CRSRFast.coreItems.count - 1 {
-                step = .result     // stop rule: first scoreable response ends the core sequence
+                step = .result
             } else {
                 step = .item(index + 1)
             }
@@ -220,7 +222,7 @@ private struct BaselineStep: View {
     var body: some View {
         Form {
             Section {
-                Text("Observe without stimulating for 1 minute. Note eye opening, visual tracking and active movements. Automatic motor behaviours, fixation/pursuit and intelligible words seen spontaneously can be credited if they meet the item criteria.")
+                Text("Observe without stimulating for 1 minute. Note eye opening, visual tracking and active movements. Keep watching for automatic motor behaviours and spontaneous words during the whole exam: they are scored when they meet the criteria. If the eyes close for ≥ 3 s or there is no response, give the Arousal Facilitation Protocol (hand icon).")
                     .font(.callout)
                 HStack {
                     Text("\(remaining) s").font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())

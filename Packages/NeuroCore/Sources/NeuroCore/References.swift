@@ -83,9 +83,10 @@ public enum Bibliography {
 
     public static let crsrFastManual = Reference(
         id: "crsrFastManual",
-        citation: "CRSR-FAST Administration and Scoring Manual, v1 (2023-07-24). Supplementary material to Bodien et al., Ann Neurol 2023 (PMC10701693, Supinfo1/2).",
-        status: .notVerified,
-        note: "Could not be read during development (fetch limits). Item-level criteria in this app are taken from the full CRS-R manual for the same behaviours and MUST be checked against this manual before clinical use.")
+        citation: "Bodien YG, Giacino JT. CRSR-FAST (Coma Recovery Scale-Revised For Accelerated Standardized Testing): Administration and Scoring Manual and Record Form. Supplementary Information to Bodien et al., Ann Neurol 2023;94(5):919-924 (ana26740-sup-0001).",
+        doi: "10.1002/ana.26740",
+        status: .verified,
+        note: "Read in full 2026-12-09. Source of item procedures, scoring criteria, stop rule, AFP, confounders and completion codes in this app.")
 
     public static let franco2026 = Reference(
         id: "intheicu",

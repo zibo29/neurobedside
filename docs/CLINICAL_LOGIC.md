@@ -4,25 +4,29 @@ Every rule below is implemented in `Packages/NeuroCore` and covered by unit test
 Labels: **[FACT]** stated in the cited source and checked; **[INFERENCE]** our derivation from cited sources;
 **[UNCERTAIN]** not verified against the primary source yet.
 
-## 1. CRSR-FAST (Bodien et al., Ann Neurol 2023;94:919-924)
+## 1. CRSR-FAST (Bodien et al., Ann Neurol 2023;94:919-924; Administration and Scoring Manual, Supinfo 1)
 
-| # | Item (record form order) | Form marker | Criterion used in the app (from CRS-R 2020 manual) |
-|---|---|---|---|
-| 1 | Reproducible command following | MCS+ | ≥3/4 trials of one command, within 10 s (CRS-R Auditory 3) |
-| 2 | Fixation / visual pursuit | MCS− | Fixation >2 s on ≥2/4 trials, or mirror pursuit 45° on 2 occasions (Visual 2/3) |
-| 3 | Automatic motor response | MCS− | ≥2 clearly non-reflexive episodes, spontaneous or wave/spoon trials (Motor 5) |
-| 4 | Localisation to noxious stimulation | MCS− | Non-stimulated limb contacts stimulated site on ≥2/4 trials (Motor 3) |
-| 5 | Intelligible expression | MCS+ | ≥2 different CVC words, spoken or written (Oromotor/Verbal 3) |
-| S1 | Functional object use | eMCS | 4/4 trials (Motor 6) |
-| S2 | Functional accurate communication | eMCS | 6/6 accurate (Communication 2) |
-| S3 | Non-functional intentional communication | MCS+ | ≥2/6 clear responses (Communication 1) |
+All criteria below are **[FACT]**, taken from the CRSR-FAST manual (read in full 2026-12-09,
+`resources/articles/ana26740-sup-0001-supinfo.pdf`).
 
-- **[FACT]** Item set, order, markers (MCS−/MCS+/eMCS), resting posture, spontaneous behaviours, confounder checklist, completion codes and arousal-facilitation counter: CRSR-FAST record form, Figure 1 of Bodien 2023 (image in `resources/articles`).
-- **[FACT]** Core items "administered in order until a scoreable response is elicited", some creditable when observed spontaneously; rating "conscious" if ≥1 core item present, otherwise "not conscious"; 1-min baseline; mean 6.5 min (Bodien 2023).
-- **[FACT]** Validity in acute TBI (n=45 analysed): κ 0.68 vs full CRS-R; sensitivity 81%, specificity 89%; inter-rater ρ 0.91; test-retest ρ 0.76 (Bodien 2023).
-- **[UNCERTAIN]** Per-item stimuli, trial numbers and thresholds are those of the full CRS-R manual (2020) for the same behaviour. The form's response grid (8/8/2/4/2 + 4/6/1 cells) is consistent with that, but the CRSR-FAST v1 manual (PMC10701693 Supinfo1/2) was not read. **Must be checked before clinical use.**
-- **[UNCERTAIN]** Which items are "creditable if spontaneous": app allows visual, automatic motor, intelligible expression, object use, intentional communication.
-- **[INFERENCE]** Supplementary items are optional in the app and can be administered after the stop rule to refine the category.
+| # | Item (form order) | Marker | Procedure | Scoreable response |
+|---|---|---|---|---|
+| 1 | Reproducible movement to command | MCS+ | ≥2 commands of different types (eye / limb / oral), 4 trials each at 10-s intervals; **always administered** | ≥3 accurate responses over 4 trials of either command |
+| 2 | Fixation / visual pursuit | MCS− | Mirror 4–6 in from face, moved 45° R, L, up, down, hold ≥2 s; sequence ×2 | Pursuit 45° without loss on 2 occasions, or ≥2 fixations ≥2 s |
+| 3 | Automatic motor response | MCS− | No test procedure; observation during the exam | ≥2 episodes, each clearly non-reflexive |
+| 4 | Localisation to noxious stimulation | MCS− | Finger/toe squeeze ~5 s, 2 trials per side (chest/thigh if limbs restricted) | Non-stimulated limb contacts stimulated site ≥2/4; may be scored during AFP |
+| 5 | Intelligible expression | MCS+ | "I would like to hear your voice"; "Opposite of up is…?", "Colour of grass is…?" ×2 | ≥2 different fully intelligible CVC words; mouthing/writing/board OK; spontaneous counts |
+| S1 | Functional object use | eMCS | 2 objects × 2 trials | Function-compatible movement on all 4 trials |
+| S2 | Functional: accurate communication | eMCS | 6 situational orientation questions (visual/auditory set), only if command following or yes/no seen | Accurate within 10 s on all 6 |
+| S3 | Non-functional: intentional communication | MCS+ | Same 6 questions | Communicative response on ≥2/6, more frequent than after hand clapping |
+
+General rules: review confounders and lift sedation when possible; 1-min observation of spontaneous
+behaviour; AFP whenever eyes close ≥3 s or no response; 10-s response window; score only clearly
+discernible responses; stop at the first sign of consciousness except that command following is always
+given; written commands if auditory impairment suspected; completion code after the exam.
+
+Output: "conscious" if ≥1 item present, "not conscious" otherwise. Validity in acute TBI (n=45):
+κ 0.68 vs full CRS-R; sensitivity 81%, specificity 89%; inter-rater ρ 0.91; test-retest ρ 0.76; mean 6.5 min.
 
 ## 2. Suggested category (DoCClassifier)
 

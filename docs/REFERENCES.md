@@ -8,7 +8,7 @@ document itself; **partially verified** = title/authors/journal/year checked, vo
 | Key | Citation | Status |
 |---|---|---|
 | bodien2023 | Bodien YG, Vora I, Barra A, et al. Feasibility and validity of the CRS-R for Accelerated Standardized Testing. Ann Neurol 2023;94(5):919-924. doi:10.1002/ana.26740 | verified (manuscript in resources/articles) |
-| crsrFastManual | CRSR-FAST Administration and Scoring Manual v1 (2023-07-24), Supinfo to PMC10701693 | **NOT VERIFIED – not read** |
+| crsrFastManual | Bodien YG, Giacino JT. CRSR-FAST Administration and Scoring Manual and Record Form. Supporting information to Bodien 2023 (ana26740-sup-0001) | verified (read in full) |
 | intheicu | Franco J. CRS-R FAST. In the ICU with Jessie (web) | verified (secondary source) |
 | crsrManual2020 | Giacino JT, Kalmar K. CRS-R Administration and Scoring Guidelines (©2004, updated 2020) | verified |
 | giacino2004 | Giacino JT, Kalmar K, Whyte J. Arch Phys Med Rehabil 2004;85:2020-2029 | partially verified |
@@ -29,8 +29,7 @@ document itself; **partially verified** = title/authors/journal/year checked, vo
 
 ## Please download into resources/articles
 Priority 1 (needed before clinical use):
-1. **CRSR-FAST Administration and Scoring Manual + scoring form** – PMC10701693 supplementary files
-   (NIHMS1920578-supplement-Supinfo1.docx and Supinfo2.pdf). Our fetch was rate-limited.
+1. ~~CRSR-FAST manual~~ – done (ana26740-sup-0001/0002 in resources/articles).
 2. **CRS-R manual 2020** (sralab.org) – already used, good to keep a copy.
 3. Wijdicks 2005 FOUR (full text, Table/Figure with definitions).
 4. Teasdale 2014 Lancet Neurol + GCS structured-approach aid (glasgowcomascale.org).
