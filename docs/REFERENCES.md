@@ -5,42 +5,41 @@ document itself; **partially verified** = title/authors/journal/year checked, vo
 **NOT VERIFIED** = not checked. The same list, with status, is in the app (About → Bibliography) and in
 `Packages/NeuroCore/Sources/NeuroCore/References.swift`.
 
-| Key | Citation | Status |
-|---|---|---|
-| bodien2023 | Bodien YG, Vora I, Barra A, et al. Feasibility and validity of the CRS-R for Accelerated Standardized Testing. Ann Neurol 2023;94(5):919-924. doi:10.1002/ana.26740 | verified (manuscript in resources/articles) |
-| crsrFastManual | Bodien YG, Giacino JT. CRSR-FAST Administration and Scoring Manual and Record Form. Supporting information to Bodien 2023 (ana26740-sup-0001) | verified (read in full) |
-| intheicu | Franco J. CRS-R FAST. In the ICU with Jessie (web) | verified (secondary source) |
-| crsrManual2020 | Giacino JT, Kalmar K. CRS-R Administration and Scoring Guidelines (©2004, updated 2020) | verified |
-| giacino2004 | Giacino JT, Kalmar K, Whyte J. Arch Phys Med Rehabil 2004;85:2020-2029 | partially verified |
-| giacino2002 | Giacino JT, et al. The minimally conscious state. Neurology 2002;58:349-353 | partially verified |
-| giacino2018 | Giacino JT, et al. Practice guideline update: DoC. Neurology 2018;91:450-460 | partially verified |
-| kondziella2020 | Kondziella D, et al. EAN guideline on coma and DoC. Eur J Neurol 2020;27:741-756 | partially verified |
-| bodien2022 | Bodien YG, Katz DI, Schiff ND, Giacino JT. Semin Neurol 2022;42:249-258 | verified |
-| bodien2025 | Bodien YG, et al. DoC for the intensivist: 2025 ISICEM roundtable. Intensive Care Med 2025;52:42-62 | verified |
-| bruno2011 | Bruno MA, et al. From UWS to MCS PLUS. J Neurol 2011;258:1373-1384 | partially verified |
-| laureys2010 | Laureys S, et al. Unresponsive wakefulness syndrome. BMC Med 2010;8:68 | NOT VERIFIED |
-| wannez2017 | Wannez S, et al. Repetition of behavioral assessments. Ann Neurol 2017;81:883-889 | verified (cited as such in Bodien 2023) |
-| schiff2015 | Schiff ND. Cognitive motor dissociation. JAMA Neurol 2015;72:1413-1415 | partially verified |
-| claassen2019 | Claassen J, et al. Brain activation in unresponsive patients. NEJM 2019;380:2497-2505 | partially verified |
-| teasdale1974 | Teasdale G, Jennett B. Lancet 1974;2:81-84 | partially verified |
-| teasdale2014 | Teasdale G, et al. The GCS at 40 years. Lancet Neurol 2014;13:844-854 | partially verified |
-| brennan2018 | Brennan PM, Murray GD, Teasdale GM. GCS-Pupils score. J Neurosurg 2018;128:1612-1620 | partially verified |
-| wijdicks2005 | Wijdicks EFM, et al. Validation of a new coma scale: the FOUR score. Ann Neurol 2005;58:585-593 | verified (PubMed 16178024) |
+| Key | Citation | Status | Note |
+|---|---|---|---|
+| teasdale1974 | Teasdale G, Jennett B. Assessment of coma and impaired consciousness. A practical scale. Lancet. 1974;2(7872):81-84. doi:10.1016/S0140-6736(74)91639-0 | partially verified |  |
+| teasdale2014 | Teasdale G, Maas A, Lecky F, Manley G, Stocchetti N, Murray G. The Glasgow Coma Scale at 40 years: standing the test of time. Lancet Neurol. 2014;13(8):844-854. doi:10.1016/S1474-4422(14)70120-6 | partially verified |  |
+| gcsOrg | Institute of Neurological Sciences NHS Greater Glasgow and Clyde. Glasgow Coma Scale: structured approach to assessment. glasgowcomascale.org (accessed 2026-12-09). | partially verified | Official site of the GCS authors; terminology (sound/pressure, NT) follows the 2014 structured approach. |
+| brennan2018 | Brennan PM, Murray GD, Teasdale GM. Simplifying the use of prognostic information in traumatic brain injury. Part 1: The GCS-Pupils score: an extended index of clinical severity. J Neurosurg. 2018;128(6):1612-1620. doi:10.3171/2017.12.JNS172780 | partially verified |  |
+| wijdicks2005 | Wijdicks EFM, Bamlet WR, Maramattom BV, Manno EM, McClelland RL. Validation of a new coma scale: the FOUR score. Ann Neurol. 2005;58(4):585-593. doi:10.1002/ana.20611 | verified | Checked on PubMed (PMID 16178024) and against the full text; item definitions and Figure legend used verbatim-equivalent. |
+| giacino2004 | Giacino JT, Kalmar K, Whyte J. The JFK Coma Recovery Scale-Revised: measurement characteristics and diagnostic utility. Arch Phys Med Rehabil. 2004;85(12):2020-2029. doi:10.1016/j.apmr.2004.02.033 | verified | Checked against the full text in resources/articles (2026-12-09). |
+| crsrManual2020 | Giacino JT, Kalmar K. Coma Recovery Scale-Revised: Administration and Scoring Guidelines (CRS-R ©2004, updated 2020). Shirley Ryan AbilityLab Rehabilitation Measures Database. | verified | Item procedures/criteria in this app were checked against this manual. CRS-R is copyrighted: see docs/REGULATORY.md. |
+| bodien2023 | Bodien YG, Vora I, Barra A, Chiang K, Chatelle C, Goostrey K, et al. Feasibility and validity of the Coma Recovery Scale-Revised for Accelerated Standardized Testing: a practical assessment tool for detecting consciousness in the intensive care unit. Ann Neurol. 2023;94(5):919-924. doi:10.1002/ana.26740 | verified | PMID 37488068, PMCID PMC10701693. Acute TBI, n=45 analysed; kappa vs CRS-R 0.68; sens 81%, spec 89%; mean 6.5 min. Figure 1 = CRSR-FAST record form (item order, MCS-/MCS+/eMCS markers, confounders, completion codes). |
+| crsrFastManual | Bodien YG, Giacino JT. CRSR-FAST (Coma Recovery Scale-Revised For Accelerated Standardized Testing): Administration and Scoring Manual and Record Form. Supplementary Information to Bodien et al., Ann Neurol 2023;94(5):919-924 (ana26740-sup-0001). doi:10.1002/ana.26740 | verified | Read in full 2026-12-09. Source of item procedures, scoring criteria, stop rule, AFP, confounders and completion codes in this app. |
+| intheicu | Franco J. CRS-R FAST. In the ICU with Jessie (web resource), intheicuwithjessie.com/coma-recovery-scale-crsr-fast (accessed 2026-12-09). | verified | Secondary educational source; used for item list/order and binary output, cross-checked with Bodien 2023. |
+| giacino2002 | Giacino JT, Ashwal S, Childs N, et al. The minimally conscious state: definition and diagnostic criteria. Neurology. 2002;58(3):349-353. doi:10.1212/WNL.58.3.349 | partially verified |  |
+| giacino2018 | Giacino JT, Katz DI, Schiff ND, et al. Practice guideline update recommendations summary: disorders of consciousness. Report of the AAN, ACRM and NIDILRR. Neurology. 2018;91(10):450-460. doi:10.1212/WNL.0000000000005926 | verified | Checked against the full text in resources/articles (2026-12-09). |
+| kondziella2020 | Kondziella D, Bender A, Diserens K, et al. European Academy of Neurology guideline on the diagnosis of coma and other disorders of consciousness. Eur J Neurol. 2020;27(5):741-756. doi:10.1111/ene.14151 | verified | Checked against the full text in resources/articles (2026-12-09). |
+| laureys2010 | Laureys S, Celesia GG, Cohadon F, et al. Unresponsive wakefulness syndrome: a new name for the vegetative state or apallic syndrome. BMC Med. 2010;8:68. doi:10.1186/1741-7015-8-68 | verified | Checked against the full text in resources/articles (2026-12-09). |
+| bruno2011 | Bruno MA, Vanhaudenhuyse A, Thibaut A, Moonen G, Laureys S. From unresponsive wakefulness to minimally conscious PLUS and functional locked-in syndromes: recent advances in our understanding of disorders of consciousness. J Neurol. 2011;258(7):1373-1384. doi:10.1007/s00415-011-6114-x | partially verified |  |
+| bodien2022 | Bodien YG, Katz DI, Schiff ND, Giacino JT. Behavioral assessment of patients with disorders of consciousness. Semin Neurol. 2022;42(3):249-258. doi:10.1055/s-0042-1756298 | verified | Table 3: CRS-R items defining MCS-, MCS+ and eMCS (used for subcategory mapping). |
+| wannez2017 | Wannez S, Heine L, Thonnard M, Gosseries O, Laureys S. The repetition of behavioral assessments in diagnosis of disorders of consciousness. Ann Neurol. 2017;81(6):883-889. doi:10.1002/ana.24962 | verified | Volume/pages confirmed in the reference list of Bodien 2023. |
+| schiff2015 | Schiff ND. Cognitive motor dissociation following severe brain injuries. JAMA Neurol. 2015;72(12):1413-1415. doi:10.1001/jamaneurol.2015.2899 | verified | Checked against the full text in resources/articles (2026-12-09). |
+| claassen2019 | Claassen J, Doyle K, Matory A, et al. Detection of brain activation in unresponsive patients with acute brain injury. N Engl J Med. 2019;380(26):2497-2505. doi:10.1056/NEJMoa1812757 | verified | Checked against the full text in resources/articles (2026-12-09). |
+| bodien2025 | Bodien YG, Busl KM, Chang CWJ, et al. Disorders of consciousness diagnosis, interventions, and prognostication for the intensivist: report of the 2025 ISICEM roundtable. Intensive Care Med. 2026;52:42-62 (published online 2025). doi:10.1007/s00134-025-08224-1 | verified | PMID 41396553 (PMC12852174); full text in resources/articles. Confounders, serial assessment, CMD 15-25%. |
+| golden2022 | Golden K, Erler KS, Wong J, Giacino JT, Bodien YG. Should consistent command-following be added to the criteria for emergence from the minimally conscious state? Arch Phys Med Rehabil. 2022;103(9):1870-1873. doi:10.1016/j.apmr.2022.03.010 | verified | Citation checked on PMC9452458; preprint (medRxiv 10.1101/2021.11.30.21265893) in resources/articles. Proposal, not yet an accepted criterion. |
+| aguilarFuentes2024 | Aguilar-Fuentes V, Orozco-Puga P, Jiménez-Ruiz A. The Glasgow Coma Scale: 50-year anniversary. Neurol Sci. 2024;45:2899-2901. doi:10.1007/s10072-024-07432-9 | verified | Historical review; full text in resources/articles. |
 
-## Please download into resources/articles
-Priority 1 (needed before clinical use):
-1. ~~CRSR-FAST manual~~ – done (ana26740-sup-0001/0002 in resources/articles).
-2. **CRS-R manual 2020** (sralab.org) – already used, good to keep a copy.
-3. Wijdicks 2005 FOUR (full text, Table/Figure with definitions).
-4. Teasdale 2014 Lancet Neurol + GCS structured-approach aid (glasgowcomascale.org).
-5. Giacino 2018 AAN guideline (summary + comprehensive systematic review).
+## Still to download (to move the remaining "partially verified" items to verified)
+1. Teasdale G, Jennett B. Lancet 1974 (original GCS).
+2. Teasdale G, et al. The GCS at 40 years. Lancet Neurol 2014 + the GCS structured-approach aid (glasgowcomascale.org).
+3. Brennan PM, et al. GCS-Pupils score. J Neurosurg 2018.
+4. Giacino JT, et al. The minimally conscious state: definition and diagnostic criteria. Neurology 2002.
+5. Bruno MA, et al. J Neurol 2011 (MCS+/MCS−).
+6. CRS-R Administration and Scoring Guidelines, 2020 update (you added the 2005 version; the app's CRS-R wording was checked against the 2020 one online).
+7. Optional for the discussion: Aubinet C, et al. SECONDs (Ann Neurol 2018), Italian CRS-R validation (Lombardi et al. 2007 – citation to be checked), Golden 2022 published version (APMR).
 
-Priority 2 (bibliography for publication):
-6. Giacino 2002 MCS criteria; Giacino 2004 CRS-R validation; Laureys 2010 UWS; Bruno 2011 MCS+/−.
-7. Kondziella 2020 EAN guideline; Bodien 2025 ISICEM roundtable.
-8. Wannez 2017 (repeated assessments); Schiff 2015 and Claassen 2019 (CMD).
-9. Aubinet 2018 SECONDs (alternative short scale, cited by Bodien 2023) – useful for the discussion.
-10. Any Italian validation/translation of CRS-R (e.g. Lombardi et al. 2007 – citation to be checked) and of CRSR-FAST if published.
+Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form, Giacino 2004, Giacino 2018 (AAN), Kondziella 2020 (EAN), Laureys 2010, Wannez 2017, Schiff 2015, Claassen 2019, Wijdicks 2005, Bodien 2026 (ISICEM), Golden preprint, Aguilar-Fuentes 2024, CRS-R manual (2005).
 
 ## Bibliography plan for publication
 - Use Zotero (installed on your Mac) with one collection per scale; export in Vancouver style.

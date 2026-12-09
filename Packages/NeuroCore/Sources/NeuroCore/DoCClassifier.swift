@@ -36,7 +36,7 @@ public enum DoCCategory: String, Codable, CaseIterable, Sendable {
         case .mcsPlus:
             return "Signs of preserved language processing: reproducible command following, intelligible verbalisation, or intentional (non-functional) communication."
         case .emerged:
-            return "Functional object use and/or functional, accurate communication."
+            return "Functional object use and/or functional, accurate communication. Consistent command following has been proposed as an additional emergence criterion (Golden 2022), not yet adopted."
         case .indeterminateConfounded:
             return "No behavioural sign of consciousness, but sedation, anaesthesia, neuromuscular blockade or seizures may be masking it. Consciousness cannot be excluded: treat/remove confounders and repeat."
         case .incomplete:
@@ -49,7 +49,7 @@ public enum DoCCategory: String, Codable, CaseIterable, Sendable {
         case .coma: return ["giacino2018", "kondziella2020"]
         case .vsUws: return ["laureys2010", "giacino2018"]
         case .mcsMinus, .mcsPlus: return ["giacino2002", "bruno2011", "bodien2022"]
-        case .emerged: return ["giacino2002", "bodien2022"]
+        case .emerged: return ["giacino2002", "bodien2022", "golden2022"]
         case .indeterminateConfounded: return ["bodien2025", "bodien2023"]
         case .incomplete: return ["bodien2023"]
         }
@@ -131,8 +131,8 @@ public enum DoCClassifier {
             advisories.append("Confounders recorded: interpret with caution and reassess when they are removed or treated.")
         }
         if fast != true {
-            advisories.append("A single assessment misses consciousness in a relevant proportion of patients: repeat the assessment (the literature suggests at least 5 CRS-R assessments in a short interval in prolonged DoC).")
-            advisories.append("Patients without behavioural signs of consciousness may have covert consciousness (cognitive-motor dissociation, ~15–25%). Consider referral for task-based fMRI/EEG where available.")
+            advisories.append("Behaviour fluctuates: perform serial standardised assessments (AAN 2018, Level B). In chronic DoC at least five CRS-R assessments within a short interval (e.g. 2 weeks) are suggested to reduce misdiagnosis (Wannez 2017).")
+            advisories.append("Patients without behavioural signs of consciousness may have covert consciousness (cognitive-motor dissociation: 15% on EEG in acute brain injury, Claassen 2019; ~15–25% overall, Bodien 2025). If ambiguity persists or confounders are present, multimodal evaluation with functional imaging or EEG may be considered (AAN 2018, Level C).")
         }
         if session.arousal == .spontaneous && fast == false {
             advisories.append("Before concluding VS/UWS, exclude locked-in syndrome: test vertical eye movements and blinking to command.")

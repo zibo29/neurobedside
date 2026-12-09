@@ -30,15 +30,19 @@ Output: "conscious" if ≥1 item present, "not conscious" otherwise. Validity in
 
 ## 2. Suggested category (DoCClassifier)
 
-1. Any eMCS item present → **eMCS**. Else any MCS+ item → **MCS+**. Else any MCS− item → **MCS−**. [INFERENCE from form markers + Bodien 2022 Table 3 + Giacino 2002]
+1. Any eMCS item present → **eMCS** (note: consistent command following proposed as an extra emergence criterion, Golden 2022 – shown as information only). Else any MCS+ item → **MCS+**. Else any MCS− item → **MCS−**. [INFERENCE from form markers + Bodien 2022 Table 3 + Giacino 2002]
 2. No item present and not all core items administered → **Incomplete**.
 3. All core items absent/untestable and a behaviour-masking confounder (psychoactive agents not lifted, GA <24 h, ictal event <24 h, neuromuscular blockade, underarousal) → **Not conscious – confounded** (never labelled VS/UWS or coma). [INFERENCE from Bodien 2025 ISICEM]
 4. Otherwise: no eye opening even with stimulation → **Coma**; eye opening spontaneous or with stimulation → **VS/UWS**. [FACT, definitions: Giacino 2018; Laureys 2010; Kondziella 2020]
 5. CMD is never inferred. A result from task-based fMRI/EEG can be recorded and is shown as a warning. [FACT: Schiff 2015; Claassen 2019; Bodien 2025]
-6. Advisories: repeat assessments (≥5 CRS-R in a short interval reduce misdiagnosis in prolonged DoC, Wannez 2017); exclude locked-in syndrome (vertical eye movements/blinking, Wijdicks 2005); untestable items lower reliability; invalid completion code.
+6. Advisories: serial standardised assessments (AAN 2018, Level B; ≥5 CRS-R within ~2 weeks in chronic DoC, Wannez 2017); multimodal fMRI/EEG if ambiguity or confounders persist (AAN 2018, Level C; CMD 15% on EEG, Claassen 2019); exclude locked-in syndrome (vertical eye movements/blinking, Wijdicks 2005); untestable items lower reliability; invalid completion code.
 
 ## 3. GCS
 Teasdale & Jennett 1974; structured approach from Teasdale 2014 and glasgowcomascale.org: "to sound", "to pressure", NT for untestable components, total only if all three testable. GCS-P = GCS − pupil reactivity score (Brennan 2018).
 
 ## 4. FOUR score
-Wijdicks 2005: E, M, B, R each 0–4, total 0–16; definitions as in the original Table.
+Wijdicks 2005 (full text checked): E, M, B, R each 0–4, total 0–16. Instructions follow the Figure legend:
+best response after ≥3 trials; E4 = ≥3 voluntary tracking excursions or 2 blinks to command (locked-in);
+pain via TMJ or supraorbital compression; M2 combines withdrawal and decorticate flexion; brainstem graded
+on the BEST response, corneal reflex with 2–3 saline drops from 4–6 in, cough only if pupil and corneal
+reflexes both absent; ventilator not adjusted during grading, PaCO2 preferably normal.

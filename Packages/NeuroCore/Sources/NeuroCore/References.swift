@@ -60,13 +60,14 @@ public enum Bibliography {
         citation: "Wijdicks EFM, Bamlet WR, Maramattom BV, Manno EM, McClelland RL. Validation of a new coma scale: the FOUR score. Ann Neurol. 2005;58(4):585-593.",
         doi: "10.1002/ana.20611",
         status: .verified,
-        note: "Journal, volume, issue, pages, DOI checked on PubMed (PMID 16178024).")
+        note: "Checked on PubMed (PMID 16178024) and against the full text; item definitions and Figure legend used verbatim-equivalent.")
 
     public static let giacino2004 = Reference(
         id: "giacino2004",
         citation: "Giacino JT, Kalmar K, Whyte J. The JFK Coma Recovery Scale-Revised: measurement characteristics and diagnostic utility. Arch Phys Med Rehabil. 2004;85(12):2020-2029.",
         doi: "10.1016/j.apmr.2004.02.033",
-        status: .partiallyVerified)
+        status: .verified,
+        note: "Checked against the full text in resources/articles (2026-12-09).")
 
     public static let crsrManual2020 = Reference(
         id: "crsrManual2020",
@@ -104,19 +105,22 @@ public enum Bibliography {
         id: "giacino2018",
         citation: "Giacino JT, Katz DI, Schiff ND, et al. Practice guideline update recommendations summary: disorders of consciousness. Report of the AAN, ACRM and NIDILRR. Neurology. 2018;91(10):450-460.",
         doi: "10.1212/WNL.0000000000005926",
-        status: .partiallyVerified)
+        status: .verified,
+        note: "Checked against the full text in resources/articles (2026-12-09).")
 
     public static let kondziella2020 = Reference(
         id: "kondziella2020",
         citation: "Kondziella D, Bender A, Diserens K, et al. European Academy of Neurology guideline on the diagnosis of coma and other disorders of consciousness. Eur J Neurol. 2020;27(5):741-756.",
         doi: "10.1111/ene.14151",
-        status: .partiallyVerified)
+        status: .verified,
+        note: "Checked against the full text in resources/articles (2026-12-09).")
 
     public static let laureys2010 = Reference(
         id: "laureys2010",
         citation: "Laureys S, Celesia GG, Cohadon F, et al. Unresponsive wakefulness syndrome: a new name for the vegetative state or apallic syndrome. BMC Med. 2010;8:68.",
         doi: "10.1186/1741-7015-8-68",
-        status: .notVerified)
+        status: .verified,
+        note: "Checked against the full text in resources/articles (2026-12-09).")
 
     public static let bruno2011 = Reference(
         id: "bruno2011",
@@ -142,26 +146,42 @@ public enum Bibliography {
         id: "schiff2015",
         citation: "Schiff ND. Cognitive motor dissociation following severe brain injuries. JAMA Neurol. 2015;72(12):1413-1415.",
         doi: "10.1001/jamaneurol.2015.2899",
-        status: .partiallyVerified)
+        status: .verified,
+        note: "Checked against the full text in resources/articles (2026-12-09).")
 
     public static let claassen2019 = Reference(
         id: "claassen2019",
         citation: "Claassen J, Doyle K, Matory A, et al. Detection of brain activation in unresponsive patients with acute brain injury. N Engl J Med. 2019;380(26):2497-2505.",
         doi: "10.1056/NEJMoa1812757",
-        status: .partiallyVerified)
+        status: .verified,
+        note: "Checked against the full text in resources/articles (2026-12-09).")
 
     public static let bodien2025 = Reference(
         id: "bodien2025",
-        citation: "Bodien YG, Busl KM, Chang CWJ, et al. Disorders of consciousness diagnosis, interventions, and prognostication for the intensivist: report of the 2025 ISICEM roundtable. Intensive Care Med. 2025;52(1):42-62.",
+        citation: "Bodien YG, Busl KM, Chang CWJ, et al. Disorders of consciousness diagnosis, interventions, and prognostication for the intensivist: report of the 2025 ISICEM roundtable. Intensive Care Med. 2026;52:42-62 (published online 2025).",
         doi: "10.1007/s00134-025-08224-1",
         status: .verified,
-        note: "PMID 41396553 (PMC12852174). Confounders, serial assessment, CMD 15-25%.")
+        note: "PMID 41396553 (PMC12852174); full text in resources/articles. Confounders, serial assessment, CMD 15-25%.")
+
+    public static let golden2022 = Reference(
+        id: "golden2022",
+        citation: "Golden K, Erler KS, Wong J, Giacino JT, Bodien YG. Should consistent command-following be added to the criteria for emergence from the minimally conscious state? Arch Phys Med Rehabil. 2022;103(9):1870-1873.",
+        doi: "10.1016/j.apmr.2022.03.010",
+        status: .verified,
+        note: "Citation checked on PMC9452458; preprint (medRxiv 10.1101/2021.11.30.21265893) in resources/articles. Proposal, not yet an accepted criterion.")
+
+    public static let aguilarFuentes2024 = Reference(
+        id: "aguilarFuentes2024",
+        citation: "Aguilar-Fuentes V, Orozco-Puga P, Jiménez-Ruiz A. The Glasgow Coma Scale: 50-year anniversary. Neurol Sci. 2024;45:2899-2901.",
+        doi: "10.1007/s10072-024-07432-9",
+        status: .verified,
+        note: "Historical review; full text in resources/articles.")
 
     public static let all: [Reference] = [
         teasdale1974, teasdale2014, glasgowStructured, brennan2018, wijdicks2005,
         giacino2004, crsrManual2020, bodien2023, crsrFastManual, franco2026,
         giacino2002, giacino2018, kondziella2020, laureys2010, bruno2011, bodien2022,
-        wannez2017, schiff2015, claassen2019, bodien2025
+        wannez2017, schiff2015, claassen2019, bodien2025, golden2022, aguilarFuentes2024
     ]
 
     public static func reference(_ id: String) -> Reference? { all.first { $0.id == id } }

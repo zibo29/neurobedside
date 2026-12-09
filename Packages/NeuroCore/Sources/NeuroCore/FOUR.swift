@@ -15,11 +15,12 @@ public enum FOUR {
         ],
         guide: HelpGuide(
             howToElicit: [
-                "If eyes are closed, open them (or call loudly) and ask the patient to track your finger horizontally and vertically.",
-                "If no tracking, ask to blink twice (screens for locked-in syndrome: vertical eye movements / blinking may be the only output).",
-                "If eyes closed, call loudly; then apply a painful stimulus."
+                "Grade the best response after at least three trials.",
+                "If the eyelids are closed, open them and examine tracking of a finger or object. With eyelid oedema or facial trauma, opening one eyelid is enough.",
+                "If horizontal tracking is absent, test vertical tracking; alternatively ask for two blinks on command (recognises locked-in syndrome).",
+                "If eyes closed: call loudly (E2); if no opening, apply a painful stimulus (E1)."
             ],
-            whatCounts: ["E4 needs at least 3 consistent tracking movements or blinking to command."],
+            whatCounts: ["E4 = at least three voluntary excursions (tracking) or blinking to command.", "E3 = eyes open but no voluntary tracking."],
             pitfalls: [
                 "Always test vertical eye movement and blinking to command: a locked-in patient can score E4 while all other motor output is absent."
             ],
@@ -37,11 +38,16 @@ public enum FOUR {
         ],
         guide: HelpGuide(
             howToElicit: [
+                "Grade the best response of the arms.",
                 "Ask for thumbs-up, a fist, then a 'V' (peace) sign, with either hand.",
-                "If no response, apply pressure to the temporomandibular joint or supraorbital nerve; then nail-bed pressure in all limbs."
+                "If no response, apply a painful stimulus by compressing the temporomandibular joint or the supraorbital nerve."
             ],
-            whatCounts: ["M4 needs at least one of the three hand positions to command."],
-            pitfalls: ["Generalised myoclonus status epilepticus scores 0."],
+            whatCounts: [
+                "M4: at least one of the three hand positions, either hand.",
+                "M3 (localising): the patient touches the examiner's hand after the painful stimulus.",
+                "M2: any flexion movement of the upper limbs (withdrawal and decorticate flexion are combined)."
+            ],
+            pitfalls: ["Myoclonus status epilepticus (persistent, multisegmental, arrhythmic jerks) scores 0."],
             referenceIDs: ["wijdicks2005"]))
 
     public static let brainstem = OrdinalItem(
@@ -58,10 +64,10 @@ public enum FOUR {
             materials: ["Pen light", "Sterile saline drops or cotton tip for corneal reflex"],
             howToElicit: [
                 "Pupillary light reflex in both eyes.",
-                "Corneal reflex in both eyes (saline drops from 4–6 inches can be used to reduce corneal trauma).",
-                "Cough reflex with tracheal suctioning only when B would otherwise be 0–1."
+                "Corneal reflex in both eyes, preferably with 2–3 drops of sterile saline from 4–6 inches (10–15 cm) to limit corneal trauma; sterile cotton swabs can also be used.",
+                "Test the cough reflex (tracheal suctioning) only when both pupil and corneal reflexes are absent."
             ],
-            whatCounts: ["Score the worst finding as per the definitions."],
+            whatCounts: ["Grade the best possible response according to the definitions."],
             pitfalls: ["Prior eye surgery, mydriatics, high-dose opioids or paralysis confound pupils."],
             referenceIDs: ["wijdicks2005"]))
 
@@ -78,9 +84,10 @@ public enum FOUR {
         guide: HelpGuide(
             howToElicit: [
                 "Non-intubated: observe the breathing pattern for about a minute.",
-                "Intubated: look at the ventilator for patient-triggered breaths above the set rate."
+                "Intubated: look at the pressure waveform / ventilator monitor for patient-triggered breaths above the set rate.",
+                "Do not change ventilator settings while grading; grade preferably with PaCO2 within normal limits."
             ],
-            whatCounts: ["R1: spontaneous triggering above the set rate."],
+            whatCounts: ["R1: patient triggers breaths above the ventilator rate.", "R0: breathes at ventilator rate or apnoea – an apnoea test may be needed to confirm."],
             pitfalls: ["Pressure-support or high sedation change the respiratory pattern: document ventilator mode."],
             referenceIDs: ["wijdicks2005"]))
 
