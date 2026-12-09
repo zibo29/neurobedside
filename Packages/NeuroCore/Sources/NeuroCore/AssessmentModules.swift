@@ -19,6 +19,7 @@ public enum ModuleSection: String, Sendable, CaseIterable {
     case consciousness = "Consciousness"
     case pathology = "Pathology scores"
     case future = "Coming later"
+    public var title: String { tr(rawValue) }
 }
 
 public struct AssessmentModuleDescriptor: Identifiable, Sendable {
@@ -39,14 +40,14 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
 
 public enum ModuleRegistry {
     public static let modules: [AssessmentModuleDescriptor] = [
-        .init(id: .crsrFast, title: "CRS-R FAST", subtitle: "Is the patient conscious? (~6–10 min)", isAvailable: true, payloadVersion: 1, referenceIDs: ["bodien2023"]),
-        .init(id: .gcs, title: "Glasgow Coma Scale", subtitle: "E, V, M with NT and GCS-P", isAvailable: true, payloadVersion: 1, referenceIDs: ["teasdale2014"]),
-        .init(id: .four, title: "FOUR Score", subtitle: "Eye, Motor, Brainstem, Respiration", isAvailable: true, payloadVersion: 1, referenceIDs: ["wijdicks2005"]),
-        .init(id: .sedationDelirium, title: "RASS + CAM-ICU", subtitle: "Sedation and delirium – confounder check", isAvailable: true, payloadVersion: 1, referenceIDs: ["sessler2002", "ely2001"]),
-        .init(id: .nihss, title: "NIHSS", subtitle: "NIH Stroke Scale, 0–42", isAvailable: true, payloadVersion: 1, referenceIDs: ["brott1989", "nihssItalian"]),
-        .init(id: .ichScore, title: "ICH score", subtitle: "Intracerebral haemorrhage grading, 0–6", isAvailable: true, payloadVersion: 1, referenceIDs: ["hemphill2001"]),
-        .init(id: .postAnoxic, title: "Post-anoxic coma", subtitle: "ERC-ESICM 2025 prognostication checklist", isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
-        .init(id: .tccd, title: "TCCD", subtitle: "Transcranial colour-coded Doppler – coming later", isAvailable: false, payloadVersion: 0, referenceIDs: [])
+        .init(id: .crsrFast, title: "CRS-R FAST", subtitle: tr("Is the patient conscious? (~6–10 min)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["bodien2023"]),
+        .init(id: .gcs, title: "Glasgow Coma Scale", subtitle: tr("E, V, M with NT and GCS-P"), isAvailable: true, payloadVersion: 1, referenceIDs: ["teasdale2014"]),
+        .init(id: .four, title: "FOUR Score", subtitle: tr("Eye, Motor, Brainstem, Respiration"), isAvailable: true, payloadVersion: 1, referenceIDs: ["wijdicks2005"]),
+        .init(id: .sedationDelirium, title: "RASS + CAM-ICU", subtitle: tr("Sedation and delirium – confounder check"), isAvailable: true, payloadVersion: 1, referenceIDs: ["sessler2002", "ely2001"]),
+        .init(id: .nihss, title: "NIHSS", subtitle: tr("NIH Stroke Scale, 0–42"), isAvailable: true, payloadVersion: 1, referenceIDs: ["brott1989", "nihssItalian"]),
+        .init(id: .ichScore, title: "ICH score", subtitle: tr("Intracerebral haemorrhage grading, 0–6"), isAvailable: true, payloadVersion: 1, referenceIDs: ["hemphill2001"]),
+        .init(id: .postAnoxic, title: tr("Post-anoxic coma"), subtitle: tr("ERC-ESICM 2025 prognostication checklist"), isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
+        .init(id: .tccd, title: "TCCD", subtitle: tr("Transcranial colour-coded Doppler – coming later"), isAvailable: false, payloadVersion: 0, referenceIDs: [])
     ]
 }
 
@@ -64,7 +65,7 @@ public struct GCSPayload: Codable, Sendable, Equatable {
     public var summary: String {
         var s = GCS.notation(eye: eye, verbal: verbal, motor: motor)
         if let t = total { s += " = \(t)" }
-        if let p = GCS.gcsP(total: total, pupils: pupils) { s += " · GCS-P \(p)" }
+        if let p = GCS.gcsP(total: total, pupils: pupils) { s += trf(" · GCS-P %d", p) }
         return s
     }
 }
@@ -92,6 +93,9 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
     public var medications: String
     public var arousalFacilitationCount: Int
     public var completionCode: CompletionCode?
+    public var baseline = BaselineObservation()
+    public var trials = FastTrials()
+    public var posture: [String: LimbPosture] = [:]
     /// RASS at the time of the exam (optional), used for a sedation/arousal advisory.
     public var rass: Int?
     public var cmd: CMDStatus
@@ -103,21 +107,60 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
         self.session = session; self.confounders = confounders; self.restingPosture = restingPosture
         self.spontaneousBehaviours = spontaneousBehaviours; self.medications = medications
         self.arousalFacilitationCount = arousalFacilitationCount; self.completionCode = completionCode
+        self.rass = nil
         self.cmd = cmd; self.notes = notes
     }
+    private enum CodingKeys: String, CodingKey {
+        case session, confounders, restingPosture, spontaneousBehaviours, medications, arousalFacilitationCount,
+             completionCode, baseline, trials, posture, rass, cmd, notes
+    }
+    /// Tolerant decoding: records saved by earlier versions (without baseline/trials/posture/rass) still open.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        session = try c.decodeIfPresent(FastSession.self, forKey: .session) ?? FastSession()
+        confounders = try c.decodeIfPresent(Set<Confounder>.self, forKey: .confounders) ?? []
+        restingPosture = try c.decodeIfPresent([String: String].self, forKey: .restingPosture) ?? [:]
+        spontaneousBehaviours = try c.decodeIfPresent([String: String].self, forKey: .spontaneousBehaviours) ?? [:]
+        medications = try c.decodeIfPresent(String.self, forKey: .medications) ?? ""
+        arousalFacilitationCount = try c.decodeIfPresent(Int.self, forKey: .arousalFacilitationCount) ?? 0
+        completionCode = try c.decodeIfPresent(CompletionCode.self, forKey: .completionCode)
+        baseline = try c.decodeIfPresent(BaselineObservation.self, forKey: .baseline) ?? BaselineObservation()
+        trials = try c.decodeIfPresent(FastTrials.self, forKey: .trials) ?? FastTrials()
+        posture = try c.decodeIfPresent([String: LimbPosture].self, forKey: .posture) ?? [:]
+        rass = try c.decodeIfPresent(Int.self, forKey: .rass)
+        cmd = try c.decodeIfPresent(CMDStatus.self, forKey: .cmd) ?? .notAssessed
+        notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
+    }
+    /// Re-derives item results from the tap-recorded trials (manual criteria). "Can't test" and an
+    /// explicit "not observed" (absent) are kept while trials are still undecided.
+    public mutating func applyTrials() {
+        for item in CRSRFast.allItems {
+            let current = session.result(for: item)
+            if current == .unableToTest { continue }
+            if let d = trials.derived(item) {
+                session.results[item.id] = d
+            } else if current == .present {
+                session.results[item.id] = .notTested
+            }
+        }
+        if let eyes = baseline.eyeOpening, session.arousal == .notRecorded || session.arousal != eyes.arousal {
+            session.arousal = eyes.arousal
+        }
+    }
+
     public var classification: Classification {
         let c = DoCClassifier.classify(session: session, confounders: confounders, cmd: cmd)
         var extra: [String] = []
         if let code = completionCode, !code.isValid {
-            extra.append("Completion code \(code.rawValue): the examination is not a valid complete CRSR-FAST.")
+            extra.append(trf("Completion code %@: the examination is not a valid complete CRSR-FAST.", code.rawValue))
         }
         if let r = rass {
             if r <= -3 && confounders.contains(.psychoactiveNotLifted) {
-                extra.append("RASS \(r) with psychoactive drugs not lifted: low responsiveness may be drug-induced. Reduce sedation if safe and repeat.")
+                extra.append(trf("RASS %d with psychoactive drugs not lifted: low responsiveness may be drug-induced. Reduce sedation if safe and repeat.", r))
             } else if r <= -3 {
-                extra.append("RASS \(r): check that no sedative or analgesic is contributing before interpreting the result.")
+                extra.append(trf("RASS %d: check that no sedative or analgesic is contributing before interpreting the result.", r))
             }
-            if r >= 2 { extra.append("RASS +\(r): agitation may prevent valid testing; consider delirium (CAM-ICU).") }
+            if r >= 2 { extra.append(trf("RASS +%d: agitation may prevent valid testing; consider delirium (CAM-ICU).", r)) }
         }
         guard !extra.isEmpty else { return c }
         return Classification(fastConscious: c.fastConscious, category: c.category, advisories: extra + c.advisories)
@@ -148,13 +191,13 @@ public struct NIHSSPayload: Codable, Sendable, Equatable {
         return scores.values.compactMap { $0 }.reduce(0, +)
     }
     public var summary: String {
-        guard let t = total else { return "NIHSS incomplete" }
-        return "NIHSS \(t) – \(NIHSS.severity(t))"
+        guard let t = total else { return tr("NIHSS incomplete") }
+        return trf("NIHSS %d – %@", t, NIHSS.severity(t))
     }
 }
 
 public struct ICHScorePayload: Codable, Sendable, Equatable {
     public var input = ICHScoreInput()
     public init() {}
-    public var summary: String { "ICH score \(input.score)/6" }
+    public var summary: String { trf("ICH score %d/6", input.score) }
 }

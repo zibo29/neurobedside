@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import NeuroCore
 
-/// Reusable picker for an ordinal item, with a "How to test" help sheet.
+/// Reusable picker for an ordinal item: big score badges, one short label per row, the detail of the
+/// selected option only, and the full procedure behind the (i) button.
 struct OrdinalItemSection: View {
     let item: OrdinalItem
     @Binding var selection: ScoreOption?
@@ -11,30 +12,37 @@ struct OrdinalItemSection: View {
     var body: some View {
         Section {
             ForEach(item.options) { option in
+                let selected = selection == option
                 Button {
-                    selection = option
+                    selection = selected ? nil : option
                 } label: {
-                    HStack(alignment: .top) {
+                    HStack(alignment: .center, spacing: 12) {
                         Text(option.score.map(String.init) ?? "NT")
-                            .font(.headline.monospacedDigit()).frame(width: 32)
-                        VStack(alignment: .leading) {
-                            Text(option.label)
-                            if !option.detail.isEmpty {
+                            .font(.title3.bold().monospacedDigit())
+                            .frame(width: 44, height: 44)
+                            .foregroundStyle(selected ? Color.white : Color.primary)
+                            .background(selected ? Color.accentColor : Color(.tertiarySystemFill),
+                                        in: RoundedRectangle(cornerRadius: 10))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(option.label).font(.body.weight(selected ? .semibold : .regular))
+                            if selected && !option.detail.isEmpty {
                                 Text(option.detail).font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        Spacer()
-                        if selection == option { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }
+                        Spacer(minLength: 0)
                     }
+                    .frame(minHeight: Bedside.tapHeight - 8)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         } header: {
             HStack {
-                Text(item.title)
+                Text(item.title).font(.headline).textCase(nil)
                 Spacer()
-                Button("How to test") { showHelp = true }.font(.caption)
+                Button { showHelp = true } label: { Image(systemName: "info.circle").font(.title3) }
+                    .accessibilityLabel(Text("How to test"))
             }
         }
         .sheet(isPresented: $showHelp) { HelpGuideSheet(title: item.title, guide: item.guide) }

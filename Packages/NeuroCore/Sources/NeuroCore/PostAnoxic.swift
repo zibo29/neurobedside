@@ -10,22 +10,22 @@ public enum PostAnoxic {
         public var id: String { rawValue }
         public var label: String {
             switch self {
-            case .noPupillaryAndCornealReflexes: return "No pupillary and corneal reflexes at 72 h or later"
-            case .bilateralAbsentN20: return "Bilaterally absent N20 SSEP wave at 24 h or later"
-            case .suppressedEEG: return "Suppression or burst-suppression on EEG at 24 h or later"
-            case .highNSE: return "NSE > 60 µg/L at 48 h and/or 72 h"
-            case .statusMyoclonus: return "Status myoclonus within 72 h"
-            case .diffuseAnoxicInjuryImaging: return "Diffuse and extensive hypoxic-ischaemic injury on brain CT (any time) or MRI (after 2 days)"
+            case .noPupillaryAndCornealReflexes: return tr("No pupillary and corneal reflexes at 72 h or later")
+            case .bilateralAbsentN20: return tr("Bilaterally absent N20 SSEP wave at 24 h or later")
+            case .suppressedEEG: return tr("Suppression or burst-suppression on EEG at 24 h or later")
+            case .highNSE: return tr("NSE > 60 µg/L at 48 h and/or 72 h")
+            case .statusMyoclonus: return tr("Status myoclonus within 72 h")
+            case .diffuseAnoxicInjuryImaging: return tr("Diffuse and extensive hypoxic-ischaemic injury on brain CT (any time) or MRI (after 2 days)")
             }
         }
         public var detail: String {
             switch self {
-            case .noPupillaryAndCornealReflexes: return "Use a pupillometer, when available, to decide that the pupillary light reflex is absent."
-            case .bilateralAbsentN20: return "Consider a neuromuscular blocking drug when recording SSEPs."
-            case .suppressedEEG: return "Highly malignant EEG patterns."
-            case .highNSE: return "Serial NSE at 24, 48 and 72 h; a rising trend further supports poor outcome and limits confounding from haemolysis."
-            case .statusMyoclonus: return "Continuous and generalised myoclonus persisting for 30 min or more."
-            case .diffuseAnoxicInjuryImaging: return "Marked reduction of grey/white matter ratio on CT, or extensive diffusion restriction on MRI. Have images read by an experienced reader."
+            case .noPupillaryAndCornealReflexes: return tr("Use a pupillometer, when available, to decide that the pupillary light reflex is absent.")
+            case .bilateralAbsentN20: return tr("Consider a neuromuscular blocking drug when recording SSEPs.")
+            case .suppressedEEG: return tr("Highly malignant EEG patterns.")
+            case .highNSE: return tr("Serial NSE at 24, 48 and 72 h; a rising trend further supports poor outcome and limits confounding from haemolysis.")
+            case .statusMyoclonus: return tr("Continuous and generalised myoclonus persisting for 30 min or more.")
+            case .diffuseAnoxicInjuryImaging: return tr("Marked reduction of grey/white matter ratio on CT, or extensive diffusion restriction on MRI. Have images read by an experienced reader.")
             }
         }
     }
@@ -35,28 +35,28 @@ public enum PostAnoxic {
         public var id: String { rawValue }
         public var label: String {
             switch self {
-            case .gcsMotor4or5: return "GCS-M 4 or 5"
-            case .continuousNormalVoltageEEG: return "Continuous, normal-voltage EEG background within 72 h"
-            case .lowNSE: return "NSE 17 µg/L or less within 72 h"
-            case .noDiffusionChangesMRI: return "No diffusion changes on MRI at 2–7 days"
+            case .gcsMotor4or5: return tr("GCS-M 4 or 5")
+            case .continuousNormalVoltageEEG: return tr("Continuous, normal-voltage EEG background within 72 h")
+            case .lowNSE: return tr("NSE 17 µg/L or less within 72 h")
+            case .noDiffusionChangesMRI: return tr("No diffusion changes on MRI at 2–7 days")
             }
         }
     }
 
     /// Major confounders listed in the Fig. 5 notes.
     public static let confounders = [
-        "Analgo-sedation", "Neuromuscular blockade", "Hypothermia", "Severe hypotension",
-        "Hypoglycaemia", "Sepsis", "Metabolic and respiratory derangements"
+        tr("Analgo-sedation"), tr("Neuromuscular blockade"), tr("Hypothermia"), tr("Severe hypotension"),
+        tr("Hypoglycaemia"), tr("Sepsis"), tr("Metabolic and respiratory derangements")
     ]
 
     public enum Outcome: String, Codable, Sendable {
         case notEligible, poorVeryLikely, goodLikely, indeterminate
         public var title: String {
             switch self {
-            case .notEligible: return "Algorithm not applicable yet"
-            case .poorVeryLikely: return "Poor neurological outcome very likely"
-            case .goodLikely: return "Good neurological outcome likely"
-            case .indeterminate: return "Indeterminate outcome – observe and re-evaluate"
+            case .notEligible: return tr("Algorithm not applicable yet")
+            case .poorVeryLikely: return tr("Poor neurological outcome very likely")
+            case .goodLikely: return tr("Good neurological outcome likely")
+            case .indeterminate: return tr("Indeterminate outcome – observe and re-evaluate")
             }
         }
     }
@@ -85,21 +85,21 @@ public struct PostAnoxicPayload: Codable, Sendable, Equatable {
     public var advisories: [String] {
         var a: [String] = []
         if !eligible {
-            if hoursSinceROSC < 72 { a.append("Most signs can be recorded before 72 h, but conclusions are made only at the clinical assessment at 72 h or later.") }
-            if !confoundersExcluded { a.append("Exclude major confounders first: \(PostAnoxic.confounders.joined(separator: ", ")).") }
-            if gcsMotor == 6 { a.append("GCS-M 6 (obeys commands): the patient is not comatose; the algorithm does not apply.") }
+            if hoursSinceROSC < 72 { a.append(tr("Most signs can be recorded before 72 h, but conclusions are made only at the clinical assessment at 72 h or later.")) }
+            if !confoundersExcluded { a.append(trf("Exclude major confounders first: %@.", PostAnoxic.confounders.joined(separator: ", "))) }
+            if gcsMotor == 6 { a.append(tr("GCS-M 6 (obeys commands): the patient is not comatose; the algorithm does not apply.")) }
         }
         if outcome == .poorVeryLikely && !favourable.isEmpty {
-            a.append("Discordant findings: favourable signs are also present. Re-check confounders and test quality before concluding.")
+            a.append(tr("Discordant findings: favourable signs are also present. Re-check confounders and test quality before concluding."))
         }
         if outcome == .indeterminate {
-            a.append("Repeat the brain CT if the first one showed no hypoxic-ischaemic injury; continue observation.")
+            a.append(tr("Repeat the brain CT if the first one showed no hypoxic-ischaemic injury; continue observation."))
         }
-        a.append("Keep discussions about withdrawal of life-sustaining treatment separate from the prognostic assessment; consider age, comorbidity, organ function and patient preferences.")
+        a.append(tr("Keep discussions about withdrawal of life-sustaining treatment separate from the prognostic assessment; consider age, comorbidity, organ function and patient preferences."))
         return a
     }
 
-    public var summary: String { "Post-anoxic (ERC-ESICM 2025): \(outcome.title) · \(unfavourable.count) unfavourable, \(favourable.count) favourable" }
+    public var summary: String { trf("Post-anoxic (ERC-ESICM 2025): %@ · %d unfavourable, %d favourable", outcome.title, unfavourable.count, favourable.count) }
 }
 
 public enum PostAnoxicReferences {

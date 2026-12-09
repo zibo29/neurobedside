@@ -88,7 +88,7 @@ struct PatientDetailView: View {
     var body: some View {
         List {
             ForEach(ModuleSection.allCases, id: \.self) { section in
-                Section(section.rawValue) {
+                Section(section.title) {
                     ForEach(ModuleRegistry.modules.filter { $0.section == section }) { m in
                         if m.isAvailable {
                             NavigationLink { moduleView(m.id) } label: { ModuleRow(module: m) }

@@ -8,27 +8,27 @@ public enum RASS {
         id: "rass",
         title: "RASS",
         options: [
-            ScoreOption(score: 4, label: "+4 Combative", detail: "Overtly combative, violent, immediate danger to staff."),
-            ScoreOption(score: 3, label: "+3 Very agitated", detail: "Pulls or removes tubes/catheters; aggressive."),
-            ScoreOption(score: 2, label: "+2 Agitated", detail: "Frequent non-purposeful movement, fights ventilator."),
-            ScoreOption(score: 1, label: "+1 Restless", detail: "Anxious but movements not aggressive or vigorous."),
-            ScoreOption(score: 0, label: "0 Alert and calm", detail: ""),
-            ScoreOption(score: -1, label: "−1 Drowsy", detail: "Not fully alert, sustained awakening (eye contact) to voice > 10 s."),
-            ScoreOption(score: -2, label: "−2 Light sedation", detail: "Briefly awakens with eye contact to voice < 10 s."),
-            ScoreOption(score: -3, label: "−3 Moderate sedation", detail: "Movement or eye opening to voice, but no eye contact."),
-            ScoreOption(score: -4, label: "−4 Deep sedation", detail: "No response to voice; movement or eye opening to physical stimulation."),
-            ScoreOption(score: -5, label: "−5 Unarousable", detail: "No response to voice or physical stimulation.")
+            ScoreOption(score: 4, label: tr("+4 Combative"), detail: tr("Overtly combative, violent, immediate danger to staff.")),
+            ScoreOption(score: 3, label: tr("+3 Very agitated"), detail: tr("Pulls or removes tubes/catheters; aggressive.")),
+            ScoreOption(score: 2, label: tr("+2 Agitated"), detail: tr("Frequent non-purposeful movement, fights ventilator.")),
+            ScoreOption(score: 1, label: tr("+1 Restless"), detail: tr("Anxious but movements not aggressive or vigorous.")),
+            ScoreOption(score: 0, label: tr("0 Alert and calm"), detail: ""),
+            ScoreOption(score: -1, label: tr("−1 Drowsy"), detail: tr("Not fully alert, sustained awakening (eye contact) to voice > 10 s.")),
+            ScoreOption(score: -2, label: tr("−2 Light sedation"), detail: tr("Briefly awakens with eye contact to voice < 10 s.")),
+            ScoreOption(score: -3, label: tr("−3 Moderate sedation"), detail: tr("Movement or eye opening to voice, but no eye contact.")),
+            ScoreOption(score: -4, label: tr("−4 Deep sedation"), detail: tr("No response to voice; movement or eye opening to physical stimulation.")),
+            ScoreOption(score: -5, label: tr("−5 Unarousable"), detail: tr("No response to voice or physical stimulation."))
         ],
         guide: HelpGuide(
             howToElicit: [
-                "Observe the patient without stimulation: alert, restless or agitated? (0 to +4)",
-                "If not alert: say the name and ask the patient to open the eyes and look at you. Repeat once if needed. (−1 to −3)",
-                "If no response to voice: shake the shoulder and/or rub the sternum. (−4 to −5)"
+                tr("Observe the patient without stimulation: alert, restless or agitated? (0 to +4)"),
+                tr("If not alert: say the name and ask the patient to open the eyes and look at you. Repeat once if needed. (−1 to −3)"),
+                tr("If no response to voice: shake the shoulder and/or rub the sternum. (−4 to −5)")
             ],
-            whatCounts: ["Eye contact sustained > 10 s = −1; < 10 s = −2; eye opening/movement without eye contact = −3."],
+            whatCounts: [tr("Eye contact sustained > 10 s = −1; < 10 s = −2; eye opening/movement without eye contact = −3.")],
             pitfalls: [
-                "In disorders of consciousness, a low RASS off sedation reflects the brain injury itself, not sedation: record drugs separately.",
-                "RASS −4/−5: CAM-ICU cannot be assessed; recheck later."
+                tr("In disorders of consciousness, a low RASS off sedation reflects the brain injury itself, not sedation: record drugs separately."),
+                tr("RASS −4/−5: CAM-ICU cannot be assessed; recheck later.")
             ],
             referenceIDs: ["sessler2002"]))
 }
@@ -52,10 +52,10 @@ public struct CAMICUInput: Codable, Sendable, Equatable {
         case unableToAssess, incomplete, positive, negative
         public var label: String {
             switch self {
-            case .unableToAssess: return "Unable to assess (RASS −4/−5)"
-            case .incomplete: return "Incomplete"
-            case .positive: return "CAM-ICU positive – delirium present"
-            case .negative: return "CAM-ICU negative"
+            case .unableToAssess: return tr("Unable to assess (RASS −4/−5)")
+            case .incomplete: return tr("Incomplete")
+            case .positive: return tr("CAM-ICU positive – delirium present")
+            case .negative: return tr("CAM-ICU negative")
             }
         }
     }
@@ -80,22 +80,22 @@ public struct CAMICUInput: Codable, Sendable, Equatable {
 
 public enum CAMICU {
     public static let feature1Guide = HelpGuide(
-        howToElicit: ["Is the mental status different from baseline? Has it fluctuated in the past 24 h (RASS, GCS, previous delirium assessments)?"],
-        whatCounts: ["Either yes → Feature 1 present."],
+        howToElicit: [tr("Is the mental status different from baseline? Has it fluctuated in the past 24 h (RASS, GCS, previous delirium assessments)?")],
+        whatCounts: [tr("Either yes → Feature 1 present.")],
         referenceIDs: ["ely2001"])
     public static let feature2Guide = HelpGuide(
         howToElicit: [
-            "Say: 'Squeeze my hand when you hear the letter A.'",
-            "Read 10 letters at 1 per second in a normal voice: S A V E A H A A R T (Italian versions may use an adapted letter list)."
+            tr("Say: 'Squeeze my hand when you hear the letter A.'"),
+            tr("Read 10 letters at 1 per second in a normal voice: S A V E A H A A R T (Italian versions may use an adapted letter list).")
         ],
-        whatCounts: ["Error = no squeeze on A, or squeeze on another letter. More than 2 errors → Feature 2 present."],
+        whatCounts: [tr("Error = no squeeze on A, or squeeze on another letter. More than 2 errors → Feature 2 present.")],
         referenceIDs: ["ely2001"])
     public static let feature4Guide = HelpGuide(
         howToElicit: [
-            "Yes/no questions (set A): Will a stone float on water? Are there fish in the sea? Does one pound weigh more than two? Can you use a hammer to pound a nail?",
-            "Command: 'Hold up this many fingers' (show 2), then 'Now do the same with the other hand' (or 'add one more finger')."
+            tr("Yes/no questions (set A): Will a stone float on water? Are there fish in the sea? Does one pound weigh more than two? Can you use a hammer to pound a nail?"),
+            tr("Command: 'Hold up this many fingers' (show 2), then 'Now do the same with the other hand' (or 'add one more finger').")
         ],
-        whatCounts: ["More than 1 error in total → Feature 4 present."],
+        whatCounts: [tr("More than 1 error in total → Feature 4 present.")],
         referenceIDs: ["ely2001"])
 }
 

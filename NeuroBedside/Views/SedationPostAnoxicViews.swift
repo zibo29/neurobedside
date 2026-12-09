@@ -59,7 +59,7 @@ struct SedationDeliriumView: View {
         }
         if payload.cam.feature2 == true {
             Section("Feature 3 – Altered level of consciousness") {
-                Text(payload.cam.feature3 == true ? "Present (RASS ≠ 0)" : "Absent (RASS 0) – test Feature 4")
+                if payload.cam.feature3 == true { Text("Present (RASS ≠ 0)") } else { Text("Absent (RASS 0) – test Feature 4") }
             }
             if payload.cam.feature3 == false {
                 Section {

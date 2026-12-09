@@ -16,31 +16,31 @@ public enum DoCCategory: String, Codable, CaseIterable, Sendable {
     public var title: String {
         switch self {
         case .coma: return "Coma"
-        case .vsUws: return "VS / UWS"
+        case .vsUws: return tr("VS / UWS")
         case .mcsMinus: return "MCS−"
         case .mcsPlus: return "MCS+"
-        case .emerged: return "Emerged from MCS (eMCS)"
-        case .indeterminateConfounded: return "Not conscious on exam – confounded"
-        case .incomplete: return "Incomplete assessment"
+        case .emerged: return tr("Emerged from MCS (eMCS)")
+        case .indeterminateConfounded: return tr("Not conscious on exam – confounded")
+        case .incomplete: return tr("Incomplete assessment")
         }
     }
 
     public var definition: String {
         switch self {
         case .coma:
-            return "No eye opening even with stimulation and no signs of awareness."
+            return tr("No eye opening even with stimulation and no signs of awareness.")
         case .vsUws:
-            return "Eye opening (spontaneous or with stimulation) without any reproducible sign of awareness of self or environment."
+            return tr("Eye opening (spontaneous or with stimulation) without any reproducible sign of awareness of self or environment.")
         case .mcsMinus:
-            return "Reproducible but inconsistent non-linguistic signs of awareness (visual fixation/pursuit, automatic motor behaviour, localisation to noxious stimulation)."
+            return tr("Reproducible but inconsistent non-linguistic signs of awareness (visual fixation/pursuit, automatic motor behaviour, localisation to noxious stimulation).")
         case .mcsPlus:
-            return "Signs of preserved language processing: reproducible command following, intelligible verbalisation, or intentional (non-functional) communication."
+            return tr("Signs of preserved language processing: reproducible command following, intelligible verbalisation, or intentional (non-functional) communication.")
         case .emerged:
-            return "Functional object use and/or functional, accurate communication. Consistent command following has been proposed as an additional emergence criterion (Golden 2022), not yet adopted."
+            return tr("Functional object use and/or functional, accurate communication. Consistent command following has been proposed as an additional emergence criterion (Golden 2022), not yet adopted.")
         case .indeterminateConfounded:
-            return "No behavioural sign of consciousness, but sedation, anaesthesia, neuromuscular blockade or seizures may be masking it. Consciousness cannot be excluded: treat/remove confounders and repeat."
+            return tr("No behavioural sign of consciousness, but sedation, anaesthesia, neuromuscular blockade or seizures may be masking it. Consciousness cannot be excluded: treat/remove confounders and repeat.")
         case .incomplete:
-            return "Not enough of the CRSR-FAST was administered to classify."
+            return tr("Not enough of the CRSR-FAST was administered to classify.")
         }
     }
 
@@ -75,9 +75,9 @@ public enum CMDStatus: String, Codable, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .notAssessed: return "Not assessed"
-        case .confirmedByFMRIorEEG: return "Covert command following on fMRI/EEG (CMD)"
-        case .notFoundOnFMRIorEEG: return "No covert command following on fMRI/EEG"
+        case .notAssessed: return tr("Not assessed")
+        case .confirmedByFMRIorEEG: return tr("Covert command following on fMRI/EEG (CMD)")
+        case .notFoundOnFMRIorEEG: return tr("No covert command following on fMRI/EEG")
         }
     }
 }
@@ -103,7 +103,7 @@ public enum DoCClassifier {
                 category = .mcsMinus
             }
             if session.stopRuleReached && !session.allCoreAdministered {
-                advisories.append("CRSR-FAST stop rule reached (conscious). The MCS−/MCS+/eMCS label is based only on items tested so far; administer remaining items or the full CRS-R to refine it.")
+                advisories.append(tr("CRSR-FAST stop rule reached (conscious). The MCS−/MCS+/eMCS label is based only on items tested so far; administer remaining items or the full CRS-R to refine it."))
             }
         } else if !session.allCoreAdministered {
             fast = nil
@@ -118,28 +118,28 @@ public enum DoCClassifier {
                 case .spontaneous, .withStimulation: category = .vsUws
                 case .notRecorded:
                     category = .incomplete
-                    advisories.append("Record eye opening to distinguish coma from VS/UWS.")
+                    advisories.append(tr("Record eye opening to distinguish coma from VS/UWS."))
                 }
             }
         }
 
         let untestable = CRSRFast.coreItems.filter { session.result(for: $0) == .unableToTest }
         if fast == false && !untestable.isEmpty {
-            advisories.append("\(untestable.count) core item(s) could not be tested: a 'not conscious' rating is less reliable.")
+            advisories.append(trf("%d core item(s) could not be tested: a 'not conscious' rating is less reliable.", untestable.count))
         }
         if !confounders.isEmpty {
-            advisories.append("Confounders recorded: interpret with caution and reassess when they are removed or treated.")
+            advisories.append(tr("Confounders recorded: interpret with caution and reassess when they are removed or treated."))
         }
         if fast != true {
-            advisories.append("Behaviour fluctuates: perform serial standardised assessments (AAN 2018, Level B). In chronic DoC at least five CRS-R assessments within a short interval (e.g. 2 weeks) are suggested to reduce misdiagnosis (Wannez 2017).")
-            advisories.append("Patients without behavioural signs of consciousness may have covert consciousness (cognitive-motor dissociation: 15% on EEG in acute brain injury, Claassen 2019; ~15–25% overall, Bodien 2025). If ambiguity persists or confounders are present, multimodal evaluation with functional imaging or EEG may be considered (AAN 2018, Level C).")
+            advisories.append(tr("Behaviour fluctuates: perform serial standardised assessments (AAN 2018, Level B). In chronic DoC at least five CRS-R assessments within a short interval (e.g. 2 weeks) are suggested to reduce misdiagnosis (Wannez 2017)."))
+            advisories.append(tr("Patients without behavioural signs of consciousness may have covert consciousness (cognitive-motor dissociation: 15% on EEG in acute brain injury, Claassen 2019; ~15–25% overall, Bodien 2025). If ambiguity persists or confounders are present, multimodal evaluation with functional imaging or EEG may be considered (AAN 2018, Level C)."))
         }
         if session.arousal == .spontaneous && fast == false {
-            advisories.append("Before concluding VS/UWS, exclude locked-in syndrome: test vertical eye movements and blinking to command.")
+            advisories.append(tr("Before concluding VS/UWS, exclude locked-in syndrome: test vertical eye movements and blinking to command."))
         }
         switch cmd {
         case .confirmedByFMRIorEEG:
-            advisories.append("CMD recorded (from fMRI/EEG): the patient may be conscious despite the bedside result.")
+            advisories.append(tr("CMD recorded (from fMRI/EEG): the patient may be conscious despite the bedside result."))
         case .notFoundOnFMRIorEEG, .notAssessed:
             break
         }

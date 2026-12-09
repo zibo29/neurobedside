@@ -21,7 +21,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var unlocked = false
 
-    static let disclaimerVersion = 1
+    static let disclaimerVersion = 2
 
     var body: some View {
         Group {
@@ -85,16 +85,16 @@ struct DisclaimerView: View {
 }
 
 enum Disclaimer {
-    static let text = """
-    NeuroBedside is an educational bedside GUIDE to help clinicians administer the GCS, the FOUR score and the CRS-R FAST, and to recognise the behaviours they describe.
+    static let text = String(localized: """
+    NeuroBedside is an educational bedside GUIDE to help clinicians administer neurological scales and checklists (GCS, FOUR score, CRS-R FAST, RASS/CAM-ICU, NIHSS, ICH score, post-anoxic prognostication checklist) and to recognise the behaviours they describe.
 
     It is NOT a medical device and does NOT make a diagnosis. The suggested category (coma, VS/UWS, MCS−, MCS+, eMCS) is a structured summary of the behaviours you recorded, and must be interpreted by a qualified clinician together with the clinical context, confounders, repeated assessments and, where indicated, specialist evaluation (EEG, neuroimaging).
 
     The CRS-R FAST is validated to answer one question: conscious or not conscious (acute TBI, ICU). MCS−/MCS+/eMCS labels shown in this app are an inference from the corresponding full CRS-R items and are not a validated CRS-R FAST output.
 
     Cognitive-motor dissociation (covert consciousness) cannot be detected at the bedside.
-    """
-    static let privacy = """
+    """)
+    static let privacy = String(localized: """
     All data stay on this device: no account, no cloud, no camera, no network connection, no analytics. The database is encrypted by iOS when the device is locked and is excluded from iCloud backup. Do not enter patient names or other direct identifiers: use a pseudonymous label (e.g. bed number and date).
-    """
+    """)
 }

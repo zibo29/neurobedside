@@ -1,210 +1,113 @@
 import SwiftUI
-import Combine
 import SwiftData
 import NeuroCore
 
-/// Step-by-step CRSR-FAST: pre-check → 1-min baseline → core items in order (stop rule) →
-/// optional supplementary items → result. Follows the CRSR-FAST record form (Bodien 2023, Fig. 1).
+/// Visual, one-step-per-screen CRSR-FAST: pre-check → 1-min baseline → core items in record-form
+/// order (tap-to-score trials, stop rule) → optional supplementary items → result.
+/// Scoring criteria follow the CRSR-FAST manual (Bodien 2023, suppl.); the long procedure is behind the (i) button.
 struct CRSRFastView: View {
     let patient: Patient
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastExaminer") private var examiner = ""
 
-    enum Step: Hashable { case precheck, baseline, item(Int), supplementary, result }
+    enum Step: Hashable { case precheck, baseline, item(Int), supplementary(Int), result }
 
     @State private var payload = CRSRFastPayload()
     @State private var step: Step = .precheck
-    @State private var showArousalHelp = false
+    @State private var showArousal = false
 
     var body: some View {
         VStack(spacing: 0) {
             ProgressHeader(step: step)
-            switch step {
-            case .precheck: precheck
-            case .baseline: BaselineStep(payload: $payload) { step = .item(0) }
-            case .item(let i): itemStep(index: i)
-            case .supplementary: supplementary
-            case .result: result
-            }
+            content
         }
         .navigationTitle("CRS-R FAST")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showArousalHelp = true
-                } label: { Label("Arousal facilitation", systemImage: "hand.raised") }
+                Button { showArousal = true } label: {
+                    Label("Arousal facilitation", systemImage: "hand.raised.fill")
+                }
             }
         }
-        .sheet(isPresented: $showArousalHelp) {
-            NavigationStack {
-                HelpGuideContent(guide: CRSRFast.arousalFacilitation)
-                    .navigationTitle("Arousal facilitation")
-                    .safeAreaInset(edge: .bottom) {
-                        Button("Applied – count it (\(payload.arousalFacilitationCount))") {
-                            payload.arousalFacilitationCount += 1
-                            showArousalHelp = false
-                        }
-                        .buttonStyle(.borderedProminent).padding()
+        .sheet(isPresented: $showArousal) { arousalSheet }
+        .onChange(of: payload.trials) { payload.applyTrials() }
+        .onChange(of: payload.baseline) { payload.applyTrials() }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch step {
+        case .precheck:
+            PrecheckStep(payload: $payload) { step = .baseline }
+        case .baseline:
+            BaselineStep(payload: $payload, showArousal: { showArousal = true }) {
+                payload.session.baselineCompleted = true
+                step = .item(0)
+            }
+        case .item(let i):
+            FastItemScreen(item: CRSRFast.coreItems[i],
+                           position: i + 1, count: CRSRFast.coreItems.count,
+                           payload: $payload) { afterCore(i) }
+                .id(step)
+        case .supplementary(let i):
+            FastItemScreen(item: CRSRFast.supplementaryItems[i],
+                           position: i + 1, count: CRSRFast.supplementaryItems.count,
+                           payload: $payload) {
+                step = i + 1 < CRSRFast.supplementaryItems.count ? .supplementary(i + 1) : .result
+            }
+            .id(step)
+        case .result:
+            ResultStep(payload: $payload, go: { step = $0 }, save: save)
+        }
+    }
+
+    /// Manual rule: stop at the first sign of consciousness. Command following (item 1) is always
+    /// administered first, which satisfies the manual's exception.
+    private func afterCore(_ i: Int) {
+        let item = CRSRFast.coreItems[i]
+        if payload.session.result(for: item) == .present || i == CRSRFast.coreItems.count - 1 {
+            step = .result
+        } else {
+            step = .item(i + 1)
+        }
+    }
+
+    private var arousalSheet: some View {
+        NavigationStack {
+            HelpGuideContent(guide: CRSRFast.arousalFacilitation)
+                .navigationTitle("Arousal facilitation")
+                .navigationBarTitleDisplayMode(.inline)
+                .safeAreaInset(edge: .bottom) {
+                    PrimaryButton(title: "Applied – count it", systemImage: "plus.circle.fill") {
+                        payload.arousalFacilitationCount += 1
+                        showArousal = false
                     }
-            }
-        }
-    }
-
-    // MARK: Steps
-
-    private var precheck: some View {
-        Form {
-            Section {
-                Text("Use when the patient is not consistently following commands. Validated in adults with acute TBI in the ICU; use in non-traumatic DoC is still being studied. When possible, examine after sedation has been lifted.")
-                    .font(.callout)
-            }
-            Section("Confounders – CRSR-FAST record form") {
-                ForEach(Confounder.allCases.filter(\.isOnFastRecordForm)) { confounderToggle($0) }
-            }
-            Section("Other confounders") {
-                ForEach(Confounder.allCases.filter { !$0.isOnFastRecordForm }) { confounderToggle($0) }
-            }
-            Section {
-                Picker("RASS", selection: $payload.rass) {
-                    Text("Not recorded").tag(Int?.none)
-                    ForEach(RASS.item.options, id: \.id) { o in Text(o.label).tag(o.score) }
+                    .padding()
                 }
-            } header: { Text("Sedation level") }
-              footer: { Text("RASS helps decide whether sedation may be masking responses (full RASS + CAM-ICU in its own module).") }
-            Section("Psychoactive medications / paralytics") {
-                TextField("Name, dose, time given, time lifted", text: $payload.medications, axis: .vertical)
-            }
-            Section {
-                ForEach(["RUE", "LUE", "RLE", "LLE"], id: \.self) { limb in
-                    TextField(limb, text: Binding(
-                        get: { payload.restingPosture[limb] ?? "" },
-                        set: { payload.restingPosture[limb] = $0 }))
-                }
-            } header: { Text("Resting posture") }
-              footer: { Text("Record posture of each limb (e.g. flexed, extended, contracture): it can limit motor responses.") }
-            Section {
-                Button("Start 1-minute baseline observation") { step = .baseline }
-                    .frame(maxWidth: .infinity)
-            }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { showArousal = false } } }
         }
     }
 
-    private func confounderToggle(_ c: Confounder) -> some View {
-        Toggle(c.label, isOn: Binding(
-            get: { payload.confounders.contains(c) },
-            set: { if $0 { payload.confounders.insert(c) } else { payload.confounders.remove(c) } }))
-    }
-
-    private func itemStep(index: Int) -> some View {
-        let item = CRSRFast.coreItems[index]
-        return FastItemStep(item: item, position: "Core item \(index + 1) of \(CRSRFast.coreItems.count)",
-                            result: resultBinding(item)) {
-            // Manual rule 11: stop at the first sign of consciousness. Command following (item 1) is
-            // always administered first, which satisfies the manual's exception (rule 9).
-            if payload.session.result(for: item) == .present || index == CRSRFast.coreItems.count - 1 {
-                step = .result
-            } else {
-                step = .item(index + 1)
-            }
-        }
-    }
-
-    private var supplementary: some View {
-        Form {
-            Section {
-                Text("Supplementary items: functional object use and accurate communication detect emergence from MCS (eMCS); intentional communication is an MCS+ sign.")
-                    .font(.callout)
-            }
-            ForEach(CRSRFast.supplementaryItems) { item in
-                Section(item.title) {
-                    ResultPicker(result: resultBinding(item))
-                    NavigationLink("How to test") { HelpGuideContent(guide: item.guide).navigationTitle(item.title) }
-                }
-            }
-            Section { Button("Done") { step = .result }.frame(maxWidth: .infinity) }
-        }
-    }
-
-    private var result: some View {
+    private func save() {
+        payload.applyTrials()
         let c = payload.classification
-        return Form {
-            Section("CRSR-FAST rating") {
-                Text(c.fastConscious.map { $0 ? "Conscious" : "Not conscious" } ?? "Incomplete")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(c.fastConscious == true ? .green : (c.fastConscious == false ? .orange : .secondary))
-            }
-            Section {
-                Text(c.category.title).font(.title2)
-                Text(c.category.definition).font(.callout)
-                ReferenceLine(ids: c.category.referenceIDs)
-            } header: { Text("Suggested category") }
-              footer: { Text("MCS−/MCS+/eMCS follow the item markings on the CRSR-FAST form, but the validated CRSR-FAST output is only conscious / not conscious. Confirm with repeated assessments and the full CRS-R.") }
-
-            if !c.advisories.isEmpty {
-                Section("Before you conclude") {
-                    ForEach(c.advisories, id: \.self) { Label($0, systemImage: "exclamationmark.triangle") }
-                }
-            }
-            Section("Items") {
-                ForEach(CRSRFast.allItems) { item in
-                    HStack {
-                        Text(item.title)
-                        Spacer()
-                        Text(payload.session.result(for: item).shortLabel).foregroundStyle(.secondary)
-                    }
-                    .onTapGesture { if item.kind == .core { step = .item(item.order - 1) } }
-                }
-                if payload.session.stopRuleReached || payload.session.allCoreAdministered {
-                    Button("Continue with remaining / supplementary items") {
-                        if let next = payload.session.nextCoreItem { step = .item(next.order - 1) } else { step = .supplementary }
-                    }
-                }
-            }
-            Section("Eye opening during the exam") {
-                Picker("Eye opening", selection: $payload.session.arousal) {
-                    ForEach(ArousalObservation.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.inline).labelsHidden()
-            }
-            Section("Cognitive-motor dissociation") {
-                Picker("fMRI/EEG result", selection: $payload.cmd) {
-                    ForEach(CMDStatus.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                Text("CMD can only be detected with task-based fMRI or EEG; enter a result obtained elsewhere.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section("Completion code") {
-                Picker("Code", selection: $payload.completionCode) {
-                    Text("Not set").tag(CompletionCode?.none)
-                    ForEach(CompletionCode.allCases) { Text($0.label).tag(Optional($0)) }
-                }
-                Stepper("Arousal facilitation: \(payload.arousalFacilitationCount)", value: $payload.arousalFacilitationCount, in: 0...20)
-            }
-            Section("Notes") { TextField("Observations that may influence scoring", text: $payload.notes, axis: .vertical) }
-            ExaminerField()
-        }
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    let c = payload.classification
-                    let rating = c.fastConscious.map { $0 ? "Conscious" : "Not conscious" } ?? "Incomplete"
-                    LocalStore.save(payload, module: .crsrFast, summary: "CRS-R FAST: \(rating) · \(c.category.title)",
-                                    examiner: examiner, patient: patient, context: context)
-                    dismiss()
-                }
-            }
-        }
-    }
-
-    private func resultBinding(_ item: FastItem) -> Binding<FastItemResult> {
-        Binding(get: { payload.session.result(for: item) },
-                set: { payload.session.results[item.id] = $0 })
+        let rating = ratingText(c.fastConscious)
+        LocalStore.save(payload, module: .crsrFast, summary: "CRS-R FAST: \(rating) · \(c.category.title)",
+                        examiner: examiner, patient: patient, context: context)
+        dismiss()
     }
 }
 
-// MARK: - Components
+func ratingText(_ conscious: Bool?) -> String {
+    switch conscious {
+    case .some(true): return String(localized: "Conscious")
+    case .some(false): return String(localized: "Not conscious")
+    case .none: return String(localized: "Incomplete")
+    }
+}
+
+// MARK: - Progress
 
 private struct ProgressHeader: View {
     let step: CRSRFastView.Step
@@ -216,78 +119,542 @@ private struct ProgressHeader: View {
         case .supplementary: 7
         case .result: 8
         }
-        ProgressView(value: value, total: 8).padding(.horizontal)
+        ProgressView(value: value, total: 8).padding(.horizontal).padding(.vertical, 4)
     }
 }
 
-private struct BaselineStep: View {
+// MARK: - 1. Pre-check
+
+private struct PrecheckStep: View {
     @Binding var payload: CRSRFastPayload
-    let done: () -> Void
-    @State private var remaining = CRSRFast.baselineObservationSeconds
-    @State private var running = false
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
-    var body: some View {
-        Form {
-            Section {
-                Text("Observe without stimulating for 1 minute. Note eye opening, visual tracking and active movements. Keep watching for automatic motor behaviours and spontaneous words during the whole exam: they are scored when they meet the criteria. If the eyes close for ≥ 3 s or there is no response, give the Arousal Facilitation Protocol (hand icon).")
-                    .font(.callout)
-                HStack {
-                    Text("\(remaining) s").font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-                    Spacer()
-                    Button(running ? "Pause" : "Start") { running.toggle() }.buttonStyle(.bordered)
-                }
-            }
-            Section("Spontaneous behaviours") {
-                ForEach(["Eye opening", "Visual tracking", "Active movements"], id: \.self) { key in
-                    TextField(key, text: Binding(get: { payload.spontaneousBehaviours[key] ?? "" },
-                                                 set: { payload.spontaneousBehaviours[key] = $0 }))
-                }
-            }
-            Section {
-                Button("Continue to core items") {
-                    payload.session.baselineCompleted = true
-                    done()
-                }.frame(maxWidth: .infinity)
-            }
-        }
-        .onReceive(timer) { _ in
-            guard running, remaining > 0 else { return }
-            remaining -= 1
-            if remaining == 0 { running = false }
-        }
-    }
-}
-
-private struct FastItemStep: View {
-    let item: FastItem
-    let position: String
-    @Binding var result: FastItemResult
     let next: () -> Void
+    private let limbs = ["RUE", "LUE", "RLE", "LLE"]
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(position).font(.caption).foregroundStyle(.secondary)
-                    Text(item.title).font(.title2.bold())
-                    Text(item.sign.marker).font(.caption.bold())
-                        .padding(.horizontal, 8).padding(.vertical, 2)
-                        .background(.tint.opacity(0.15), in: Capsule())
-                    HelpGuideBody(guide: item.guide)
+                VStack(alignment: .leading, spacing: 20) {
+                    StepTitle(icon: "checklist", title: "Before you start",
+                              subtitle: "Tap what applies now")
+                    confounderGrid(Confounder.allCases.filter(\.isOnFastRecordForm))
+                    DisclosureGroup("Other confounders") {
+                        confounderGrid(Confounder.allCases.filter { !$0.isOnFastRecordForm }).padding(.top, 8)
+                    }
+                    .font(.headline)
+                    rassRow
+                    postureGrid
+                    DisclosureGroup("Psychoactive drugs / paralytics") {
+                        TextField("Name, dose, time given, time lifted", text: $payload.medications, axis: .vertical)
+                            .textFieldStyle(.roundedBorder).padding(.top, 8)
+                    }
+                    .font(.headline)
                 }
                 .padding()
             }
-            VStack(spacing: 8) {
-                ResultPicker(result: $result)
-                Button(result == .present ? "Present – stop rule reached" : "Next") { next() }
-                    .buttonStyle(.borderedProminent)
-                    .frame(maxWidth: .infinity)
-                    .disabled(result == .notTested)
+            BottomBar {
+                PrimaryButton(title: "Start 1-minute baseline", systemImage: "timer", action: next)
             }
+        }
+    }
+
+    private func confounderGrid(_ list: [Confounder]) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+            ForEach(list) { c in
+                ChoiceTile(title: c.label, systemImage: c.systemImage,
+                           selected: payload.confounders.contains(c), tint: .orange) {
+                    if payload.confounders.contains(c) { payload.confounders.remove(c) } else { payload.confounders.insert(c) }
+                }
+            }
+        }
+    }
+
+    private var rassRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("RASS", systemImage: "bed.double.fill").font(.headline)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(Array(-5...4), id: \.self) { r in
+                        let selected = payload.rass == r
+                        Button { payload.rass = selected ? nil : r } label: {
+                            Text(verbatim: r > 0 ? "+\(r)" : "\(r)")
+                                .font(.headline.monospacedDigit())
+                                .frame(width: 48, height: Bedside.tapHeight)
+                                .foregroundStyle(selected ? Color.white : Color.primary)
+                                .background(selected ? rassColor(r) : Color(.secondarySystemBackground),
+                                            in: RoundedRectangle(cornerRadius: Bedside.corner))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if let r = payload.rass, let o = RASS.item.options.first(where: { $0.score == r }) {
+                Text(o.label).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func rassColor(_ r: Int) -> Color { r <= -3 ? .indigo : (r >= 2 ? .red : .green) }
+
+    private var postureGrid: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Resting posture", systemImage: "figure.stand").font(.headline)
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                ForEach(limbs, id: \.self) { limb in
+                    GridRow {
+                        Text(LocalizedStringKey(limb)).font(.subheadline.bold()).frame(width: 44, alignment: .leading)
+                        Picker(limb, selection: Binding(
+                            get: { payload.posture[limb] ?? .normal },
+                            set: { payload.posture[limb] = $0 })) {
+                                ForEach(LimbPosture.allCases, id: \.self) { Text($0.label).tag($0) }
+                            }
+                            .pickerStyle(.menu)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - 2. Baseline
+
+private struct BaselineStep: View {
+    @Binding var payload: CRSRFastPayload
+    let showArousal: () -> Void
+    let next: () -> Void
+    @State private var start = Date()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    StepTitle(icon: "eye", title: "Observe 1 minute",
+                              subtitle: "Do not stimulate. Tap what you see.")
+                    timerRing
+                    ChoiceRow(title: "Eye opening", systemImage: "eye.fill",
+                              options: BaselineEyeOpening.allCases, label: { $0.label },
+                              selection: $payload.baseline.eyeOpening)
+                    if payload.baseline.eyeOpening == BaselineEyeOpening.none {
+                        Button(action: showArousal) {
+                            Label("Eyes closed: arousal facilitation", systemImage: "hand.raised.fill")
+                                .font(.callout.weight(.semibold))
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.bordered).tint(.orange)
+                    }
+                    ChoiceRow(title: "Visual tracking", systemImage: "eyes",
+                              options: BaselineTracking.allCases, label: { $0.label },
+                              selection: $payload.baseline.tracking, columns: 3)
+                    ChoiceRow(title: "Active movements", systemImage: "figure.wave",
+                              options: BaselineMovement.allCases, label: { $0.label },
+                              selection: $payload.baseline.movement)
+                    if payload.baseline.movement == .automatic {
+                        BigCounter(title: "Automatic episodes", systemImage: "figure.wave",
+                                   value: $payload.trials.automaticEpisodes, target: 2)
+                    }
+                    Label("Keep watching for automatic movements and words during the whole exam.",
+                          systemImage: "lightbulb")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .padding()
+            }
+            BottomBar {
+                PrimaryButton(title: "Start items", action: next)
+            }
+        }
+        .onAppear { start = Date() }
+    }
+
+    private var timerRing: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
+            let total = Double(CRSRFast.baselineObservationSeconds)
+            let elapsed = min(total, max(0, ctx.date.timeIntervalSince(start)))
+            let remaining = Int((total - elapsed).rounded(.up))
+            Button { start = Date() } label: {
+                ZStack {
+                    Circle().stroke(Color(.tertiarySystemFill), lineWidth: 12)
+                    Circle().trim(from: 0, to: elapsed / total)
+                        .stroke(remaining == 0 ? Color.green : Color.accentColor,
+                                style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 0) {
+                        if remaining == 0 {
+                            Image(systemName: "checkmark").font(.system(size: 40, weight: .bold)).foregroundStyle(.green)
+                        } else {
+                            Text("\(remaining)").font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
+                            Text("s").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Image(systemName: "arrow.counterclockwise").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(width: 140, height: 140)
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(Text("Restart timer"))
+        }
+    }
+}
+
+// MARK: - 3. Item screen
+
+private struct FastItemScreen: View {
+    let item: FastItem
+    let position: Int
+    let count: Int
+    @Binding var payload: CRSRFastPayload
+    let next: () -> Void
+
+    private var result: FastItemResult { payload.session.result(for: item) }
+    private var derived: FastItemResult? { payload.trials.derived(item) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    header
+                    Text(CRSRFast.shortPrompt(item))
+                        .font(.callout).foregroundStyle(.secondary)
+                    TrialArea(item: item, trials: $payload.trials)
+                    if showsAnytimeBar { AnytimeBar(trials: $payload.trials) }
+                }
+                .padding()
+            }
+            bottomBar
+        }
+    }
+
+    private var showsAnytimeBar: Bool {
+        item.kind == .core && item.id != CRSRFast.automaticMotor.id && item.id != CRSRFast.intelligibleExpression.id
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: item.systemImage)
+                .font(.title)
+                .foregroundStyle(.white)
+                .frame(width: 56, height: 56)
+                .background(item.sign.color, in: RoundedRectangle(cornerRadius: Bedside.corner))
+            VStack(alignment: .leading, spacing: 4) {
+                Group {
+                    if item.kind == .core { Text("Item \(position) of \(count)") }
+                    else { Text("Supplementary \(position) of \(count)") }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                Text(item.title).font(.title3.bold())
+                Text(item.sign.marker).font(.caption.bold())
+                    .padding(.horizontal, 8).padding(.vertical, 2)
+                    .foregroundStyle(item.sign.color)
+                    .background(item.sign.color.opacity(0.15), in: Capsule())
+            }
+            Spacer()
+            InfoButton(title: item.title, guide: item.guide)
+        }
+    }
+
+    private var bottomBar: some View {
+        BottomBar {
+            HStack(spacing: 8) {
+                ResultBadge(result: result)
+                Spacer()
+                if derived == nil && result != .present {
+                    Button {
+                        setResult(result == .absent ? .notTested : .absent)
+                    } label: { Text("Not observed").frame(minHeight: 36) }
+                        .buttonStyle(.bordered).tint(result == .absent ? .gray : .accentColor)
+                }
+                Button {
+                    setResult(result == .unableToTest ? .notTested : .unableToTest)
+                } label: { Text("Can't test").frame(minHeight: 36) }
+                    .buttonStyle(.bordered).tint(result == .unableToTest ? .gray : .accentColor)
+            }
+            PrimaryButton(title: result == .present && item.kind == .core ? LocalizedStringKey("Present – see result") : LocalizedStringKey("Next"),
+                          systemImage: result == .present ? "checkmark.circle.fill" : "arrow.right",
+                          tint: result == .present ? .green : .accentColor, action: next)
+                .disabled(result == .notTested)
+        }
+    }
+
+    private func setResult(_ r: FastItemResult) {
+        payload.session.results[item.id] = r
+        payload.applyTrials()
+    }
+}
+
+/// Tap-to-score trial grid for each item.
+private struct TrialArea: View {
+    let item: FastItem
+    @Binding var trials: FastTrials
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            switch item.id {
+            case CRSRFast.commandFollowing.id:
+                ForEach(0..<2, id: \.self) { c in
+                    VStack(alignment: .leading, spacing: 6) {
+                        TextField(c == 0 ? LocalizedStringKey("Command 1 (e.g. look up)") : LocalizedStringKey("Command 2 (e.g. open mouth)"),
+                                  text: $trials.commandNames[c])
+                            .textFieldStyle(.roundedBorder)
+                        dots($trials.command[c], captions: ["1", "2", "3", "4"])
+                    }
+                }
+                TrialLegend()
+            case CRSRFast.visual.id:
+                ForEach(0..<2, id: \.self) { s in
+                    HStack(spacing: 10) {
+                        ForEach(0..<4, id: \.self) { d in
+                            VisualDot(mark: $trials.visual[s * 4 + d], caption: ["→", "←", "↑", "↓"][d])
+                        }
+                    }
+                }
+                VisualLegend()
+            case CRSRFast.automaticMotor.id:
+                BigCounter(title: "Automatic episodes", systemImage: "figure.wave",
+                           value: $trials.automaticEpisodes, target: 2)
+                Text("e.g. scratching, grabbing the sheet or tube, crossing legs – not reflexes.")
+                    .font(.caption).foregroundStyle(.secondary)
+            case CRSRFast.localization.id:
+                dots($trials.localization, captions: [String(localized: "Left"), String(localized: "Left"),
+                                                      String(localized: "Right"), String(localized: "Right")])
+                TrialLegend()
+            case CRSRFast.intelligibleExpression.id:
+                BigCounter(title: "Different words", systemImage: "text.bubble.fill",
+                           value: $trials.intelligibleWords, target: 2)
+            case CRSRFast.functionalObjectUse.id:
+                dots($trials.objectUse, captions: ["1", "1", "2", "2"])
+                TrialLegend()
+            default:
+                dots($trials.communication, captions: ["1", "2", "3", "4", "5", "6"])
+                if item.id == CRSRFast.intentionalCommunication.id {
+                    Toggle(isOn: $trials.moreThanAfterClapping) {
+                        Label("More responses than after hand clapping", systemImage: "hands.clap.fill")
+                    }
+                    .font(.callout)
+                }
+                TrialLegend(correctMeans: "accurate yes/no", incorrectMeans: "clear but wrong")
+            }
+        }
+    }
+
+    private func dots(_ marks: Binding<[TrialMark]>, captions: [String]) -> some View {
+        HStack(spacing: 10) {
+            ForEach(marks.wrappedValue.indices, id: \.self) { i in
+                TrialDot(mark: marks[i], caption: captions[i])
+            }
+        }
+    }
+}
+
+private struct TrialLegend: View {
+    var correctMeans: LocalizedStringKey = "correct"
+    var incorrectMeans: LocalizedStringKey = "incorrect"
+    var body: some View {
+        HStack(spacing: 12) {
+            legend("+", .green, correctMeans)
+            legend("−", .orange, incorrectMeans)
+            legend("0", .gray, "no response")
+        }
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    private func legend(_ s: String, _ c: Color, _ t: LocalizedStringKey) -> some View {
+        HStack(spacing: 4) {
+            Text(verbatim: s).font(.caption.bold()).foregroundStyle(.white)
+                .frame(width: 18, height: 18).background(c, in: Circle())
+            Text(t)
+        }
+    }
+}
+
+private struct VisualLegend: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 4) { Image(systemName: "arrow.left.and.right").foregroundStyle(.green); Text("pursuit") }
+            HStack(spacing: 4) { Image(systemName: "scope").foregroundStyle(.teal); Text("fixation > 2 s") }
+            HStack(spacing: 4) { Text(verbatim: "0").bold(); Text("none") }
+        }
+        .font(.caption).foregroundStyle(.secondary)
+    }
+}
+
+/// Behaviours that count whenever they occur (manual): automatic movements and words.
+private struct AnytimeBar: View {
+    @Binding var trials: FastTrials
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Seen at any time?").font(.caption.bold()).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                chip("Automatic", "figure.wave", trials.automaticEpisodes) { trials.automaticEpisodes += 1 }
+                chip("Word", "text.bubble.fill", trials.intelligibleWords) { trials.intelligibleWords += 1 }
+            }
+        }
+        .padding(10)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
+    }
+    private func chip(_ t: LocalizedStringKey, _ icon: String, _ n: Int, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Label(t, systemImage: icon)
+                Text(verbatim: "+1 (\(n))").monospacedDigit()
+            }
+            .font(.callout.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+    }
+}
+
+struct ResultBadge: View {
+    let result: FastItemResult
+    var body: some View {
+        Text(result.shortLabel)
+            .font(.subheadline.bold())
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .foregroundStyle(result == .notTested ? Color.secondary : Color.white)
+            .background(result.color, in: Capsule())
+    }
+}
+
+// MARK: - 4. Result
+
+private struct ResultStep: View {
+    @Binding var payload: CRSRFastPayload
+    let go: (CRSRFastView.Step) -> Void
+    let save: () -> Void
+
+    var body: some View {
+        let c = payload.classification
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    banner(c)
+                    Text("Not a diagnostic device. Confirm with repeated exams and the full CRS-R.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if !c.advisories.isEmpty {
+                        DisclosureGroup {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(c.advisories, id: \.self) { Text($0).font(.callout) }
+                            }
+                            .padding(.top, 6)
+                        } label: {
+                            Label("Before you conclude (\(c.advisories.count))", systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange).font(.headline)
+                        }
+                    }
+                    itemsList
+                    if payload.session.stopRuleReached || payload.session.allCoreAdministered {
+                        Button {
+                            if let next = payload.session.nextCoreItem { go(.item(next.order - 1)) } else { go(.supplementary(0)) }
+                        } label: {
+                            Label("Continue with remaining / supplementary items", systemImage: "plus.circle")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    details(c)
+                }
+                .padding()
+            }
+            BottomBar {
+                PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill", action: save)
+            }
+        }
+    }
+
+    private func banner(_ c: Classification) -> some View {
+        let color: Color = c.fastConscious == true ? .green : (c.fastConscious == false ? .orange : .gray)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(ratingText(c.fastConscious)).font(.largeTitle.bold())
+            Text(c.category.title).font(.title3.weight(.semibold))
+            Text(c.category.definition).font(.callout)
+        }
+        .foregroundStyle(.white)
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.gradient, in: RoundedRectangle(cornerRadius: Bedside.corner))
+    }
+
+    private var itemsList: some View {
+        VStack(spacing: 6) {
+            ForEach(CRSRFast.allItems) { item in
+                Button {
+                    if item.kind == .core { go(.item(item.order - 1)) }
+                    else if let i = CRSRFast.supplementaryItems.firstIndex(of: item) { go(.supplementary(i)) }
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: item.systemImage).foregroundStyle(item.sign.color).frame(width: 28)
+                        Text(item.title).font(.callout).multilineTextAlignment(.leading)
+                        Spacer()
+                        ResultBadge(result: payload.session.result(for: item))
+                    }
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func details(_ c: Classification) -> some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 12) {
+                LabeledContent("Eye opening") {
+                    Picker("Eye opening", selection: $payload.session.arousal) {
+                        ForEach(ArousalObservation.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                }
+                LabeledContent("Completion code") {
+                    Picker("Completion code", selection: $payload.completionCode) {
+                        Text("Not set").tag(CompletionCode?.none)
+                        ForEach(CompletionCode.allCases) { Text($0.label).tag(Optional($0)) }
+                    }
+                }
+                LabeledContent("fMRI/EEG (CMD)") {
+                    Picker("fMRI/EEG (CMD)", selection: $payload.cmd) {
+                        ForEach(CMDStatus.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                }
+                Stepper(value: $payload.arousalFacilitationCount, in: 0...20) {
+                    Label("Arousal facilitation: \(payload.arousalFacilitationCount)", systemImage: "hand.raised.fill")
+                }
+                TextField("Notes", text: $payload.notes, axis: .vertical).textFieldStyle(.roundedBorder)
+                ExaminerInline()
+                ReferenceLine(ids: c.category.referenceIDs)
+            }
+            .padding(.top, 8)
+        } label: {
+            Label("Details", systemImage: "slider.horizontal.3").font(.headline)
+        }
+    }
+}
+
+// MARK: - Shared pieces
+
+struct StepTitle: View {
+    let icon: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.title).foregroundStyle(.tint).frame(width: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.title2.bold())
+                Text(subtitle).font(.callout).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+struct BottomBar<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(spacing: 8) { content }
             .padding()
             .background(.bar)
-        }
+    }
+}
+
+struct ExaminerInline: View {
+    @AppStorage("lastExaminer") private var examiner = ""
+    var body: some View {
+        TextField("Examiner initials (optional)", text: $examiner).textFieldStyle(.roundedBorder)
     }
 }
 
@@ -307,9 +674,17 @@ extension FastItemResult {
     var shortLabel: String {
         switch self {
         case .notTested: return "–"
-        case .present: return "Present"
-        case .absent: return "Absent"
-        case .unableToTest: return "Can't test"
+        case .present: return String(localized: "Present")
+        case .absent: return String(localized: "Absent")
+        case .unableToTest: return String(localized: "Can't test")
+        }
+    }
+    var color: Color {
+        switch self {
+        case .notTested: return Color(.tertiarySystemFill)
+        case .present: return .green
+        case .absent: return .gray
+        case .unableToTest: return .orange
         }
     }
 }
@@ -317,9 +692,29 @@ extension FastItemResult {
 extension DoCLevelSign {
     var marker: String {
         switch self {
-        case .mcsMinus: return "MCS− sign"
-        case .mcsPlus: return "MCS+ sign"
-        case .emergence: return "eMCS sign"
+        case .mcsMinus: return String(localized: "MCS− sign")
+        case .mcsPlus: return String(localized: "MCS+ sign")
+        case .emergence: return String(localized: "eMCS sign")
+        }
+    }
+}
+
+extension Confounder {
+    var systemImage: String {
+        switch self {
+        case .psychoactiveNotLifted: return "pills.fill"
+        case .generalAnesthesia24h: return "lungs.fill"
+        case .ictalEvent24h: return "bolt.fill"
+        case .intubation: return "wind"
+        case .fever: return "thermometer.high"
+        case .underarousal: return "eye.slash.fill"
+        case .neuromuscularBlockade: return "figure.fall"
+        case .metabolic: return "drop.fill"
+        case .hydrocephalus: return "brain.head.profile"
+        case .pain: return "bandage.fill"
+        case .aphasiaOrLanguage: return "character.bubble.fill"
+        case .sensoryDeficit: return "ear.trianglebadge.exclamationmark"
+        case .motorLimitation: return "figure.roll"
         }
     }
 }

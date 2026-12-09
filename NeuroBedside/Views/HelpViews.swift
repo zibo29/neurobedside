@@ -38,7 +38,7 @@ struct HelpGuideBody: View {
         }
     }
 
-    private func block(_ title: String, icon: String, lines: [String], numbered: Bool) -> some View {
+    private func block(_ title: LocalizedStringKey, icon: String, lines: [String], numbered: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: icon).font(.headline)
             ForEach(Array(lines.enumerated()), id: \.offset) { i, line in
@@ -84,9 +84,9 @@ struct ReferenceRow: View {
 extension VerificationStatus {
     var badge: String {
         switch self {
-        case .verified: return "verified"
-        case .partiallyVerified: return "partially verified"
-        case .notVerified: return "NOT VERIFIED"
+        case .verified: return String(localized: "verified")
+        case .partiallyVerified: return String(localized: "partially verified")
+        case .notVerified: return String(localized: "NOT VERIFIED")
         }
     }
 }
@@ -106,6 +106,7 @@ struct AboutView: View {
     var body: some View {
         NavigationStack {
             List {
+                LanguageSection()
                 Section("Security") {
                     Toggle("Lock with Face ID / passcode", isOn: $appLockEnabled)
                 }
@@ -130,6 +131,62 @@ struct AboutView: View {
             }
             .navigationTitle("About")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+}
+
+/// App language: English or Italian (or follow the device). iOS applies the choice at the next launch;
+/// the same option is also available in iOS Settings › NeuroBedside › Language.
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case system, en, it
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .system: return String(localized: "Device language")
+        case .en: return "English"
+        case .it: return "Italiano"
+        }
+    }
+    static var current: AppLanguage {
+        guard let langs = UserDefaults.standard.array(forKey: "AppleLanguages") as? [String],
+              UserDefaults.standard.object(forKey: "appLanguageOverride") != nil,
+              let first = langs.first else { return .system }
+        return first.hasPrefix("it") ? .it : .en
+    }
+    func apply() {
+        let d = UserDefaults.standard
+        switch self {
+        case .system:
+            d.removeObject(forKey: "AppleLanguages")
+            d.removeObject(forKey: "appLanguageOverride")
+        case .en, .it:
+            d.set([rawValue], forKey: "AppleLanguages")
+            d.set(rawValue, forKey: "appLanguageOverride")
+        }
+    }
+}
+
+struct LanguageSection: View {
+    @State private var selection = AppLanguage.current
+    @State private var changed = false
+    var body: some View {
+        Section {
+            Picker(selection: $selection) {
+                ForEach(AppLanguage.allCases) { Text(verbatim: $0.name).tag($0) }
+            } label: {
+                Label("Language / Lingua", systemImage: "globe")
+            }
+            .onChange(of: selection) { _, new in
+                new.apply()
+                changed = true
+            }
+            if changed {
+                Label("Close and reopen the app to apply. / Chiudi e riapri l'app per applicare.",
+                      systemImage: "arrow.clockwise")
+                    .font(.callout).foregroundStyle(.orange)
+            }
+        } footer: {
+            Text("Italian clinical wording follows validated Italian versions where they exist; other translations are not validated.")
         }
     }
 }

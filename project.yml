@@ -2,6 +2,7 @@
 name: NeuroBedside
 options:
   bundleIdPrefix: org.neurobedside
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
 packages:
@@ -23,6 +24,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: NeuroBedside
+        # English + Italian (it.lproj). Users switch in the app (About › Language) or in iOS Settings › NeuroBedside › Language.
+        LOCALIZATION_PREFERS_STRING_CATALOGS: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"

@@ -132,3 +132,75 @@ final class SedationPostAnoxicTests: XCTestCase {
         for id in ["sessler2002", "ely2001", "nolan2025"] { XCTAssertNotNil(Bibliography.reference(id)) }
     }
 }
+
+final class FastTrialsTests: XCTestCase {
+    func testCommandThreeOfFour() {
+        var p = CRSRFastPayload()
+        p.trials.command[1] = [.correct, .correct, .noResponse, .correct]
+        p.applyTrials()
+        XCTAssertEqual(p.session.result(for: CRSRFast.commandFollowing), .present)
+        XCTAssertEqual(p.classification.category, .mcsPlus)
+    }
+    func testCommandAbsentOnlyWhenAllTrialsDone() {
+        var p = CRSRFastPayload()
+        p.trials.command[0] = [.correct, .correct, .noResponse, .noResponse]
+        p.applyTrials()
+        XCTAssertEqual(p.session.result(for: CRSRFast.commandFollowing), .notTested)
+        p.trials.command[1] = [.noResponse, .noResponse, .noResponse, .incorrect]
+        p.applyTrials()
+        XCTAssertEqual(p.session.result(for: CRSRFast.commandFollowing), .absent)
+    }
+    func testVisualTwoPursuits() {
+        var t = FastTrials()
+        t.visual[0] = .pursuit; t.visual[5] = .pursuit
+        XCTAssertEqual(t.derived(CRSRFast.visual), .present)
+    }
+    func testAutomaticEpisodesAndExplicitAbsent() {
+        var p = CRSRFastPayload()
+        p.session.results[CRSRFast.automaticMotor.id] = .absent
+        p.applyTrials()
+        XCTAssertEqual(p.session.result(for: CRSRFast.automaticMotor), .absent)
+        p.trials.automaticEpisodes = 2
+        p.applyTrials()
+        XCTAssertEqual(p.session.result(for: CRSRFast.automaticMotor), .present)
+    }
+    func testIntentionalCommunicationNeedsClappingControl() {
+        var t = FastTrials()
+        t.communication = [.incorrect, .correct, .noResponse, .noResponse, .noResponse, .noResponse]
+        XCTAssertEqual(t.derived(CRSRFast.intentionalCommunication), .absent)
+        t.moreThanAfterClapping = true
+        XCTAssertEqual(t.derived(CRSRFast.intentionalCommunication), .present)
+        XCTAssertEqual(t.derived(CRSRFast.functionalCommunication), .absent)
+    }
+    func testBaselineSetsArousal() {
+        var p = CRSRFastPayload()
+        p.baseline.eyeOpening = .withStimulation
+        p.applyTrials()
+        XCTAssertEqual(p.session.arousal, .withStimulation)
+    }
+    func testItalianResourcesPresent() {
+        XCTAssertNotNil(Bundle.module.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "it"))
+    }
+}
+
+final class PayloadCompatibilityTests: XCTestCase {
+    func testOldCRSRFastRecordStillDecodes() throws {
+        // A record saved before tap-to-score trials existed (no baseline/trials/posture/rass keys).
+        let old = #"{"session":{"results":{},"arousal":"notRecorded","baselineCompleted":true},"confounders":["fever"],"restingPosture":{},"spontaneousBehaviours":{},"medications":"","arousalFacilitationCount":1,"cmd":"notAssessed","notes":""}"#
+        let p = try JSONDecoder().decode(CRSRFastPayload.self, from: Data(old.utf8))
+        XCTAssertEqual(p.arousalFacilitationCount, 1)
+        XCTAssertTrue(p.confounders.contains(.fever))
+        XCTAssertEqual(p.trials, FastTrials())
+        XCTAssertNil(p.rass)
+    }
+
+    func testRoundTrip() throws {
+        var p = CRSRFastPayload()
+        p.trials.command[0] = [.correct, .correct, .correct, .noResponse]
+        p.rass = -2
+        p.applyTrials()
+        let back = try JSONDecoder().decode(CRSRFastPayload.self, from: JSONEncoder().encode(p))
+        XCTAssertEqual(back, p)
+        XCTAssertEqual(back.session.result(for: CRSRFast.commandFollowing), .present)
+    }
+}

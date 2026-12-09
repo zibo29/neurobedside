@@ -6,12 +6,13 @@ import PackageDescription
 
 let package = Package(
     name: "NeuroCore",
+    defaultLocalization: "en",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "NeuroCore", targets: ["NeuroCore"])
     ],
     targets: [
-        .target(name: "NeuroCore"),
+        .target(name: "NeuroCore", resources: [.process("Resources")]),
         .testTarget(name: "NeuroCoreTests", dependencies: ["NeuroCore"])
     ]
 )

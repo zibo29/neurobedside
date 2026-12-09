@@ -118,7 +118,7 @@ struct ICHScoreView: View {
         }
     }
 
-    private func numberRow(_ label: String, _ value: Binding<Double>) -> some View {
+    private func numberRow(_ label: LocalizedStringKey, _ value: Binding<Double>) -> some View {
         HStack {
             Text(label).font(.callout)
             Spacer()
