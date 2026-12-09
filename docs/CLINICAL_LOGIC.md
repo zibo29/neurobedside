@@ -71,7 +71,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 ## 7. Post-anoxic coma (ERC-ESICM Guidelines 2025, Resuscitation 2025;215:110809, Fig. 5) **[FACT]**
 - Entry: unconscious, **GCS motor ≤ 5** at ≥ 72 h after ROSC, major confounders excluded (analgo-sedation,
   neuromuscular blockade, hypothermia, severe hypotension, hypoglycaemia, sepsis, metabolic/respiratory derangements).
-  Note: the 2025 algorithm uses M ≤ 5 (the 2021 version used M ≤ 3).
+  Note: the 2025 algorithm uses M ≤ 5 (the 2021 version used M ≤ 3 – from memory, NOT VERIFIED here).
 - ≥ 2 unfavourable signs → poor outcome very likely: no pupillary AND corneal reflexes ≥72 h; bilaterally absent N20
   SSEP ≥24 h; suppression/burst-suppression EEG ≥24 h; NSE > 60 µg/L at 48 and/or 72 h; status myoclonus ≤72 h
   (continuous, generalised ≥30 min); diffuse extensive HIBI on CT (any time) or MRI (after 2 days).
