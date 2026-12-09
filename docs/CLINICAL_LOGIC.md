@@ -60,3 +60,22 @@ GCS 3–4 = 2, 5–12 = 1, 13–15 = 0; volume ≥30 mL = 1; IVH = 1; infratento
 **[FACT]** components and points (PubMed abstract). 30-day mortality 0% (score 0) and 100% (score 5) **[FACT]**;
 13/26/72/97% for 1–4 **[partially verified]**. ABC/2 volume helper (Kothari 1996) **[NOT VERIFIED]**.
 The app shows the AHA/ASA 2022 caution against using scores alone to limit care (Greenberg 2022).
+
+## 6. Sedation and delirium (confounder check)
+- **RASS** (Sessler 2002): +4 to −5, standard 3-step procedure. Also selectable in the CRS-R FAST pre-check:
+  RASS ≤ −3 adds an advisory (stronger if psychoactive drugs are not lifted); RASS ≥ +2 suggests CAM-ICU. **[INFERENCE]**
+- **CAM-ICU** (Ely 2001; current worksheet): not assessable if RASS −4/−5. Delirium = F1 (acute change/fluctuation)
+  AND F2 (inattention, >2 errors on the 10-letter test) AND (F3: RASS ≠ 0 OR F4: >1 error on 4 questions + command).
+  Thresholds follow the current CAM-ICU worksheet **[partially verified]**. Italian translations may use a different letter list.
+
+## 7. Post-anoxic coma (ERC-ESICM Guidelines 2025, Resuscitation 2025;215:110809, Fig. 5) **[FACT]**
+- Entry: unconscious, **GCS motor ≤ 5** at ≥ 72 h after ROSC, major confounders excluded (analgo-sedation,
+  neuromuscular blockade, hypothermia, severe hypotension, hypoglycaemia, sepsis, metabolic/respiratory derangements).
+  Note: the 2025 algorithm uses M ≤ 5 (the 2021 version used M ≤ 3).
+- ≥ 2 unfavourable signs → poor outcome very likely: no pupillary AND corneal reflexes ≥72 h; bilaterally absent N20
+  SSEP ≥24 h; suppression/burst-suppression EEG ≥24 h; NSE > 60 µg/L at 48 and/or 72 h; status myoclonus ≤72 h
+  (continuous, generalised ≥30 min); diffuse extensive HIBI on CT (any time) or MRI (after 2 days).
+- Otherwise any favourable sign → good outcome likely: GCS-M 4–5; continuous normal-voltage EEG ≤72 h;
+  NSE ≤ 17 µg/L ≤72 h; no diffusion changes on MRI at 2–7 days.
+- Otherwise indeterminate: observe and re-evaluate (repeat CT if the first showed no HIBI).
+- The app keeps the guideline statement that WLST decisions are separate from prognostication.

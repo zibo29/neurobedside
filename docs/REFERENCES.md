@@ -34,6 +34,9 @@ document itself; **partially verified** = title/authors/journal/year checked, vo
 | hemphill2001 | Hemphill JC 3rd, Bonovich DC, Besmertis L, Manley GT, Johnston SC. The ICH score: a simple, reliable grading scale for intracerebral hemorrhage. Stroke. 2001;32(4):891-897. doi:10.1161/01.str.32.4.891 | verified | PubMed 11283388: components, points, score 0 (0%) and 5 (100%) 30-day mortality checked. Intermediate mortality values and cohort size (n = 152) not re-checked against the full text. |
 | kothari1996 | Kothari RU, Brott T, Broderick JP, et al. The ABCs of measuring intracerebral hemorrhage volumes. Stroke. 1996;27(8):1304-1305. doi:10.1161/01.str.27.8.1304 | **NOT VERIFIED** |  |
 | greenberg2022 | Greenberg SM, Ziai WC, Cordonnier C, et al. 2022 Guideline for the management of patients with spontaneous intracerebral hemorrhage: a guideline from the AHA/ASA. Stroke. 2022;53(7):e282-e361. doi:10.1161/STR.0000000000000407 | partially verified | PubMed 35579034. Cautions against using prognostic scores alone to limit care (self-fulfilling prophecy). |
+| sessler2002 | Sessler CN, Gosnell MS, Grap MJ, et al. The Richmond Agitation-Sedation Scale: validity and reliability in adult intensive care unit patients. Am J Respir Crit Care Med. 2002;166(10):1338-1344. doi:10.1164/rccm.2107138 | partially verified | PMID 12421743. Volume/pages/DOI not re-checked against the full text. |
+| ely2001 | Ely EW, Inouye SK, Bernard GR, et al. Delirium in mechanically ventilated patients: validity and reliability of the confusion assessment method for the intensive care unit (CAM-ICU). JAMA. 2001;286(21):2703-2710. doi:10.1001/jama.286.21.2703 | partially verified | PMID 11730446. Scoring thresholds follow the current CAM-ICU worksheet (icudelirium.org), not re-checked. |
+| nolan2025 | Nolan JP, Sandroni C, Cariou A, et al. European Resuscitation Council and European Society of Intensive Care Medicine Guidelines 2025: Post-Resuscitation Care. Resuscitation. 2025;215:110809. doi:10.1016/j.resuscitation.2025.110809 | verified | Full text in resources/articles (PIIS0300957225003211.pdf). Checklist reproduces Fig. 5 and its notes. Co-published in Intensive Care Med. |
 
 ## Still to download (to move the remaining "partially verified" items to verified)
 1. Teasdale G, Jennett B. Lancet 1974 (original GCS).
@@ -43,7 +46,8 @@ document itself; **partially verified** = title/authors/journal/year checked, vo
 5. Bruno MA, et al. J Neurol 2011 (MCS+/MCS−).
 6. CRS-R Administration and Scoring Guidelines, 2020 update (you added the 2005 version; the app's CRS-R wording was checked against the 2020 one online).
 7. Brott 1989 (NIHSS original), Kothari 1996 (ABC/2), Hemphill 2001 full text, AHA/ASA 2022 ICH guideline.
-8. Optional for the discussion: Aubinet C, et al. SECONDs (Ann Neurol 2018), Italian CRS-R validation (Lombardi et al. 2007 – citation to be checked), Golden 2022 published version (APMR).
+8. Sessler 2002 (RASS) and Ely 2001 (CAM-ICU) full texts; the official Italian CAM-ICU worksheet if you use it.
+9. Optional for the discussion: Aubinet C, et al. SECONDs (Ann Neurol 2018), Italian CRS-R validation (Lombardi et al. 2007 – citation to be checked), Golden 2022 published version (APMR).
 
 Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form, Giacino 2004, Giacino 2018 (AAN), Kondziella 2020 (EAN), Laureys 2010, Wannez 2017, Schiff 2015, Claassen 2019, Wijdicks 2005, Bodien 2026 (ISICEM), Golden preprint, Aguilar-Fuentes 2024, CRS-R manual (2005).
 

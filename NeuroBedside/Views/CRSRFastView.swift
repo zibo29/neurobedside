@@ -65,6 +65,13 @@ struct CRSRFastView: View {
             Section("Other confounders") {
                 ForEach(Confounder.allCases.filter { !$0.isOnFastRecordForm }) { confounderToggle($0) }
             }
+            Section {
+                Picker("RASS", selection: $payload.rass) {
+                    Text("Not recorded").tag(Int?.none)
+                    ForEach(RASS.item.options, id: \.id) { o in Text(o.label).tag(o.score) }
+                }
+            } header: { Text("Sedation level") }
+              footer: { Text("RASS helps decide whether sedation may be masking responses (full RASS + CAM-ICU in its own module).") }
             Section("Psychoactive medications / paralytics") {
                 TextField("Name, dose, time given, time lifted", text: $payload.medications, axis: .vertical)
             }

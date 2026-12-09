@@ -128,6 +128,8 @@ struct PatientDetailView: View {
         case .crsrFast: CRSRFastView(patient: patient)
         case .nihss: NIHSSView(patient: patient)
         case .ichScore: ICHScoreView(patient: patient)
+        case .sedationDelirium: SedationDeliriumView(patient: patient)
+        case .postAnoxic: PostAnoxicView(patient: patient)
         case .tccd: TCCDPlaceholderView()
         }
     }

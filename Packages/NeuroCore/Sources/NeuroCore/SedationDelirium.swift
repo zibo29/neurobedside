@@ -1,0 +1,127 @@
+import Foundation
+
+// MARK: - RASS
+
+/// Richmond Agitation-Sedation Scale (Sessler 2002), +4 to −5.
+public enum RASS {
+    public static let item = OrdinalItem(
+        id: "rass",
+        title: "RASS",
+        options: [
+            ScoreOption(score: 4, label: "+4 Combative", detail: "Overtly combative, violent, immediate danger to staff."),
+            ScoreOption(score: 3, label: "+3 Very agitated", detail: "Pulls or removes tubes/catheters; aggressive."),
+            ScoreOption(score: 2, label: "+2 Agitated", detail: "Frequent non-purposeful movement, fights ventilator."),
+            ScoreOption(score: 1, label: "+1 Restless", detail: "Anxious but movements not aggressive or vigorous."),
+            ScoreOption(score: 0, label: "0 Alert and calm", detail: ""),
+            ScoreOption(score: -1, label: "−1 Drowsy", detail: "Not fully alert, sustained awakening (eye contact) to voice > 10 s."),
+            ScoreOption(score: -2, label: "−2 Light sedation", detail: "Briefly awakens with eye contact to voice < 10 s."),
+            ScoreOption(score: -3, label: "−3 Moderate sedation", detail: "Movement or eye opening to voice, but no eye contact."),
+            ScoreOption(score: -4, label: "−4 Deep sedation", detail: "No response to voice; movement or eye opening to physical stimulation."),
+            ScoreOption(score: -5, label: "−5 Unarousable", detail: "No response to voice or physical stimulation.")
+        ],
+        guide: HelpGuide(
+            howToElicit: [
+                "Observe the patient without stimulation: alert, restless or agitated? (0 to +4)",
+                "If not alert: say the name and ask the patient to open the eyes and look at you. Repeat once if needed. (−1 to −3)",
+                "If no response to voice: shake the shoulder and/or rub the sternum. (−4 to −5)"
+            ],
+            whatCounts: ["Eye contact sustained > 10 s = −1; < 10 s = −2; eye opening/movement without eye contact = −3."],
+            pitfalls: [
+                "In disorders of consciousness, a low RASS off sedation reflects the brain injury itself, not sedation: record drugs separately.",
+                "RASS −4/−5: CAM-ICU cannot be assessed; recheck later."
+            ],
+            referenceIDs: ["sessler2002"]))
+}
+
+// MARK: - CAM-ICU
+
+/// CAM-ICU (Ely 2001). Delirium = Feature 1 AND Feature 2 AND (Feature 3 OR Feature 4).
+/// Assessable only if RASS ≥ −3.
+public struct CAMICUInput: Codable, Sendable, Equatable {
+    public var rass: Int?
+    /// Feature 1: acute change or fluctuating course of mental status.
+    public var acuteChangeOrFluctuation: Bool?
+    /// Feature 2: inattention – number of errors on the letters test (0–10).
+    public var attentionErrors: Int?
+    /// Feature 4: disorganised thinking – number of errors (4 yes/no questions + 1 two-step command).
+    public var thinkingErrors: Int?
+
+    public init() {}
+
+    public enum Result: String, Codable, Sendable {
+        case unableToAssess, incomplete, positive, negative
+        public var label: String {
+            switch self {
+            case .unableToAssess: return "Unable to assess (RASS −4/−5)"
+            case .incomplete: return "Incomplete"
+            case .positive: return "CAM-ICU positive – delirium present"
+            case .negative: return "CAM-ICU negative"
+            }
+        }
+    }
+
+    public var feature2: Bool? { attentionErrors.map { $0 > 2 } }
+    /// Feature 3: altered level of consciousness = RASS other than 0.
+    public var feature3: Bool? { rass.map { $0 != 0 } }
+    public var feature4: Bool? { thinkingErrors.map { $0 > 1 } }
+
+    public var result: Result {
+        guard let rass else { return .incomplete }
+        if rass <= -4 { return .unableToAssess }
+        guard let f1 = acuteChangeOrFluctuation else { return .incomplete }
+        if !f1 { return .negative }
+        guard let f2 = feature2 else { return .incomplete }
+        if !f2 { return .negative }
+        if feature3 == true { return .positive }
+        guard let f4 = feature4 else { return .incomplete }
+        return f4 ? .positive : .negative
+    }
+}
+
+public enum CAMICU {
+    public static let feature1Guide = HelpGuide(
+        howToElicit: ["Is the mental status different from baseline? Has it fluctuated in the past 24 h (RASS, GCS, previous delirium assessments)?"],
+        whatCounts: ["Either yes → Feature 1 present."],
+        referenceIDs: ["ely2001"])
+    public static let feature2Guide = HelpGuide(
+        howToElicit: [
+            "Say: 'Squeeze my hand when you hear the letter A.'",
+            "Read 10 letters at 1 per second in a normal voice: S A V E A H A A R T (Italian versions may use an adapted letter list)."
+        ],
+        whatCounts: ["Error = no squeeze on A, or squeeze on another letter. More than 2 errors → Feature 2 present."],
+        referenceIDs: ["ely2001"])
+    public static let feature4Guide = HelpGuide(
+        howToElicit: [
+            "Yes/no questions (set A): Will a stone float on water? Are there fish in the sea? Does one pound weigh more than two? Can you use a hammer to pound a nail?",
+            "Command: 'Hold up this many fingers' (show 2), then 'Now do the same with the other hand' (or 'add one more finger')."
+        ],
+        whatCounts: ["More than 1 error in total → Feature 4 present."],
+        referenceIDs: ["ely2001"])
+}
+
+public struct SedationDeliriumPayload: Codable, Sendable, Equatable {
+    public var cam = CAMICUInput()
+    public var sedatives: String = ""
+    public init() {}
+    public var summary: String {
+        var s = cam.rass.map { "RASS \($0 > 0 ? "+" : "")\($0)" } ?? "RASS –"
+        s += " · " + cam.result.label
+        return s
+    }
+}
+
+public enum SedationReferences {
+    public static let sessler2002 = Reference(
+        id: "sessler2002",
+        citation: "Sessler CN, Gosnell MS, Grap MJ, et al. The Richmond Agitation-Sedation Scale: validity and reliability in adult intensive care unit patients. Am J Respir Crit Care Med. 2002;166(10):1338-1344.",
+        doi: "10.1164/rccm.2107138",
+        status: .partiallyVerified,
+        note: "PMID 12421743. Volume/pages/DOI not re-checked against the full text.")
+    public static let ely2001 = Reference(
+        id: "ely2001",
+        citation: "Ely EW, Inouye SK, Bernard GR, et al. Delirium in mechanically ventilated patients: validity and reliability of the confusion assessment method for the intensive care unit (CAM-ICU). JAMA. 2001;286(21):2703-2710.",
+        doi: "10.1001/jama.286.21.2703",
+        status: .partiallyVerified,
+        note: "PMID 11730446. Scoring thresholds follow the current CAM-ICU worksheet (icudelirium.org), not re-checked.")
+    public static let all = [sessler2002, ely2001]
+}

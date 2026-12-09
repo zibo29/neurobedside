@@ -9,6 +9,8 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
     case crsrFast
     case nihss
     case ichScore
+    case sedationDelirium
+    case postAnoxic
     /// Transcranial colour-coded duplex/Doppler. Reserved, not implemented yet.
     case tccd
 }
@@ -23,8 +25,8 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
     public let id: AssessmentModuleID
     public var section: ModuleSection {
         switch id {
-        case .gcs, .four, .crsrFast: return .consciousness
-        case .nihss, .ichScore: return .pathology
+        case .gcs, .four, .crsrFast, .sedationDelirium: return .consciousness
+        case .nihss, .ichScore, .postAnoxic: return .pathology
         case .tccd: return .future
         }
     }
@@ -40,8 +42,10 @@ public enum ModuleRegistry {
         .init(id: .crsrFast, title: "CRS-R FAST", subtitle: "Is the patient conscious? (~6–10 min)", isAvailable: true, payloadVersion: 1, referenceIDs: ["bodien2023"]),
         .init(id: .gcs, title: "Glasgow Coma Scale", subtitle: "E, V, M with NT and GCS-P", isAvailable: true, payloadVersion: 1, referenceIDs: ["teasdale2014"]),
         .init(id: .four, title: "FOUR Score", subtitle: "Eye, Motor, Brainstem, Respiration", isAvailable: true, payloadVersion: 1, referenceIDs: ["wijdicks2005"]),
+        .init(id: .sedationDelirium, title: "RASS + CAM-ICU", subtitle: "Sedation and delirium – confounder check", isAvailable: true, payloadVersion: 1, referenceIDs: ["sessler2002", "ely2001"]),
         .init(id: .nihss, title: "NIHSS", subtitle: "NIH Stroke Scale, 0–42", isAvailable: true, payloadVersion: 1, referenceIDs: ["brott1989", "nihssItalian"]),
         .init(id: .ichScore, title: "ICH score", subtitle: "Intracerebral haemorrhage grading, 0–6", isAvailable: true, payloadVersion: 1, referenceIDs: ["hemphill2001"]),
+        .init(id: .postAnoxic, title: "Post-anoxic coma", subtitle: "ERC-ESICM 2025 prognostication checklist", isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
         .init(id: .tccd, title: "TCCD", subtitle: "Transcranial colour-coded Doppler – coming later", isAvailable: false, payloadVersion: 0, referenceIDs: [])
     ]
 }
@@ -88,6 +92,8 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
     public var medications: String
     public var arousalFacilitationCount: Int
     public var completionCode: CompletionCode?
+    /// RASS at the time of the exam (optional), used for a sedation/arousal advisory.
+    public var rass: Int?
     public var cmd: CMDStatus
     public var notes: String
     public init(session: FastSession = FastSession(), confounders: Set<Confounder> = [],
@@ -101,9 +107,20 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
     }
     public var classification: Classification {
         let c = DoCClassifier.classify(session: session, confounders: confounders, cmd: cmd)
-        guard let code = completionCode, !code.isValid else { return c }
-        return Classification(fastConscious: c.fastConscious, category: c.category,
-                              advisories: ["Completion code \(code.rawValue): the examination is not a valid complete CRSR-FAST."] + c.advisories)
+        var extra: [String] = []
+        if let code = completionCode, !code.isValid {
+            extra.append("Completion code \(code.rawValue): the examination is not a valid complete CRSR-FAST.")
+        }
+        if let r = rass {
+            if r <= -3 && confounders.contains(.psychoactiveNotLifted) {
+                extra.append("RASS \(r) with psychoactive drugs not lifted: low responsiveness may be drug-induced. Reduce sedation if safe and repeat.")
+            } else if r <= -3 {
+                extra.append("RASS \(r): check that no sedative or analgesic is contributing before interpreting the result.")
+            }
+            if r >= 2 { extra.append("RASS +\(r): agitation may prevent valid testing; consider delirium (CAM-ICU).") }
+        }
+        guard !extra.isEmpty else { return c }
+        return Classification(fastConscious: c.fastConscious, category: c.category, advisories: extra + c.advisories)
     }
 }
 

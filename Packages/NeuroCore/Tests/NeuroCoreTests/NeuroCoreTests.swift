@@ -100,3 +100,35 @@ final class PathologyTests: XCTestCase {
         for m in ModuleRegistry.modules { for r in m.referenceIDs { XCTAssertNotNil(Bibliography.reference(r)) } }
     }
 }
+
+final class SedationPostAnoxicTests: XCTestCase {
+    func testCAMICU() {
+        var c = CAMICUInput()
+        c.rass = -4
+        XCTAssertEqual(c.result, .unableToAssess)
+        c.rass = -1; c.acuteChangeOrFluctuation = true; c.attentionErrors = 5
+        XCTAssertEqual(c.result, .positive)          // F1 + F2 + F3 (RASS != 0)
+        c.rass = 0; c.thinkingErrors = 1
+        XCTAssertEqual(c.result, .negative)          // F3 absent, F4 not met
+        c.thinkingErrors = 2
+        XCTAssertEqual(c.result, .positive)
+        c.attentionErrors = 2
+        XCTAssertEqual(c.result, .negative)          // F2 absent
+    }
+    func testPostAnoxicAlgorithm() {
+        var p = PostAnoxicPayload()
+        p.confoundersExcluded = true; p.hoursSinceROSC = 72; p.gcsMotor = 2
+        XCTAssertEqual(p.outcome, .indeterminate)
+        p.unfavourable = [.bilateralAbsentN20, .highNSE]
+        XCTAssertEqual(p.outcome, .poorVeryLikely)
+        p.unfavourable = [.highNSE]; p.favourable = [.lowNSE]
+        XCTAssertEqual(p.outcome, .goodLikely)
+        p.hoursSinceROSC = 48
+        XCTAssertEqual(p.outcome, .notEligible)
+        p.hoursSinceROSC = 96; p.gcsMotor = 6
+        XCTAssertEqual(p.outcome, .notEligible)
+    }
+    func testNewReferencesResolve() {
+        for id in ["sessler2002", "ely2001", "nolan2025"] { XCTAssertNotNil(Bibliography.reference(id)) }
+    }
+}
