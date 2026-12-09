@@ -1,0 +1,50 @@
+# XcodeGen spec. Generate the Xcode project with:  brew install xcodegen && xcodegen generate
+name: NeuroBedside
+options:
+  bundleIdPrefix: org.neurobedside
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  NeuroCore:
+    path: Packages/NeuroCore
+targets:
+  NeuroBedside:
+    type: application
+    platform: iOS
+    sources:
+      - NeuroBedside
+    dependencies:
+      - package: NeuroCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.neurobedside.app
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: NeuroBedside
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        # Only Face ID is used (optional app lock). No camera, microphone, location, photos, contacts.
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID is used only to lock the app, to protect patient data stored on this device."
+        SWIFT_VERSION: "5.9"
+        # Data protection: files are encrypted and unavailable while the device is locked.
+        ENABLE_PREVIEWS: YES
+    entitlements:
+      path: NeuroBedside/Resources/NeuroBedside.entitlements
+      properties:
+        com.apple.developer.default-data-protection: NSFileProtectionComplete
+  NeuroCoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Packages/NeuroCore/Tests/NeuroCoreTests]
+    dependencies:
+      - package: NeuroCore
+schemes:
+  NeuroBedside:
+    build:
+      targets:
+        NeuroBedside: all
+    test:
+      targets: [NeuroCoreTests]
