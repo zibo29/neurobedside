@@ -93,6 +93,14 @@ extension VerificationStatus {
 
 struct AboutView: View {
     @AppStorage("appLockEnabled") private var appLockEnabled = false
+
+    private var allReferences: [Reference] {
+        var refs: [Reference] = Bibliography.all
+        refs += PathologyReferences.all
+        refs += SedationReferences.all
+        refs += PostAnoxicReferences.all
+        return refs
+    }
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -117,7 +125,7 @@ struct AboutView: View {
                     }
                 }
                 Section("Bibliography") {
-                    ForEach(Bibliography.all + PathologyReferences.all + SedationReferences.all + PostAnoxicReferences.all, id: \.id) { ReferenceRow(reference: $0) }
+                    ForEach(allReferences, id: \.id) { ReferenceRow(reference: $0) }
                 }
             }
             .navigationTitle("About")

@@ -103,7 +103,7 @@ struct PostAnoxicView: View {
                 ForEach(PostAnoxic.Unfavourable.allCases) { sign in
                     Toggle(isOn: Binding(
                         get: { payload.unfavourable.contains(sign) },
-                        set: { $0 ? _ = payload.unfavourable.insert(sign) : _ = payload.unfavourable.remove(sign) })) {
+                        set: { if $0 { payload.unfavourable.insert(sign) } else { payload.unfavourable.remove(sign) } })) {
                         VStack(alignment: .leading) {
                             Text(sign.label)
                             Text(sign.detail).font(.caption).foregroundStyle(.secondary)

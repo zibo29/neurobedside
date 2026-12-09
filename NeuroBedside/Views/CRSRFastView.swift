@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import SwiftData
 import NeuroCore
 
@@ -93,7 +94,7 @@ struct CRSRFastView: View {
     private func confounderToggle(_ c: Confounder) -> some View {
         Toggle(c.label, isOn: Binding(
             get: { payload.confounders.contains(c) },
-            set: { $0 ? _ = payload.confounders.insert(c) : _ = payload.confounders.remove(c) }))
+            set: { if $0 { payload.confounders.insert(c) } else { payload.confounders.remove(c) } }))
     }
 
     private func itemStep(index: Int) -> some View {

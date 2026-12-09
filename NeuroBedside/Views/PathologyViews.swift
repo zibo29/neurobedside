@@ -61,7 +61,9 @@ struct ICHScoreView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastExaminer") private var examiner = ""
     @State private var payload = ICHScorePayload()
-    @State private var a = 0.0, b = 0.0, c = 0.0
+    @State private var a = 0.0
+    @State private var b = 0.0
+    @State private var c = 0.0
 
     var body: some View {
         Form {
