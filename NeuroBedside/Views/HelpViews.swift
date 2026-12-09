@@ -117,7 +117,7 @@ struct AboutView: View {
                     }
                 }
                 Section("Bibliography") {
-                    ForEach(Bibliography.all, id: \.id) { ReferenceRow(reference: $0) }
+                    ForEach(Bibliography.all + PathologyReferences.all, id: \.id) { ReferenceRow(reference: $0) }
                 }
             }
             .navigationTitle("About")

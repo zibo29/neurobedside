@@ -46,3 +46,17 @@ best response after ≥3 trials; E4 = ≥3 voluntary tracking excursions or 2 bl
 pain via TMJ or supraorbital compression; M2 combines withdrawal and decorticate flexion; brainstem graded
 on the BEST response, corneal reflex with 2–3 saline drops from 4–6 in, cough only if pupil and corneal
 reflexes both absent; ventilator not adjusted during grading, PaCO2 preferably normal.
+
+## 5. Pathology scores
+
+### NIHSS (Brott 1989; Italian form, resources/articles/29_NIHSS.pdf)
+15 items (1a, 1b, 1c, 2, 3, 4, 5a, 5b, 6a, 6b, 7, 8, 9, 10, 11), total 0–42. UN (amputation, joint fusion,
+intubation for dysarthria) is recorded and excluded from the total. Item definitions checked against the
+Italian form. Severity bands (0, 1–4, 5–15, 16–20, 21–42) are printed on the form citing a nursing source
+(Hage 2011) **[NOT VERIFIED as a validated classification]**; the app labels them as such.
+
+### ICH score (Hemphill 2001)
+GCS 3–4 = 2, 5–12 = 1, 13–15 = 0; volume ≥30 mL = 1; IVH = 1; infratentorial = 1; age ≥80 = 1 (0–6).
+**[FACT]** components and points (PubMed abstract). 30-day mortality 0% (score 0) and 100% (score 5) **[FACT]**;
+13/26/72/97% for 1–4 **[partially verified]**. ABC/2 volume helper (Kothari 1996) **[NOT VERIFIED]**.
+The app shows the AHA/ASA 2022 caution against using scores alone to limit care (Greenberg 2022).

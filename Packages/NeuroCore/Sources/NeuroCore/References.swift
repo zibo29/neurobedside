@@ -184,5 +184,5 @@ public enum Bibliography {
         wannez2017, schiff2015, claassen2019, bodien2025, golden2022, aguilarFuentes2024
     ]
 
-    public static func reference(_ id: String) -> Reference? { all.first { $0.id == id } }
+    public static func reference(_ id: String) -> Reference? { (all + PathologyReferences.all).first { $0.id == id } }
 }

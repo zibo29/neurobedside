@@ -87,16 +87,14 @@ struct PatientDetailView: View {
 
     var body: some View {
         List {
-            Section("New assessment") {
-                ForEach(ModuleRegistry.modules) { m in
-                    if m.isAvailable {
-                        NavigationLink {
-                            moduleView(m.id)
-                        } label: {
-                            ModuleRow(module: m)
+            ForEach(ModuleSection.allCases, id: \.self) { section in
+                Section(section.rawValue) {
+                    ForEach(ModuleRegistry.modules.filter { $0.section == section }) { m in
+                        if m.isAvailable {
+                            NavigationLink { moduleView(m.id) } label: { ModuleRow(module: m) }
+                        } else {
+                            NavigationLink { TCCDPlaceholderView() } label: { ModuleRow(module: m).opacity(0.5) }
                         }
-                    } else {
-                        NavigationLink { TCCDPlaceholderView() } label: { ModuleRow(module: m).opacity(0.5) }
                     }
                 }
             }
@@ -128,6 +126,8 @@ struct PatientDetailView: View {
         case .gcs: GCSView(patient: patient)
         case .four: FOURView(patient: patient)
         case .crsrFast: CRSRFastView(patient: patient)
+        case .nihss: NIHSSView(patient: patient)
+        case .ichScore: ICHScoreView(patient: patient)
         case .tccd: TCCDPlaceholderView()
         }
     }

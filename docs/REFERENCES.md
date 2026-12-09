@@ -29,6 +29,11 @@ document itself; **partially verified** = title/authors/journal/year checked, vo
 | bodien2025 | Bodien YG, Busl KM, Chang CWJ, et al. Disorders of consciousness diagnosis, interventions, and prognostication for the intensivist: report of the 2025 ISICEM roundtable. Intensive Care Med. 2026;52:42-62 (published online 2025). doi:10.1007/s00134-025-08224-1 | verified | PMID 41396553 (PMC12852174); full text in resources/articles. Confounders, serial assessment, CMD 15-25%. |
 | golden2022 | Golden K, Erler KS, Wong J, Giacino JT, Bodien YG. Should consistent command-following be added to the criteria for emergence from the minimally conscious state? Arch Phys Med Rehabil. 2022;103(9):1870-1873. doi:10.1016/j.apmr.2022.03.010 | verified | Citation checked on PMC9452458; preprint (medRxiv 10.1101/2021.11.30.21265893) in resources/articles. Proposal, not yet an accepted criterion. |
 | aguilarFuentes2024 | Aguilar-Fuentes V, Orozco-Puga P, Jiménez-Ruiz A. The Glasgow Coma Scale: 50-year anniversary. Neurol Sci. 2024;45:2899-2901. doi:10.1007/s10072-024-07432-9 | verified | Historical review; full text in resources/articles. |
+| brott1989 | Brott T, Adams HP Jr, Olinger CP, et al. Measurements of acute cerebral infarction: a clinical examination scale. Stroke. 1989;20(7):864-870. doi:10.1161/01.str.20.7.864 | partially verified | Title, journal, year and DOI checked (PubMed 2749846); author list and end page not re-checked. |
+| nihssItalian | NIH Stroke Scale – versione italiana, Dipartimento di Scienze Neurologiche, Università degli Studi di Roma 'La Sapienza' (form in use, Servizio Sanitario Regionale Emilia-Romagna). | verified | Form in resources/articles/29_NIHSS.pdf; item scoring checked against it. Severity bands on the form cite Hage V, Nurse.Com Nursing Spectrum 2011;24(15):44-49 (secondary nursing source, not verified). |
+| hemphill2001 | Hemphill JC 3rd, Bonovich DC, Besmertis L, Manley GT, Johnston SC. The ICH score: a simple, reliable grading scale for intracerebral hemorrhage. Stroke. 2001;32(4):891-897. doi:10.1161/01.str.32.4.891 | verified | PubMed 11283388: components, points, score 0 (0%) and 5 (100%) 30-day mortality checked. Intermediate mortality values and cohort size (n = 152) not re-checked against the full text. |
+| kothari1996 | Kothari RU, Brott T, Broderick JP, et al. The ABCs of measuring intracerebral hemorrhage volumes. Stroke. 1996;27(8):1304-1305. doi:10.1161/01.str.27.8.1304 | **NOT VERIFIED** |  |
+| greenberg2022 | Greenberg SM, Ziai WC, Cordonnier C, et al. 2022 Guideline for the management of patients with spontaneous intracerebral hemorrhage: a guideline from the AHA/ASA. Stroke. 2022;53(7):e282-e361. doi:10.1161/STR.0000000000000407 | partially verified | PubMed 35579034. Cautions against using prognostic scores alone to limit care (self-fulfilling prophecy). |
 
 ## Still to download (to move the remaining "partially verified" items to verified)
 1. Teasdale G, Jennett B. Lancet 1974 (original GCS).
@@ -37,7 +42,8 @@ document itself; **partially verified** = title/authors/journal/year checked, vo
 4. Giacino JT, et al. The minimally conscious state: definition and diagnostic criteria. Neurology 2002.
 5. Bruno MA, et al. J Neurol 2011 (MCS+/MCS−).
 6. CRS-R Administration and Scoring Guidelines, 2020 update (you added the 2005 version; the app's CRS-R wording was checked against the 2020 one online).
-7. Optional for the discussion: Aubinet C, et al. SECONDs (Ann Neurol 2018), Italian CRS-R validation (Lombardi et al. 2007 – citation to be checked), Golden 2022 published version (APMR).
+7. Brott 1989 (NIHSS original), Kothari 1996 (ABC/2), Hemphill 2001 full text, AHA/ASA 2022 ICH guideline.
+8. Optional for the discussion: Aubinet C, et al. SECONDs (Ann Neurol 2018), Italian CRS-R validation (Lombardi et al. 2007 – citation to be checked), Golden 2022 published version (APMR).
 
 Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form, Giacino 2004, Giacino 2018 (AAN), Kondziella 2020 (EAN), Laureys 2010, Wannez 2017, Schiff 2015, Claassen 2019, Wijdicks 2005, Bodien 2026 (ISICEM), Golden preprint, Aguilar-Fuentes 2024, CRS-R manual (2005).
 

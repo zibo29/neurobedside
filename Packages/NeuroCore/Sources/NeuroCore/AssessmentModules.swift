@@ -7,12 +7,27 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
     case gcs
     case four
     case crsrFast
+    case nihss
+    case ichScore
     /// Transcranial colour-coded duplex/Doppler. Reserved, not implemented yet.
     case tccd
 }
 
+public enum ModuleSection: String, Sendable, CaseIterable {
+    case consciousness = "Consciousness"
+    case pathology = "Pathology scores"
+    case future = "Coming later"
+}
+
 public struct AssessmentModuleDescriptor: Identifiable, Sendable {
     public let id: AssessmentModuleID
+    public var section: ModuleSection {
+        switch id {
+        case .gcs, .four, .crsrFast: return .consciousness
+        case .nihss, .ichScore: return .pathology
+        case .tccd: return .future
+        }
+    }
     public let title: String
     public let subtitle: String
     public let isAvailable: Bool
@@ -25,6 +40,8 @@ public enum ModuleRegistry {
         .init(id: .crsrFast, title: "CRS-R FAST", subtitle: "Is the patient conscious? (~6–10 min)", isAvailable: true, payloadVersion: 1, referenceIDs: ["bodien2023"]),
         .init(id: .gcs, title: "Glasgow Coma Scale", subtitle: "E, V, M with NT and GCS-P", isAvailable: true, payloadVersion: 1, referenceIDs: ["teasdale2014"]),
         .init(id: .four, title: "FOUR Score", subtitle: "Eye, Motor, Brainstem, Respiration", isAvailable: true, payloadVersion: 1, referenceIDs: ["wijdicks2005"]),
+        .init(id: .nihss, title: "NIHSS", subtitle: "NIH Stroke Scale, 0–42", isAvailable: true, payloadVersion: 1, referenceIDs: ["brott1989", "nihssItalian"]),
+        .init(id: .ichScore, title: "ICH score", subtitle: "Intracerebral haemorrhage grading, 0–6", isAvailable: true, payloadVersion: 1, referenceIDs: ["hemphill2001"]),
         .init(id: .tccd, title: "TCCD", subtitle: "Transcranial colour-coded Doppler – coming later", isAvailable: false, payloadVersion: 0, referenceIDs: [])
     ]
 }
@@ -102,4 +119,25 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
     }
     public var measurements: [VesselMeasurement] = []
     public var notes: String = ""
+}
+
+public struct NIHSSPayload: Codable, Sendable, Equatable {
+    /// Item id → score; nil value = UN (not testable).
+    public var scores: [String: Int?] = [:]
+    public var notes: String = ""
+    public init() {}
+    public var total: Int? {
+        guard NIHSS.items.allSatisfy({ scores.keys.contains($0.id) }) else { return nil }
+        return scores.values.compactMap { $0 }.reduce(0, +)
+    }
+    public var summary: String {
+        guard let t = total else { return "NIHSS incomplete" }
+        return "NIHSS \(t) – \(NIHSS.severity(t))"
+    }
+}
+
+public struct ICHScorePayload: Codable, Sendable, Equatable {
+    public var input = ICHScoreInput()
+    public init() {}
+    public var summary: String { "ICH score \(input.score)/6" }
 }

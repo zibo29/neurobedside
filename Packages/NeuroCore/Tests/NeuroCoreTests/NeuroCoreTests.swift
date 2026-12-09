@@ -73,3 +73,30 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(CRSRFastPayload.self, from: data), p)
     }
 }
+
+final class PathologyTests: XCTestCase {
+    func testNIHSSStructure() {
+        XCTAssertEqual(NIHSS.items.count, 15)
+        let maxTotal = NIHSS.items.map { $0.options.compactMap(\.score).max()! }.reduce(0, +)
+        XCTAssertEqual(maxTotal, 42)
+    }
+    func testNIHSSTotalExcludesUN() {
+        var p = NIHSSPayload()
+        for i in NIHSS.items { p.scores[i.id] = .some(1) }
+        p.scores["nihss.10"] = .some(nil)
+        XCTAssertEqual(p.total, 14)
+    }
+    func testICHScore() {
+        var i = ICHScoreInput()
+        i.gcs = 4; i.volumeML = 30; i.intraventricular = true; i.infratentorial = true; i.age = 80
+        XCTAssertEqual(i.score, 6)
+        i = ICHScoreInput(); i.gcs = 13
+        XCTAssertEqual(i.score, 0)
+        i.gcs = 12; XCTAssertEqual(i.gcsPoints, 1)
+        XCTAssertEqual(ICHScoreInput.abc2(a: 4, b: 3, c: 5), 30)
+    }
+    func testPathologyReferencesResolve() {
+        for i in NIHSS.items { for r in i.guide.referenceIDs { XCTAssertNotNil(Bibliography.reference(r)) } }
+        for m in ModuleRegistry.modules { for r in m.referenceIDs { XCTAssertNotNil(Bibliography.reference(r)) } }
+    }
+}
