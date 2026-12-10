@@ -4,25 +4,50 @@ import NeuroCore
 
 /// Reusable picker for an ordinal item: big score badges, one short label per row, the detail of the
 /// selected option only, and the full procedure behind the (i) button.
+/// With `higherIsBetter` set the section is visual: item and option pictograms, badges coloured by
+/// severity, and once scored it collapses to the chosen answer (tap it to change).
+/// (GCS, FOUR and NIHSS now use the one-item-per-page GuidedScale; this section stays for RASS and lists.)
 struct OrdinalItemSection: View {
     let item: OrdinalItem
     @Binding var selection: ScoreOption?
+    var higherIsBetter: Bool? = nil
+    var onPick: (() -> Void)? = nil
     @State private var showHelp = false
+
+    private var visual: Bool { higherIsBetter != nil }
+
+    private var shownOptions: [ScoreOption] {
+        if visual, let selection { return [selection] }
+        return item.options
+    }
+
+    private func badgeColor(_ option: ScoreOption) -> Color {
+        guard let hib = higherIsBetter else { return .accentColor }
+        return ScaleVisual.color(badness: ScaleVisual.badness(option.score, in: item, higherIsBetter: hib))
+    }
 
     var body: some View {
         Section {
-            ForEach(item.options) { option in
+            ForEach(shownOptions) { option in
                 let selected = selection == option
                 Button {
-                    selection = selected ? nil : option
+                    withAnimation(.snappy) { selection = selected ? nil : option }
+                    if !selected { onPick?() }
                 } label: {
                     HStack(alignment: .center, spacing: 12) {
                         Text(option.score.map(String.init) ?? "NT")
                             .font(.title3.bold().monospacedDigit())
                             .frame(width: 44, height: 44)
-                            .foregroundStyle(selected ? Color.white : Color.primary)
-                            .background(selected ? Color.accentColor : Color(.tertiarySystemFill),
+                            .foregroundStyle(selected ? Color.white : (visual ? badgeColor(option) : Color.primary))
+                            .background(selected ? badgeColor(option) :
+                                            (visual ? badgeColor(option).opacity(0.15) : Color(.tertiarySystemFill)),
                                         in: RoundedRectangle(cornerRadius: 10))
+                        if visual, let icon = ScaleVisual.icon(for: item.id, score: option.score) {
+                            Image(systemName: icon)
+                                .font(.title3)
+                                .frame(width: 28)
+                                .foregroundStyle(selected ? badgeColor(option) : Color.secondary)
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(option.label).font(.body.weight(selected ? .semibold : .regular))
                             if selected && !option.detail.isEmpty {
@@ -30,6 +55,9 @@ struct OrdinalItemSection: View {
                             }
                         }
                         Spacer(minLength: 0)
+                        if visual && selected {
+                            Image(systemName: "pencil.circle").font(.title3).foregroundStyle(.tertiary)
+                        }
                     }
                     .frame(minHeight: Bedside.tapHeight - 8)
                     .contentShape(Rectangle())
@@ -38,13 +66,23 @@ struct OrdinalItemSection: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         } header: {
-            HStack {
+            HStack(spacing: 8) {
+                if visual {
+                    Image(systemName: ScaleVisual.icon(for: item.id))
+                        .font(.headline)
+                        .foregroundStyle(selection.map(badgeColor) ?? Color.accentColor)
+                        .frame(width: 26)
+                }
                 Text(item.title).font(.headline).textCase(nil)
                 Spacer()
+                if visual && selection != nil {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                }
                 Button { showHelp = true } label: { Image(systemName: "info.circle").font(.title3) }
                     .accessibilityLabel(Text("How to test"))
             }
         }
+        .id(item.id)
         .sheet(isPresented: $showHelp) { HelpGuideSheet(title: item.title, guide: item.guide) }
     }
 }
@@ -54,6 +92,23 @@ struct ExaminerField: View {
     var body: some View {
         Section {
             TextField("Examiner initials (optional)", text: $examiner)
+        }
+    }
+}
+
+extension GCS.PupilReactivity {
+    var systemImage: String {
+        switch self {
+        case .bothReact: return "light.max"
+        case .oneUnreactive: return "circle.lefthalf.filled"
+        case .bothUnreactive: return "circle.fill"
+        }
+    }
+    var tint: Color {
+        switch self {
+        case .bothReact: return .green
+        case .oneUnreactive: return .orange
+        case .bothUnreactive: return .red
         }
     }
 }
@@ -73,7 +128,9 @@ struct GCSView: View {
     private var complete: Bool { [GCS.eye, GCS.verbal, GCS.motor].allSatisfy { selections[$0.id] != nil } }
 
     var body: some View {
-        GuidedScale(items: [GCS.eye, GCS.verbal, GCS.motor], selections: $selections) {
+        GuidedScale(items: [GCS.eye, GCS.verbal, GCS.motor], selections: $selections,
+                    total: payload.total.map(String.init) ?? (complete ? "NT" : "–"),
+                    caption: GCS.gcsP(total: payload.total, pupils: pupils).map { "GCS-P \($0)" }) {
             VStack(alignment: .leading, spacing: 16) {
                 TotalBadge(value: payload.total.map(String.init) ?? "–", caption: "GCS / 15",
                            color: gcsColor(payload.total))
@@ -91,10 +148,10 @@ struct GCSView: View {
                                 Text(r.label).font(.callout.weight(.semibold)).multilineTextAlignment(.leading)
                                 Spacer()
                                 Text(verbatim: "−\(r.rawValue)").font(.headline.monospacedDigit())
-                                if pupils == r { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }
+                                if pupils == r { Image(systemName: "checkmark.circle.fill").foregroundStyle(r.tint) }
                             }
                             .padding(10)
-                            .background(pupils == r ? Color.accentColor.opacity(0.15) : Color(.secondarySystemBackground),
+                            .background(pupils == r ? r.tint.opacity(0.2) : Color(.secondarySystemBackground),
                                         in: RoundedRectangle(cornerRadius: Bedside.corner))
                         }
                         .buttonStyle(.plain)
@@ -134,7 +191,8 @@ struct FOURView: View {
     }
 
     var body: some View {
-        GuidedScale(items: [FOUR.eye, FOUR.motor, FOUR.brainstem, FOUR.respiration], selections: $selections) {
+        GuidedScale(items: [FOUR.eye, FOUR.motor, FOUR.brainstem, FOUR.respiration], selections: $selections,
+                    total: payload.total.map { "\($0)/16" } ?? "–") {
             VStack(alignment: .leading, spacing: 16) {
                 TotalBadge(value: payload.total.map(String.init) ?? "–", caption: "FOUR / 16",
                            color: payload.total == nil ? .gray : .accentColor)

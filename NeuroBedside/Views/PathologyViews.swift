@@ -17,11 +17,23 @@ struct NIHSSView: View {
         return p
     }
 
+    private var severityColor: Color {
+        guard let t = payload.total else { return .secondary }
+        switch t {
+        case 0: return .green
+        case 1...4: return .yellow
+        case 5...15: return .orange
+        default: return .red
+        }
+    }
+
     var body: some View {
-        GuidedScale(items: NIHSS.items, selections: $selections, higherIsBetter: false) {
+        GuidedScale(items: NIHSS.items, selections: $selections, higherIsBetter: false,
+                    total: payload.total.map { "\($0)/42" } ?? "\(selections.count)/\(NIHSS.items.count)",
+                    totalColor: severityColor, caption: payload.total.map(NIHSS.severity), compact: true) {
             VStack(alignment: .leading, spacing: 16) {
                 if let t = payload.total {
-                    TotalBadge(value: "\(t)", caption: "NIHSS / 42", color: t >= 16 ? .red : (t >= 5 ? .orange : .green))
+                    TotalBadge(value: "\(t)", caption: "NIHSS / 42", color: severityColor)
                     Text(NIHSS.severity(t)).font(.headline)
                     Text("Severity bands from the Italian form (secondary source); use the item profile, not only the total.")
                         .font(.caption).foregroundStyle(.secondary)
