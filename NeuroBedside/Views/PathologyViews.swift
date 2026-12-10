@@ -18,40 +18,32 @@ struct NIHSSView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Text("Score what the patient does on the first attempt, not what you think they can do. Record as you go; do not go back to change scores.")
-                    .font(.callout)
-            }
-            ForEach(NIHSS.items) { item in
-                OrdinalItemSection(item: item, selection: Binding(
-                    get: { selections[item.id] },
-                    set: { selections[item.id] = $0 }))
-            }
-            Section("Notes (reason for any UN)") { TextField("Notes", text: $notes, axis: .vertical) }
-            ExaminerField()
-            Section("Result") {
+        GuidedScale(items: NIHSS.items, selections: $selections, higherIsBetter: false) {
+            VStack(alignment: .leading, spacing: 16) {
                 if let t = payload.total {
-                    Text("\(t) / 42").font(.largeTitle.bold().monospacedDigit())
-                    Text(NIHSS.severity(t))
+                    TotalBadge(value: "\(t)", caption: "NIHSS / 42", color: t >= 16 ? .red : (t >= 5 ? .orange : .green))
+                    Text(NIHSS.severity(t)).font(.headline)
                     Text("Severity bands from the Italian form (secondary source); use the item profile, not only the total.")
                         .font(.caption).foregroundStyle(.secondary)
                 } else {
-                    Text("\(selections.count) of \(NIHSS.items.count) items scored").foregroundStyle(.secondary)
+                    TotalBadge(value: "\(selections.count)/\(NIHSS.items.count)", caption: "items scored", color: .gray)
                 }
+                Label("Score what the patient does on the first attempt, not what you think they can do. Record as you go; do not go back to change scores.",
+                      systemImage: "lightbulb")
+                    .font(.caption).foregroundStyle(.secondary)
+                TextField("Notes (reason for any UN)", text: $notes, axis: .vertical).textFieldStyle(.roundedBorder)
+                ExaminerInline()
+                PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill") {
+                    LocalStore.save(payload, module: .nihss, summary: payload.summary,
+                                    examiner: examiner, patient: patient, context: context)
+                    dismiss()
+                }
+                .disabled(payload.total == nil)
                 ReferenceLine(ids: ["brott1989", "nihssItalian"])
             }
         }
         .navigationTitle("NIHSS")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    LocalStore.save(payload, module: .nihss, summary: payload.summary,
-                                    examiner: examiner, patient: patient, context: context)
-                    dismiss()
-                }.disabled(payload.total == nil)
-            }
-        }
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

@@ -63,44 +63,61 @@ struct GCSView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastExaminer") private var examiner = ""
-    @State private var e: ScoreOption?
-    @State private var v: ScoreOption?
-    @State private var m: ScoreOption?
+    @State private var selections: [String: ScoreOption] = [:]
     @State private var pupils: GCS.PupilReactivity?
 
-    private var payload: GCSPayload { GCSPayload(eye: e?.score, verbal: v?.score, motor: m?.score, pupils: pupils) }
-    private var complete: Bool { e != nil && v != nil && m != nil }
+    private var payload: GCSPayload {
+        GCSPayload(eye: selections[GCS.eye.id]?.score, verbal: selections[GCS.verbal.id]?.score,
+                   motor: selections[GCS.motor.id]?.score, pupils: pupils)
+    }
+    private var complete: Bool { [GCS.eye, GCS.verbal, GCS.motor].allSatisfy { selections[$0.id] != nil } }
 
     var body: some View {
-        Form {
-            OrdinalItemSection(item: GCS.eye, selection: $e)
-            OrdinalItemSection(item: GCS.verbal, selection: $v)
-            OrdinalItemSection(item: GCS.motor, selection: $m)
-            Section {
-                Picker("Pupils", selection: $pupils) {
-                    Text("Not recorded").tag(GCS.PupilReactivity?.none)
-                    ForEach(GCS.PupilReactivity.allCases, id: \.self) { Text($0.label).tag(Optional($0)) }
-                }
-            } header: { Text("Pupil reactivity (for GCS-P)") }
-              footer: { Text("GCS-P = GCS − pupil score (Brennan 2018).") }
-            ExaminerField()
-            Section("Result") {
-                Text(payload.summary).font(.title3.monospacedDigit())
+        GuidedScale(items: [GCS.eye, GCS.verbal, GCS.motor], selections: $selections) {
+            VStack(alignment: .leading, spacing: 16) {
+                TotalBadge(value: payload.total.map(String.init) ?? "–", caption: "GCS / 15",
+                           color: gcsColor(payload.total))
+                Text(verbatim: payload.summary).font(.title3.monospacedDigit())
                 if complete && payload.total == nil {
-                    Text("One or more components NT: report components, not a total.").font(.caption)
+                    Label("One or more components NT: report components, not a total.", systemImage: "exclamationmark.triangle")
+                        .font(.callout).foregroundStyle(.orange)
                 }
-            }
-        }
-        .navigationTitle("GCS")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Pupil reactivity (for GCS-P)", systemImage: "circle.circle").font(.headline)
+                    ForEach(GCS.PupilReactivity.allCases, id: \.self) { r in
+                        Button { pupils = pupils == r ? nil : r } label: {
+                            HStack(spacing: 12) {
+                                PupilPair(reactivity: r)
+                                Text(r.label).font(.callout.weight(.semibold)).multilineTextAlignment(.leading)
+                                Spacer()
+                                Text(verbatim: "−\(r.rawValue)").font(.headline.monospacedDigit())
+                                if pupils == r { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }
+                            }
+                            .padding(10)
+                            .background(pupils == r ? Color.accentColor.opacity(0.15) : Color(.secondarySystemBackground),
+                                        in: RoundedRectangle(cornerRadius: Bedside.corner))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Text("GCS-P = GCS − pupil score (Brennan 2018).").font(.caption).foregroundStyle(.secondary)
+                }
+                ExaminerInline()
+                PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill") {
                     LocalStore.save(payload, module: .gcs, summary: "GCS " + payload.summary,
                                     examiner: examiner, patient: patient, context: context)
                     dismiss()
-                }.disabled(!complete)
+                }
+                .disabled(!complete)
+                ReferenceLine(ids: ["teasdale2014", "brennan2018"])
             }
         }
+        .navigationTitle("GCS")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func gcsColor(_ t: Int?) -> Color {
+        guard let t else { return .gray }
+        return t <= 8 ? .red : (t <= 12 ? .orange : .green)
     }
 }
 
@@ -109,31 +126,30 @@ struct FOURView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastExaminer") private var examiner = ""
-    @State private var e: ScoreOption?
-    @State private var m: ScoreOption?
-    @State private var b: ScoreOption?
-    @State private var r: ScoreOption?
+    @State private var selections: [String: ScoreOption] = [:]
 
-    private var payload: FOURPayload { FOURPayload(e: e?.score, m: m?.score, b: b?.score, r: r?.score) }
+    private var payload: FOURPayload {
+        FOURPayload(e: selections[FOUR.eye.id]?.score, m: selections[FOUR.motor.id]?.score,
+                    b: selections[FOUR.brainstem.id]?.score, r: selections[FOUR.respiration.id]?.score)
+    }
 
     var body: some View {
-        Form {
-            OrdinalItemSection(item: FOUR.eye, selection: $e)
-            OrdinalItemSection(item: FOUR.motor, selection: $m)
-            OrdinalItemSection(item: FOUR.brainstem, selection: $b)
-            OrdinalItemSection(item: FOUR.respiration, selection: $r)
-            ExaminerField()
-            Section("Result") { Text(payload.summary).font(.title3.monospacedDigit()) }
-        }
-        .navigationTitle("FOUR Score")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
+        GuidedScale(items: [FOUR.eye, FOUR.motor, FOUR.brainstem, FOUR.respiration], selections: $selections) {
+            VStack(alignment: .leading, spacing: 16) {
+                TotalBadge(value: payload.total.map(String.init) ?? "–", caption: "FOUR / 16",
+                           color: payload.total == nil ? .gray : .accentColor)
+                Text(verbatim: payload.summary).font(.title3.monospacedDigit())
+                ExaminerInline()
+                PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill") {
                     LocalStore.save(payload, module: .four, summary: "FOUR " + payload.summary,
                                     examiner: examiner, patient: patient, context: context)
                     dismiss()
-                }.disabled(payload.total == nil)
+                }
+                .disabled(payload.total == nil)
+                ReferenceLine(ids: ["wijdicks2005"])
             }
         }
+        .navigationTitle("FOUR Score")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
