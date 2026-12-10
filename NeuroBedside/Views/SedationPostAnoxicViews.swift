@@ -115,7 +115,7 @@ struct PostAnoxicView: View {
                 ForEach(PostAnoxic.Favourable.allCases) { sign in
                     Toggle(sign.label, isOn: Binding(
                         get: { payload.favourable.contains(sign) },
-                        set: { $0 ? _ = payload.favourable.insert(sign) : _ = payload.favourable.remove(sign) }))
+                        set: { if $0 { payload.favourable.insert(sign) } else { payload.favourable.remove(sign) } }))
                 }
             } header: { Text("Favourable signs (any → good outcome likely)") }
             Section("Result") {
