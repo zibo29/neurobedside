@@ -277,6 +277,7 @@ struct PostAnoxicView: View {
                         .overlay(alignment: .topTrailing) {
                             Button { showConfounders = true } label: { Image(systemName: "info.circle") }
                                 .padding(8).accessibilityLabel(Text("Major confounders"))
+                                .foregroundStyle(OnFill(payload.confoundersExcluded ? .accentColor : nil, otherwise: .accentColor))
                         }
                 }
                 VStack(alignment: .leading, spacing: 6) {
@@ -325,7 +326,8 @@ struct PostAnoxicView: View {
                         SignCard(title: s.shortTitle, systemImage: s.systemImage, window: s.window, fullText: s.label, detail: nil,
                                  tint: .green, available: s.isAvailable(hoursSinceROSC: payload.hoursSinceROSC),
                                  earliestHours: s.earliestHours,
-                                 on: Binding(get: { payload.favourable.contains(s) },
+                                 automatic: s == .gcsMotor4or5,
+                                 on: Binding(get: { payload.countedFavourable.contains(s) },
                                              set: { if $0 { payload.favourable.insert(s) } else { payload.favourable.remove(s) } }))
                     }
                 }
@@ -380,47 +382,67 @@ private struct ROSCTimeline: View {
                 Label("Since ROSC", systemImage: "clock.arrow.circlepath").font(.headline)
                 Spacer()
                 Text(verbatim: "\(hours) h").font(.largeTitle.bold()).monospacedDigit()
-                    .foregroundStyle(hours >= 72 ? Color.green : Color.orange)
+                    .foregroundStyle(tint)
             }
             GeometryReader { geo in
                 let w = geo.size.width
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color(.tertiarySystemFill)).frame(height: 10)
-                    Capsule().fill(hours >= 72 ? Color.green : Color.orange)
-                        .frame(width: max(10, w * min(Double(hours), maxShown) / maxShown), height: 10)
+                ZStack(alignment: .topLeading) {
+                    Capsule().fill(Color(.systemFill)).frame(width: w, height: 10).position(x: w / 2, y: 10)
+                    let filled = max(10, w * min(Double(hours), maxShown) / maxShown)
+                    Capsule().fill(tint).frame(width: filled, height: 10).position(x: filled / 2, y: 10)
                     ForEach(marks, id: \.h) { m in
                         let x = w * Double(m.h) / maxShown
-                        VStack(spacing: 2) {
-                            Circle().fill(hours >= m.h ? Color.primary : Color.secondary.opacity(0.5)).frame(width: 14, height: 14)
-                            Text(verbatim: "\(m.h) h").font(.caption2.bold())
-                            Text(m.label).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                                .lineLimit(2).frame(width: 76)
+                        Circle().fill(hours >= m.h ? tint : Color(.systemGray3))
+                            .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                            .frame(width: 18, height: 18).position(x: x, y: 10)
+                        VStack(spacing: 1) {
+                            Text(verbatim: "\(m.h) h").font(.caption.bold())
+                            Text(m.label).font(.caption2).foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                         }
-                        .position(x: x, y: 30)
+                        .frame(width: w / 4 - 4, height: 46, alignment: .top)
+                        .position(x: x, y: 24 + 23)
                     }
                 }
-                .frame(height: 70, alignment: .top)
                 .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0).onChanged { g in
-                    let h = Int((min(max(g.location.x / w, 0), 1) * maxShown / 6).rounded()) * 6
-                    if h != hours { hours = h }
+                .onTapGesture { p in set(p.x / w) }
+                // Sideways drags only: scrolling the page over the line must not change the hours.
+                .gesture(DragGesture(minimumDistance: 10).onChanged { g in
+                    if abs(g.translation.width) > abs(g.translation.height) { set(g.location.x / w) }
                 })
             }
-            .frame(height: 70)
-            HStack(spacing: 8) {
-                Button { hours = max(0, hours - 6) } label: { Image(systemName: "minus").frame(width: 44, height: 40) }
-                    .buttonStyle(.bordered).accessibilityLabel(Text("6 hours less"))
+            .frame(height: 72)
+            HStack(spacing: 6) {
+                chip(selected: false, label: "6 hours less") { hours = max(0, hours - 6) } content: { Image(systemName: "minus") }
                 ForEach([24, 48, 72, 96], id: \.self) { h in
-                    Button { hours = h } label: { Text(verbatim: "\(h)").monospacedDigit().frame(maxWidth: .infinity, minHeight: 40) }
-                        .buttonStyle(.bordered).tint(hours == h ? .accentColor : .secondary)
+                    chip(selected: hours == h, label: "\(h) h") { hours = h } content: { Text(verbatim: "\(h)").monospacedDigit() }
                 }
-                Button { hours = min(336, hours + 6) } label: { Image(systemName: "plus").frame(width: 44, height: 40) }
-                    .buttonStyle(.bordered).accessibilityLabel(Text("6 hours more"))
+                chip(selected: false, label: "6 hours more") { hours = min(336, hours + 6) } content: { Image(systemName: "plus") }
             }
         }
         .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
         .sensoryFeedback(.selection, trigger: hours)
+    }
+
+    private var tint: Color { hours >= 72 ? .green : .orange }
+
+    private func set(_ fraction: Double) {
+        let h = Int((min(max(fraction, 0), 1) * maxShown / 6).rounded()) * 6
+        if h != hours { hours = h }
+    }
+
+    private func chip(selected: Bool, label: LocalizedStringKey, action: @escaping () -> Void,
+                      @ViewBuilder content: () -> some View) -> some View {
+        Button(action: action) {
+            content().font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(OnFill(selected ? .accentColor : nil))
+                .background(selected ? Color.accentColor : Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -474,27 +496,32 @@ private struct SignCard: View {
     let tint: Color
     let available: Bool
     let earliestHours: Int
+    var automatic = false   // set by another control, not by tapping the card
     @Binding var on: Bool
     @State private var showInfo = false
 
     private var selected: Bool { available && on }
 
     var body: some View {
-        Button { if available { on.toggle() } } label: {
+        Button { if available && !automatic { on.toggle() } } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Image(systemName: available ? systemImage : "clock.fill").font(.title2)
+                        .foregroundStyle(OnFill(selected ? tint : nil, otherwise: available ? .primary : .orange))
                     Spacer()
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.title3)
+                    Image(systemName: selected ? "checkmark.circle.fill" : (available ? "circle" : "lock.fill")).font(.title3)
                 }
                 Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.leading)
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if available {
-                    Text(window).font(.caption.weight(.semibold)).opacity(0.85)
-                } else {
-                    Text("From \(earliestHours) h").font(.caption.weight(.bold)).foregroundStyle(.orange)
+                Group {
+                    if available {
+                        Text(window).font(.caption.weight(.semibold)).opacity(0.85)
+                    } else {
+                        Text("From \(earliestHours) h").font(.callout.weight(.bold)).foregroundStyle(Color.primary)
+                    }
                 }
+                .padding(.trailing, 26)   // room for the (i) button
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
@@ -504,7 +531,6 @@ private struct SignCard: View {
             .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(tint.opacity(available && !selected ? 0.5 : 0), lineWidth: 1.5))
         }
         .buttonStyle(.plain)
-        .opacity(available ? 1 : 0.6)
         .overlay(alignment: .bottomTrailing) {
             Button { showInfo = true } label: { Image(systemName: "info.circle").padding(10) }
                 .foregroundStyle(selected ? AnyShapeStyle(OnFill(tint)) : AnyShapeStyle(Color.accentColor))
@@ -544,7 +570,7 @@ private struct OutcomeCard: View {
             Label(outcome.title, systemImage: icon).font(.title3.bold())
                 .foregroundStyle(OnFill(tint))
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(tint, in: RoundedRectangle(cornerRadius: Bedside.corner))
             ForEach(advisories, id: \.self) {
                 Label($0, systemImage: "exclamationmark.triangle").font(.callout)
@@ -604,7 +630,7 @@ extension PostAnoxic.Favourable {
     }
     var window: LocalizedStringKey {
         switch self {
-        case .gcsMotor4or5: return "Clinical exam"
+        case .gcsMotor4or5: return "Set by GCS motor"
         case .continuousNormalVoltageEEG, .lowNSE: return "≤ 72 h"
         case .noDiffusionChangesMRI: return "2–7 days"
         }

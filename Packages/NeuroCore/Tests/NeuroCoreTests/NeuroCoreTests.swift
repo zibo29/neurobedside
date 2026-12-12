@@ -145,6 +145,20 @@ final class SedationPostAnoxicTests: XCTestCase {
         p.unfavourable = [.noPupillaryAndCornealReflexes, .bilateralAbsentN20]
         XCTAssertEqual(p.countedUnfavourable, [.bilateralAbsentN20])
     }
+    func testPostAnoxicGCSMotorSignFollowsGCSMotor() {
+        var p = PostAnoxicPayload()
+        p.confoundersExcluded = true
+        p.favourable = [.gcsMotor4or5]   // stored tick that contradicts M1
+        XCTAssertEqual(p.countedFavourable, [])
+        XCTAssertEqual(p.outcome, .indeterminate)
+        p.favourable = []
+        for m in [4, 5] {
+            p.gcsMotor = m
+            XCTAssertEqual(p.countedFavourable, [.gcsMotor4or5])
+            XCTAssertEqual(p.outcome, .goodLikely)
+        }
+        for m in [3, 6] { p.gcsMotor = m; XCTAssertEqual(p.countedFavourable, []) }
+    }
     func testNewReferencesResolve() {
         for id in ["sessler2002", "ely2001", "nolan2025"] { XCTAssertNotNil(Bibliography.reference(id)) }
     }

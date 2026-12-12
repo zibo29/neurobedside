@@ -13,14 +13,18 @@ struct PatientListView: View {
             List {
                 if patients.isEmpty {
                     Button { showingAdd = true } label: {
-                        ContentUnavailableView {
-                            Label("No patients", systemImage: "bed.double")
-                        } description: {
+                        // Not ContentUnavailableView: inside a button its action label loses the text.
+                        VStack(spacing: 10) {
+                            Image(systemName: "bed.double").font(.system(size: 44)).foregroundStyle(.secondary)
+                            Text("No patients").font(.title2.bold())
                             Text("Add a patient with a pseudonymous label to start an assessment.")
-                        } actions: {
-                            Label("Add patient", systemImage: "plus.circle.fill")
-                                .font(.headline).foregroundStyle(Color.accentColor)
+                                .font(.callout).foregroundStyle(.secondary)
+                            HStack { Image(systemName: "plus.circle.fill"); Text("Add patient") }
+                                .font(.headline).foregroundStyle(Color.accentColor).padding(.top, 8)
                         }
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 28)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

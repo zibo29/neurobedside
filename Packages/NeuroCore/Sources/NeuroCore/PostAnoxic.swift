@@ -88,7 +88,12 @@ public struct PostAnoxicPayload: Codable, Sendable, Equatable {
 
     /// Signs that count at the current time after ROSC; a sign ticked before its time window is ignored.
     public var countedUnfavourable: Set<PostAnoxic.Unfavourable> { unfavourable.filter { $0.isAvailable(hoursSinceROSC: hoursSinceROSC) } }
-    public var countedFavourable: Set<PostAnoxic.Favourable> { favourable.filter { $0.isAvailable(hoursSinceROSC: hoursSinceROSC) } }
+    /// GCS-M 4 or 5 always follows `gcsMotor`: a stored tick (older assessments) is ignored.
+    public var countedFavourable: Set<PostAnoxic.Favourable> {
+        var s = favourable.filter { $0.isAvailable(hoursSinceROSC: hoursSinceROSC) }
+        if gcsMotor == 4 || gcsMotor == 5 { s.insert(.gcsMotor4or5) } else { s.remove(.gcsMotor4or5) }
+        return s
+    }
 
     /// Entry criteria (Fig. 5): unconscious, GCS motor ≤ 5 at ≥ 72 h, confounders excluded.
     public var eligible: Bool { unconscious && gcsMotor <= 5 && hoursSinceROSC >= 72 && confoundersExcluded }
