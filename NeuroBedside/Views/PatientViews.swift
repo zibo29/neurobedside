@@ -12,8 +12,19 @@ struct PatientListView: View {
         NavigationStack {
             List {
                 if patients.isEmpty {
-                    ContentUnavailableView("No patients", systemImage: "bed.double",
-                                           description: Text("Add a patient with a pseudonymous label to start an assessment."))
+                    Button { showingAdd = true } label: {
+                        ContentUnavailableView {
+                            Label("No patients", systemImage: "bed.double")
+                        } description: {
+                            Text("Add a patient with a pseudonymous label to start an assessment.")
+                        } actions: {
+                            Label("Add patient", systemImage: "plus.circle.fill")
+                                .font(.headline).foregroundStyle(Color.accentColor)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Add patient"))
                 }
                 ForEach(patients) { p in
                     NavigationLink(value: p) {
