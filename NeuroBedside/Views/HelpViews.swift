@@ -132,6 +132,7 @@ struct AboutView: View {
                 Section("Bibliography") {
                     ForEach(allReferences, id: \.id) { ReferenceRow(reference: $0) }
                 }
+                Section { VersionFooter() }
             }
             .oledBackground()
             .navigationTitle("About")
