@@ -147,7 +147,7 @@ struct ICHScoreView: View {
                             .font(.callout).foregroundStyle(.orange)
                     }
                     if let abc2 {
-                        Button("Use ABC/2 = \(abc2, specifier: "%.1f") mL") { volume = abc2 }
+                        Button("Use ABC/2 = \(abc2, specifier: "%.2f") mL") { volume = abc2 }
                     } else {
                         Text("Enter A, B and C to get the volume.").font(.callout).foregroundStyle(.secondary)
                     }
@@ -250,14 +250,14 @@ struct SliceCounter: View {
             }
             Label("Bleed < 25% → do not count", systemImage: "circle").font(.callout).foregroundStyle(.secondary)
             if let computed, let thicknessMM {
-                Text("C = (\(full) + \(half) × 0.5) × \(thicknessMM.formatted(.number.precision(.fractionLength(0...1)))) mm = \(computed, specifier: "%.1f") cm")
+                Text("C = (\(full) + \(half) × 0.5) × \(thicknessMM.formatted(.number.precision(.fractionLength(0...1)))) mm = \(computed.formatted(.number.precision(.fractionLength(0...2)))) cm")
                     .font(.callout.weight(.semibold)).monospacedDigit()
             } else {
                 Text("Choose the thickness and count at least one slice.").font(.callout).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
-        .onChange(of: computed) { _, new in if let new { c = new } }
+        .onChange(of: computed) { _, new in c = new }   // back to empty when the count is reset
         .sheet(isPresented: $showInfo) {
             NavigationStack {
                 List {

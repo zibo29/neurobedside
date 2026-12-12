@@ -92,7 +92,7 @@
 "C – slices with bleed × thickness" = "C – sezioni con emorragia × spessore";
 "Enter A, B and C to get the volume." = "Inserisci A, B e C per ottenere il volume.";
 "Check the unit: enter centimetres, not millimetres." = "Controlla l'unità: inserisci centimetri, non millimetri.";
-"Use ABC/2 = %.1f mL" = "Usa ABC/2 = %.1f mL";
+"Use ABC/2 = %.2f mL" = "Usa ABC/2 = %.2f mL";
 "ICH volume (≥ 30 mL = +1)" = "Volume dell'ICH (≥ 30 mL = +1)";
 "CT and patient" = "TC e paziente";
 "Intraventricular haemorrhage (+1)" = "Emorragia intraventricolare (+1)";
@@ -268,10 +268,11 @@
 "How to count the slices" = "Come contare le sezioni";
 "1. Slice thickness (on the CT image or report)" = "1. Spessore delle sezioni (sull'immagine TC o nel referto)";
 "2. Compare each slice with the slice where the bleed is largest" = "2. Confronta ogni sezione con quella in cui l'emorragia è più ampia";
-"Bleed ≥ 75% of the largest → counts 1: %lld" = "Emorragia ≥ 75% della più ampia → vale 1: %lld";
-"Bleed 25–75% → counts ½: %lld" = "Emorragia 25–75% → vale ½: %lld";
+/* A text with a number in it needs %% for the percent sign, in the key as well. */
+"Bleed ≥ 75%% of the largest → counts 1: %lld" = "Emorragia ≥ 75%% della più ampia → vale 1: %lld";
+"Bleed 25–75%% → counts ½: %lld" = "Emorragia 25–75%% → vale ½: %lld";
 "Bleed < 25% → do not count" = "Emorragia < 25% → non contare";
-"C = (%lld + %lld × 0.5) × %@ mm = %.1f cm" = "C = (%lld + %lld × 0,5) × %@ mm = %.1f cm";
+"C = (%lld + %lld × 0.5) × %@ mm = %@ cm" = "C = (%lld + %lld × 0,5) × %@ mm = %@ cm";
 "Choose the thickness and count at least one slice." = "Scegli lo spessore e conta almeno una sezione.";
 "Use the axial slice where the bleed is largest: measure A and B there. This slice counts 1." = "Usa la sezione assiale in cui l'emorragia è più ampia: misura lì A e B. Questa sezione vale 1.";
 "Scroll through every slice where blood is visible and compare its bleed area with that largest slice." = "Scorri tutte le sezioni in cui è visibile il sangue e confronta l'area dell'emorragia con quella della sezione più ampia.";

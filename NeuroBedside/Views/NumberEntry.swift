@@ -40,7 +40,10 @@ struct NumberBoxRow<Field: Hashable>: View {
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = field }
         .onAppear { if text.isEmpty { text = Self.format(value) } }
-        .onChange(of: text) { _, new in value = Self.parse(new) }
+        .onChange(of: text) { _, new in
+            // Text written by the app may be rounded: never read it back, or 29.96 mL would become 30.
+            if new != Self.format(value) { value = Self.parse(new) }
+        }
         .onChange(of: value) { _, new in
             if new != Self.parse(text) { text = Self.format(new) }   // set from outside, e.g. the ABC/2 button
         }
@@ -53,7 +56,7 @@ struct NumberBoxRow<Field: Hashable>: View {
         return v
     }
     private static func format(_ value: Double?) -> String {
-        value.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...1))) } ?? ""
+        value.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...2))) } ?? ""
     }
 }
 
