@@ -12,16 +12,28 @@ struct VersionFooter: View {
         return "NeuroBedside \(v) (\(b))"
     }
     var body: some View {
-        Text(verbatim: version)
-            .font(.footnote).foregroundStyle(.secondary)
+        VStack(spacing: 4) {
+            Text(verbatim: version)
+                .font(.footnote).foregroundStyle(.secondary)
+            // Countdown from the 2nd tap, like the iOS developer-mode hint.
+            if taps >= 2 {
+                let left = 5 - taps
+                Group {
+                    if left == 1 { Text("Tap 1 more time to unlock something fun") }
+                    else { Text("Tap \(left) more times to unlock something fun") }
+                }
+                .font(.caption.weight(.semibold)).foregroundStyle(.pink)
+                .transition(.opacity)
+            }
+        }
             .frame(maxWidth: .infinity)
+            .animation(.easeInOut(duration: 0.2), value: taps)
             .contentShape(Rectangle())
             .onTapGesture {
                 taps += 1
                 if taps >= 5 { taps = 0; showEgg = true }
             }
             .fullScreenCover(isPresented: $showEgg) { EasterEggView() }
-            .accessibilityHidden(true)
     }
 }
 
