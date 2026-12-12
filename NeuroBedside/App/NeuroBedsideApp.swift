@@ -137,13 +137,6 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         case .dark: return "Dark (OLED black)"
         }
     }
-    var systemImage: String {
-        switch self {
-        case .system: return "iphone"
-        case .light: return "sun.max.fill"
-        case .dark: return "moon.fill"
-        }
-    }
 }
 
 struct AppearanceSection: View {
@@ -152,7 +145,7 @@ struct AppearanceSection: View {
         Section {
             Picker(selection: $appearance) {
                 ForEach(AppAppearance.allCases) { a in
-                    Label(a.title, systemImage: a.systemImage).tag(a.rawValue)
+                    Text(a.title).tag(a.rawValue)   // no icon: it ran into the text of the selected value
                 }
             } label: {
                 Label("Appearance", systemImage: "circle.lefthalf.filled")
