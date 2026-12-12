@@ -18,6 +18,17 @@ public enum PostAnoxic {
             case .diffuseAnoxicInjuryImaging: return tr("Diffuse and extensive hypoxic-ischaemic injury on brain CT (any time) or MRI (after 2 days)")
             }
         }
+        /// Earliest time after ROSC at which the sign counts (Fig. 5). Signs with only an upper limit
+        /// (status myoclonus within 72 h) or none (CT at any time) return 0.
+        public var earliestHours: Int {
+            switch self {
+            case .noPupillaryAndCornealReflexes: return 72
+            case .bilateralAbsentN20, .suppressedEEG: return 24
+            case .highNSE: return 48
+            case .statusMyoclonus, .diffuseAnoxicInjuryImaging: return 0
+            }
+        }
+        public func isAvailable(hoursSinceROSC h: Int) -> Bool { h >= earliestHours }
         public var detail: String {
             switch self {
             case .noPupillaryAndCornealReflexes: return tr("Use a pupillometer, when available, to decide that the pupillary light reflex is absent.")
@@ -41,6 +52,9 @@ public enum PostAnoxic {
             case .noDiffusionChangesMRI: return tr("No diffusion changes on MRI at 2–7 days")
             }
         }
+        /// Earliest time after ROSC at which the sign counts (Fig. 5); "within 72 h" signs return 0.
+        public var earliestHours: Int { self == .noDiffusionChangesMRI ? 48 : 0 }
+        public func isAvailable(hoursSinceROSC h: Int) -> Bool { h >= earliestHours }
     }
 
     /// Major confounders listed in the Fig. 5 notes.
@@ -72,13 +86,17 @@ public struct PostAnoxicPayload: Codable, Sendable, Equatable {
     public var notes = ""
     public init() {}
 
+    /// Signs that count at the current time after ROSC; a sign ticked before its time window is ignored.
+    public var countedUnfavourable: Set<PostAnoxic.Unfavourable> { unfavourable.filter { $0.isAvailable(hoursSinceROSC: hoursSinceROSC) } }
+    public var countedFavourable: Set<PostAnoxic.Favourable> { favourable.filter { $0.isAvailable(hoursSinceROSC: hoursSinceROSC) } }
+
     /// Entry criteria (Fig. 5): unconscious, GCS motor ≤ 5 at ≥ 72 h, confounders excluded.
     public var eligible: Bool { unconscious && gcsMotor <= 5 && hoursSinceROSC >= 72 && confoundersExcluded }
 
     public var outcome: PostAnoxic.Outcome {
         guard eligible else { return .notEligible }
-        if unfavourable.count >= 2 { return .poorVeryLikely }
-        if !favourable.isEmpty { return .goodLikely }
+        if countedUnfavourable.count >= 2 { return .poorVeryLikely }
+        if !countedFavourable.isEmpty { return .goodLikely }
         return .indeterminate
     }
 
@@ -89,7 +107,7 @@ public struct PostAnoxicPayload: Codable, Sendable, Equatable {
             if !confoundersExcluded { a.append(trf("Exclude major confounders first: %@.", PostAnoxic.confounders.joined(separator: ", "))) }
             if gcsMotor == 6 { a.append(tr("GCS-M 6 (obeys commands): the patient is not comatose; the algorithm does not apply.")) }
         }
-        if outcome == .poorVeryLikely && !favourable.isEmpty {
+        if outcome == .poorVeryLikely && !countedFavourable.isEmpty {
             a.append(tr("Discordant findings: favourable signs are also present. Re-check confounders and test quality before concluding."))
         }
         if outcome == .indeterminate {
@@ -99,7 +117,7 @@ public struct PostAnoxicPayload: Codable, Sendable, Equatable {
         return a
     }
 
-    public var summary: String { trf("Post-anoxic (ERC-ESICM 2025): %@ · %d unfavourable, %d favourable", outcome.title, unfavourable.count, favourable.count) }
+    public var summary: String { trf("Post-anoxic (ERC-ESICM 2025): %@ · %d unfavourable, %d favourable", outcome.title, countedUnfavourable.count, countedFavourable.count) }
 }
 
 public enum PostAnoxicReferences {

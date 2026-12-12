@@ -275,21 +275,31 @@ struct PostAnoxicView: View {
             }
             Section {
                 ForEach(PostAnoxic.Unfavourable.allCases) { sign in
+                    let open = sign.isAvailable(hoursSinceROSC: payload.hoursSinceROSC)
                     Toggle(isOn: Binding(
-                        get: { payload.unfavourable.contains(sign) },
+                        get: { open && payload.unfavourable.contains(sign) },
                         set: { if $0 { payload.unfavourable.insert(sign) } else { payload.unfavourable.remove(sign) } })) {
                         VStack(alignment: .leading) {
                             Text(sign.label)
                             Text(sign.detail).font(.caption).foregroundStyle(.secondary)
+                            if !open { NotYetLabel(hours: sign.earliestHours) }
                         }
                     }
+                    .disabled(!open)
                 }
             } header: { Text("Unfavourable signs (≥ 2 → poor outcome very likely)") }
             Section {
                 ForEach(PostAnoxic.Favourable.allCases) { sign in
-                    Toggle(sign.label, isOn: Binding(
-                        get: { payload.favourable.contains(sign) },
-                        set: { if $0 { payload.favourable.insert(sign) } else { payload.favourable.remove(sign) } }))
+                    let open = sign.isAvailable(hoursSinceROSC: payload.hoursSinceROSC)
+                    Toggle(isOn: Binding(
+                        get: { open && payload.favourable.contains(sign) },
+                        set: { if $0 { payload.favourable.insert(sign) } else { payload.favourable.remove(sign) } })) {
+                        VStack(alignment: .leading) {
+                            Text(sign.label)
+                            if !open { NotYetLabel(hours: sign.earliestHours) }
+                        }
+                    }
+                    .disabled(!open)
                 }
             } header: { Text("Favourable signs (any → good outcome likely)") }
             Section("Result") {
@@ -310,5 +320,15 @@ struct PostAnoxicView: View {
                 }
             }
         }
+    }
+}
+
+
+/// Shown under a post-anoxic sign whose time window after ROSC has not started yet.
+private struct NotYetLabel: View {
+    let hours: Int
+    var body: some View {
+        Label("Available from \(hours) h after ROSC", systemImage: "clock.badge.exclamationmark")
+            .font(.caption.weight(.semibold)).foregroundStyle(.orange)
     }
 }

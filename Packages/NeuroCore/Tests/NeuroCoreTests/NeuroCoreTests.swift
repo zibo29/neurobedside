@@ -131,6 +131,20 @@ final class SedationPostAnoxicTests: XCTestCase {
         p.hoursSinceROSC = 96; p.gcsMotor = 6
         XCTAssertEqual(p.outcome, .notEligible)
     }
+    func testPostAnoxicTimeWindows() {
+        typealias U = PostAnoxic.Unfavourable
+        XCTAssertFalse(U.noPupillaryAndCornealReflexes.isAvailable(hoursSinceROSC: 36))
+        XCTAssertTrue(U.bilateralAbsentN20.isAvailable(hoursSinceROSC: 24))
+        XCTAssertFalse(U.suppressedEEG.isAvailable(hoursSinceROSC: 12))
+        XCTAssertFalse(U.highNSE.isAvailable(hoursSinceROSC: 36))
+        XCTAssertTrue(U.statusMyoclonus.isAvailable(hoursSinceROSC: 0))
+        XCTAssertTrue(U.diffuseAnoxicInjuryImaging.isAvailable(hoursSinceROSC: 0))
+        XCTAssertFalse(PostAnoxic.Favourable.noDiffusionChangesMRI.isAvailable(hoursSinceROSC: 36))
+        var p = PostAnoxicPayload()
+        p.hoursSinceROSC = 36
+        p.unfavourable = [.noPupillaryAndCornealReflexes, .bilateralAbsentN20]
+        XCTAssertEqual(p.countedUnfavourable, [.bilateralAbsentN20])
+    }
     func testNewReferencesResolve() {
         for id in ["sessler2002", "ely2001", "nolan2025"] { XCTAssertNotNil(Bibliography.reference(id)) }
     }

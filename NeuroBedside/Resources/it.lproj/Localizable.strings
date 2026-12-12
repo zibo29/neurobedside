@@ -284,3 +284,6 @@
 "Irregular or multinodular bleeds, common on anticoagulants, are overestimated by ABC/2 (up to about +30%)." = "Le emorragie irregolari o multinodulari, frequenti in terapia anticoagulante, sono sovrastimate da ABC/2 (fino a circa +30%).";
 "Pitfalls" = "Errori frequenti";
 "Counting slices for C" = "Contare le sezioni per C";
+
+/* Post-anoxic: time windows */
+"Available from %lld h after ROSC" = "Disponibile da %lld h dopo il ROSC";

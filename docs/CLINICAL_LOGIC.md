@@ -79,5 +79,8 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   (continuous, generalised ≥30 min); diffuse extensive HIBI on CT (any time) or MRI (after 2 days).
 - Otherwise any favourable sign → good outcome likely: GCS-M 4–5; continuous normal-voltage EEG ≤72 h;
   NSE ≤ 17 µg/L ≤72 h; no diffusion changes on MRI at 2–7 days.
+- Time windows in the app: a sign can be ticked only once its earliest time is reached (reflexes 72 h; N20 and EEG 24 h;
+  NSE 48 h; favourable MRI 48 h). Signs with only an upper limit (status myoclonus ≤72 h, normal EEG/low NSE ≤72 h) or
+  none (CT) stay available. A sign ticked earlier and then out of window (hours lowered) is not counted. **[FACT, Fig. 5 times; app rule = INFERENCE]**
 - Otherwise indeterminate: observe and re-evaluate (repeat CT if the first showed no HIBI).
 - The app keeps the guideline statement that WLST decisions are separate from prognostication.
