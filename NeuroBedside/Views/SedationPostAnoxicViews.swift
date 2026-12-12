@@ -80,7 +80,7 @@ struct SedationDeliriumView: View {
             .frame(maxWidth: .infinity, minHeight: 44)
             .foregroundStyle(color)
             .padding(.horizontal)
-            .background(color.opacity(0.15)).background(.bar)
+            .background(color.opacity(0.15)).background(BarSurface())
     }
 
     @ViewBuilder private var camCards: some View {
@@ -173,7 +173,7 @@ struct SedationDeliriumView: View {
         return Button { thinking[i] = on ? nil : value } label: {
             Image(systemName: icon).font(.headline)
                 .frame(width: 44, height: 44)
-                .foregroundStyle(on ? Color.white : color)
+                .foregroundStyle(OnFill(on ? color : nil, otherwise: color))
                 .background(on ? color : color.opacity(0.15), in: Circle())
         }
         .buttonStyle(.plain)
@@ -197,7 +197,7 @@ private struct CAMCard<Content: View>: View {
                 if let state {
                     Text(state ? "Present" : "Absent").font(.caption.bold()).fixedSize()
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(OnFill(state ? .red : .green))
                         .background(state ? Color.red : Color.green, in: Capsule())
                 }
             }
@@ -241,7 +241,7 @@ private struct CAMPath: View {
     private func dot(_ n: String, _ state: Bool?) -> some View {
         Text(verbatim: n).font(.headline)
             .frame(width: 36, height: 36)
-            .foregroundStyle(state == nil ? Color.primary : Color.white)
+            .foregroundStyle(OnFill(state.map { $0 ? .red : .green }))
             .background(state.map { $0 ? Color.red : Color.green } ?? Color(.tertiarySystemFill), in: Circle())
     }
 }

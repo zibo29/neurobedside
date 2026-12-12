@@ -137,7 +137,7 @@ struct ScoreStrip: View {
             }
         }
         .padding(.horizontal).padding(.vertical, 8)
-        .background(.bar)
+        .background(BarSurface())
         .animation(.snappy, value: total)
     }
 
@@ -176,7 +176,7 @@ struct ScoreStrip: View {
                 }
             }
             .frame(minWidth: compact ? 0 : 50, maxWidth: compact ? .infinity : nil, minHeight: compact ? 40 : 50)
-            .foregroundStyle(answered ? Color.white : Color.secondary)
+            .foregroundStyle(OnFill(answered ? tint : nil, otherwise: .secondary))
             .background(tint, in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10)
                 .stroke(current == item.id ? Color.accentColor : .clear, lineWidth: 3))

@@ -66,6 +66,7 @@ struct AddPatientView: View {
                     Text("Do not enter names, dates of birth or record numbers. Use a pseudonymous label only.")
                 }
             }
+            .oledBackground()
             .navigationTitle("New patient")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

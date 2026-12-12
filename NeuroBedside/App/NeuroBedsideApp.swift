@@ -34,9 +34,11 @@ struct RootView: View {
                 PatientListView().investigationalBanner()
             }
         }
-        .preferredColorScheme(AppAppearance(rawValue: appearance)?.colorScheme)
+        .onAppear { AppAppearance(rawValue: appearance)?.apply() }
+        .onChange(of: appearance) { _, new in AppAppearance(rawValue: new)?.apply() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { unlocked = false }
+            if phase == .active { AppAppearance(rawValue: appearance)?.apply() }
         }
     }
 
@@ -86,7 +88,7 @@ struct DisclaimerView: View {
                     .buttonStyle(.borderedProminent)
                     .padding()
                 }
-                .background(.bar)
+                .background(BarSurface())
             }
         }
     }
@@ -111,15 +113,21 @@ enum Disclaimer {
 }
 
 /// Light, dark or follow the device. Dark uses the system dark palette, whose base background is
-/// pure black (#000000): OLED pixels stay off behind lists and screens.
+/// pure black (#000000); sheets and bars are made black too (see DarkMode.swift).
 enum AppAppearance: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: String { rawValue }
-    var colorScheme: ColorScheme? {
+    private var style: UIUserInterfaceStyle {
         switch self {
-        case .system: return nil
+        case .system: return .unspecified
         case .light: return .light
         case .dark: return .dark
+        }
+    }
+    /// Set on the windows: with `preferredColorScheme`, an open sheet stays dark after choosing "Device setting".
+    @MainActor func apply() {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.windows.forEach { $0.overrideUserInterfaceStyle = style }
         }
     }
     var title: LocalizedStringKey {

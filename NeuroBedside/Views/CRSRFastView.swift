@@ -98,6 +98,7 @@ struct CRSRFastView: View {
                 }
                 .padding()
             }
+                .oledBackground()
                 .navigationTitle("Arousal facilitation")
                 .navigationBarTitleDisplayMode(.inline)
                 .safeAreaInset(edge: .bottom) {
@@ -386,7 +387,7 @@ private struct FastItemScreen: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: item.systemImage)
                 .font(.title)
-                .foregroundStyle(.white)
+                .foregroundStyle(OnFill(item.sign.color))
                 .frame(width: 56, height: 56)
                 .background(item.sign.color, in: RoundedRectangle(cornerRadius: Bedside.corner))
             VStack(alignment: .leading, spacing: 4) {
@@ -555,7 +556,7 @@ private struct TrialLegend: View {
     }
     private func legend(_ s: String, _ c: Color, _ t: LocalizedStringKey) -> some View {
         HStack(spacing: 4) {
-            Text(verbatim: s).font(.callout.bold()).foregroundStyle(.white)
+            Text(verbatim: s).font(.callout.bold()).foregroundStyle(OnFill(c))
                 .frame(width: 24, height: 24).background(c, in: Circle())
             Text(t).lineLimit(1).fixedSize()
         }
@@ -615,7 +616,7 @@ struct ResultBadge: View {
         Text(result.shortLabel)
             .font(.subheadline.bold())
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .foregroundStyle(result == .notTested ? Color.secondary : Color.white)
+            .foregroundStyle(OnFill(result == .notTested ? nil : result.color, otherwise: .secondary))
             .background(result.color, in: Capsule())
     }
 }
@@ -678,7 +679,7 @@ private struct ResultStep: View {
             Text(c.category.title).font(.title3.weight(.semibold))
             Text(c.category.definition).font(.callout)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(OnFill(color))
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(color.gradient, in: RoundedRectangle(cornerRadius: Bedside.corner))
@@ -750,10 +751,12 @@ struct StepTitle: View {
 
 struct BottomBar<Content: View>: View {
     @ViewBuilder let content: Content
+    @Environment(\.colorScheme) private var colorScheme
     var body: some View {
         VStack(spacing: 8) { content }
             .padding()
-            .background(.bar)
+            .background(BarSurface())
+            .overlay(alignment: .top) { if colorScheme == .dark { Divider() } }
     }
 }
 
@@ -981,7 +984,7 @@ private struct QuestionPager: View {
                 Text(title).font(.caption).lineLimit(2).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: Bedside.tapHeight + 10)
-            .foregroundStyle(.white)
+            .foregroundStyle(OnFill(color))
             .background(color, in: RoundedRectangle(cornerRadius: Bedside.corner))
         }
         .buttonStyle(.plain)

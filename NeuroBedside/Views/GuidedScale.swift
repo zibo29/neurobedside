@@ -112,11 +112,11 @@ private struct OptionTile: View {
                     .font(.title2.bold().monospacedDigit())
                     .minimumScaleFactor(0.6)
                     .frame(width: 48, height: 48)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(OnFill(color))
                     .background(color, in: RoundedRectangle(cornerRadius: 12))
                 if let icon = ScaleVisual.icon(for: item.id, score: option.score) {
                     Image(systemName: icon).font(.title2).frame(width: 34)
-                        .foregroundStyle(selected ? Color.white : color)
+                        .foregroundStyle(OnFill(selected ? color : nil, otherwise: color))
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option.score == nil ? String(localized: "Not testable") : option.label)
@@ -130,7 +130,7 @@ private struct OptionTile: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity, minHeight: Bedside.tapHeight + 8)
-            .foregroundStyle(selected ? Color.white : Color.primary)
+            .foregroundStyle(OnFill(selected ? color : nil))
             .background(selected ? color.opacity(0.9) : Color(.secondarySystemBackground),
                         in: RoundedRectangle(cornerRadius: Bedside.corner))
         }
@@ -188,7 +188,7 @@ struct TotalBadge: View {
             Text(verbatim: value).font(.system(size: 56, weight: .bold, design: .rounded).monospacedDigit())
             Text(caption).font(.callout.weight(.semibold))
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(OnFill(color))
         .frame(maxWidth: .infinity)
         .padding()
         .background(color.gradient, in: RoundedRectangle(cornerRadius: Bedside.corner))

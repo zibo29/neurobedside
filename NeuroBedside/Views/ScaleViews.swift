@@ -38,7 +38,8 @@ struct OrdinalItemSection: View {
                         Text(option.score.map(String.init) ?? "NT")
                             .font(.title3.bold().monospacedDigit())
                             .frame(width: 44, height: 44)
-                            .foregroundStyle(selected ? Color.white : (visual ? badgeColor(option) : Color.primary))
+                            .foregroundStyle(OnFill(selected ? badgeColor(option) : nil,
+                                                    otherwise: visual ? badgeColor(option) : .primary))
                             .background(selected ? badgeColor(option) :
                                             (visual ? badgeColor(option).opacity(0.15) : Color(.tertiarySystemFill)),
                                         in: RoundedRectangle(cornerRadius: 10))

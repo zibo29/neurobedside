@@ -35,6 +35,7 @@ extension View {
             InvestigationalBanner()
             self
         }
+        .oledBackground()
     }
 }
 
@@ -88,7 +89,7 @@ struct CountTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: systemImage).font(.title2).foregroundStyle(.white)
+                Image(systemName: systemImage).font(.title2).foregroundStyle(OnFill(reached ? .green : tint))
                     .frame(width: 48, height: 48)
                     .background(reached ? Color.green : tint, in: RoundedRectangle(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 2) {
@@ -109,7 +110,7 @@ struct CountTile: View {
                 Button(action: remove) { Image(systemName: "minus").frame(width: 32, height: 32) }
                     .buttonStyle(.bordered).disabled(count == 0)
                     .accessibilityLabel(Text("Remove one"))
-                Button(action: add) { Image(systemName: "plus").frame(width: 44, height: 32) }
+                Button(action: add) { Image(systemName: "plus").foregroundStyle(OnFill(tint)).frame(width: 44, height: 32) }
                     .buttonStyle(.borderedProminent).tint(tint)
                     .accessibilityLabel(Text("Add one"))
             }
@@ -303,7 +304,7 @@ struct RASSSteps: View {
                       _ color: Color, _ active: Bool) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon).font(.title2)
-                .foregroundStyle(active ? Color.white : color)
+                .foregroundStyle(OnFill(active ? color : nil, otherwise: color))
                 .frame(width: 52, height: 52)
                 .background(color.opacity(active ? 1 : 0.18), in: RoundedRectangle(cornerRadius: Bedside.corner))
             Text(title).font(.caption.weight(.semibold)).multilineTextAlignment(.center)

@@ -26,7 +26,7 @@ struct ChoiceTile: View {
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: Bedside.tapHeight)
-            .foregroundStyle(selected ? Color.white : Color.primary)
+            .foregroundStyle(OnFill(selected ? tint : nil))
             .background(selected ? tint : Color(.secondarySystemBackground),
                         in: RoundedRectangle(cornerRadius: Bedside.corner))
         }
@@ -78,7 +78,7 @@ struct TrialDot: View {
                 Text(mark.symbol)
                     .font(.title2.bold())
                     .frame(width: 52, height: 52)
-                    .foregroundStyle(mark == .none ? Color.secondary : Color.white)
+                    .foregroundStyle(OnFill(mark == .none ? nil : color, otherwise: .secondary))
                     .background(color, in: Circle())
             }
             .buttonStyle(.plain)
@@ -90,6 +90,15 @@ struct TrialDot: View {
 struct VisualDot: View {
     @Binding var mark: VisualMark
     let caption: String
+
+    private var fill: Color? {
+        switch mark {
+        case .none: return nil
+        case .pursuit: return .green
+        case .fixation: return .teal
+        case .noResponse: return .gray
+        }
+    }
 
     var body: some View {
         VStack(spacing: 2) {
@@ -104,9 +113,8 @@ struct VisualDot: View {
                 }
                 .font(.title2.bold())
                 .frame(width: 52, height: 52)
-                .foregroundStyle(mark == .none ? Color.secondary : Color.white)
-                .background(mark == .pursuit ? Color.green : mark == .fixation ? Color.teal :
-                            mark == .noResponse ? Color.gray : Color(.tertiarySystemFill), in: Circle())
+                .foregroundStyle(OnFill(fill, otherwise: .secondary))
+                .background(fill ?? Color(.tertiarySystemFill), in: Circle())
             }
             .buttonStyle(.plain)
             Text(caption).font(.caption2).foregroundStyle(.secondary)
@@ -145,10 +153,12 @@ struct PrimaryButton: View {
     var systemImage: String = "arrow.right"
     var tint: Color = .accentColor
     let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
                 .font(.headline)
+                .foregroundStyle(OnFill(isEnabled ? tint : nil, otherwise: .secondary))
                 .frame(maxWidth: .infinity, minHeight: Bedside.tapHeight)
         }
         .buttonStyle(.borderedProminent)

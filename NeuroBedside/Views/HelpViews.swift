@@ -18,7 +18,7 @@ struct HelpGuideSheet: View {
 struct HelpGuideContent: View {
     let guide: HelpGuide
     var body: some View {
-        ScrollView { HelpGuideBody(guide: guide).padding() }
+        ScrollView { HelpGuideBody(guide: guide).padding() }.oledBackground()
     }
 }
 
@@ -132,6 +132,7 @@ struct AboutView: View {
                     ForEach(allReferences, id: \.id) { ReferenceRow(reference: $0) }
                 }
             }
+            .oledBackground()
             .navigationTitle("About")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
         }
