@@ -23,6 +23,7 @@ struct VersionFooter: View {
                     else { Text("Tap \(left) more times to unlock something fun") }
                 }
                 .font(.caption.weight(.semibold)).foregroundStyle(.pink)
+                .multilineTextAlignment(.center)
                 .transition(.opacity)
             }
         }
