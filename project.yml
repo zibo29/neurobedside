@@ -24,6 +24,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: NeuroBedside
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # English + Italian (it.lproj). Users switch in the app (About › Language) or in iOS Settings › NeuroBedside › Language.
         LOCALIZATION_PREFERS_STRING_CATALOGS: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

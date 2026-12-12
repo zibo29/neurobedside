@@ -108,6 +108,7 @@ struct AboutView: View {
         NavigationStack {
             List {
                 LanguageSection()
+                AppearanceSection()
                 Section("Security") {
                     Toggle("Lock with Face ID / passcode", isOn: $appLockEnabled)
                 }

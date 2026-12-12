@@ -18,6 +18,7 @@ struct NeuroBedsideApp: App {
 struct RootView: View {
     @AppStorage("disclaimerAcceptedVersion") private var disclaimerAccepted = 0
     @AppStorage("appLockEnabled") private var appLockEnabled = false
+    @AppStorage("appearance") private var appearance = AppAppearance.system.rawValue
     @Environment(\.scenePhase) private var scenePhase
     @State private var unlocked = false
 
@@ -33,6 +34,7 @@ struct RootView: View {
                 PatientListView().investigationalBanner()
             }
         }
+        .preferredColorScheme(AppAppearance(rawValue: appearance)?.colorScheme)
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { unlocked = false }
         }
@@ -106,4 +108,47 @@ enum Disclaimer {
     static let privacy = String(localized: """
     All data stay on this device: no account, no cloud, no camera, no network connection, no analytics. The database is encrypted by iOS when the device is locked and is excluded from iCloud backup. Do not enter patient names or other direct identifiers: use a pseudonymous label (e.g. bed number and date).
     """)
+}
+
+/// Light, dark or follow the device. Dark uses the system dark palette, whose base background is
+/// pure black (#000000): OLED pixels stay off behind lists and screens.
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+    var title: LocalizedStringKey {
+        switch self {
+        case .system: return "Device setting"
+        case .light: return "Light"
+        case .dark: return "Dark (OLED black)"
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .system: return "iphone"
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.fill"
+        }
+    }
+}
+
+struct AppearanceSection: View {
+    @AppStorage("appearance") private var appearance = AppAppearance.system.rawValue
+    var body: some View {
+        Section {
+            Picker(selection: $appearance) {
+                ForEach(AppAppearance.allCases) { a in
+                    Label(a.title, systemImage: a.systemImage).tag(a.rawValue)
+                }
+            } label: {
+                Label("Appearance", systemImage: "circle.lefthalf.filled")
+            }
+        }
+    }
 }
