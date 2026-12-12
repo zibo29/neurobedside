@@ -21,7 +21,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var unlocked = false
 
-    static let disclaimerVersion = 3
+    static let disclaimerVersion = 4
 
     var body: some View {
         Group {
@@ -76,11 +76,15 @@ struct DisclaimerView: View {
             }
             .navigationTitle("Before you start")
             .safeAreaInset(edge: .bottom) {
-                Button(action: accept) {
-                    Text("I understand").frame(maxWidth: .infinity)
+                VStack(spacing: 0) {
+                    Divider()
+                    Button(action: accept) {
+                        Text("I understand").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .padding()
                 }
-                .buttonStyle(.borderedProminent)
-                .padding()
+                .background(.bar)
             }
         }
     }
@@ -93,7 +97,7 @@ enum Disclaimer {
     static let text = String(localized: """
     NeuroBedside is an educational bedside GUIDE to help clinicians administer neurological scales and checklists (GCS, FOUR score, CRS-R FAST, RASS/CAM-ICU, NIHSS, ICH score, post-anoxic prognostication checklist) and to recognise the behaviours they describe.
 
-    It is NOT a medical device and does NOT make a diagnosis. The suggested category (coma, VS/UWS, MCS−, MCS+, eMCS) is a structured summary of the behaviours you recorded, and must be interpreted by a qualified clinician together with the clinical context, confounders, repeated assessments and, where indicated, specialist evaluation (EEG, neuroimaging).
+    It is NOT a CE-marked medical device: investigational use only, not for clinical decision-making. It does NOT make a diagnosis. The suggested category (coma, VS/UWS, MCS−, MCS+, eMCS) is a structured summary of the behaviours you recorded, and must be interpreted by a qualified clinician together with the clinical context, confounders, repeated assessments and, where indicated, specialist evaluation (EEG, neuroimaging).
 
     The CRS-R FAST is validated to answer one question: conscious or not conscious (acute TBI, ICU). MCS−/MCS+/eMCS labels shown in this app are an inference from the corresponding full CRS-R items and are not a validated CRS-R FAST output.
 

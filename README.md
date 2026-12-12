@@ -5,7 +5,7 @@ Scales: **CRS-R FAST** (main focus), **GCS** (2014 structured approach, GCS-P) a
 with step-by-step "how to elicit / what counts / pitfalls" guides and a suggested disorder-of-consciousness
 category (coma, VS/UWS, MCS−, MCS+, eMCS; CMD recorded only from fMRI/EEG).
 
-> Educational guide, not a medical device. See [docs/REGULATORY.md](docs/REGULATORY.md).
+> Educational guide, not a CE-marked medical device: investigational use only, not for clinical decision-making. See [docs/REGULATORY.md](docs/REGULATORY.md).
 
 ## Design constraints
 - iOS 17+, SwiftUI, SwiftData. iPhone and iPad.
