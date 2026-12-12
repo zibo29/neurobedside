@@ -98,6 +98,11 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
     public var posture: [String: LimbPosture] = [:]
     /// RASS at the time of the exam (optional), used for a sedation/arousal advisory.
     public var rass: Int?
+    /// Chart checked / team asked about confounders before the exam.
+    public var chartChecked = false
+    /// Exam start and duration (serial assessments).
+    public var startedAt: Date?
+    public var durationSeconds: Int?
     public var cmd: CMDStatus
     public var notes: String
     public init(session: FastSession = FastSession(), confounders: Set<Confounder> = [],
@@ -112,7 +117,7 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
     }
     private enum CodingKeys: String, CodingKey {
         case session, confounders, restingPosture, spontaneousBehaviours, medications, arousalFacilitationCount,
-             completionCode, baseline, trials, posture, rass, cmd, notes
+             completionCode, baseline, trials, posture, rass, chartChecked, startedAt, durationSeconds, cmd, notes
     }
     /// Tolerant decoding: records saved by earlier versions (without baseline/trials/posture/rass) still open.
     public init(from decoder: Decoder) throws {
@@ -128,6 +133,9 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
         trials = try c.decodeIfPresent(FastTrials.self, forKey: .trials) ?? FastTrials()
         posture = try c.decodeIfPresent([String: LimbPosture].self, forKey: .posture) ?? [:]
         rass = try c.decodeIfPresent(Int.self, forKey: .rass)
+        chartChecked = try c.decodeIfPresent(Bool.self, forKey: .chartChecked) ?? false
+        startedAt = try c.decodeIfPresent(Date.self, forKey: .startedAt)
+        durationSeconds = try c.decodeIfPresent(Int.self, forKey: .durationSeconds)
         cmd = try c.decodeIfPresent(CMDStatus.self, forKey: .cmd) ?? .notAssessed
         notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
     }

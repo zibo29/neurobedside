@@ -55,3 +55,15 @@ Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form,
 - Use Zotero (installed on your Mac) with one collection per scale; export in Vancouver style.
 - Every in-app statement keeps its reference key; before submission, convert the table above to a full
   verified bibliography (all pages/DOIs checked) and remove anything still NOT VERIFIED.
+
+
+## Educational video (usability tips)
+
+- "This Is How We Do It: CRSR FAST" – educational video, automatic transcript supplied by the project owner
+  (resources/, not committed). Speakers, date and URL not legible in the transcript: **NOT VERIFIED**.
+  Used only for usability aids (command-type picker, 10 s response ring, word log, AFP pictogram,
+  communication gate, neuromuscular note for object use, chart check, exam clock, completion code required).
+  Scoring criteria remain those of the CRSR-FAST manual. The video's 81% sensitivity / 89% specificity figures
+  are not used in the app until checked against Bodien 2023.
+- App interpretation (not stated as a rule in the manual): a localisation seen during the AFP counts like one
+  correct trial towards the ≥ 2/4 criterion.

@@ -204,3 +204,45 @@ final class PayloadCompatibilityTests: XCTestCase {
         XCTAssertEqual(back.session.result(for: CRSRFast.commandFollowing), .present)
     }
 }
+
+final class UsabilityTipsTests: XCTestCase {
+    func testWordLogCountsDistinctWords() {
+        var t = FastTrials()
+        t.wordLog = ["Down", "down "]
+        XCTAssertNil(t.derived(CRSRFast.intelligibleExpression))
+        t.wordLog.append("green")
+        XCTAssertEqual(t.derived(CRSRFast.intelligibleExpression), .present)
+    }
+
+    func testAFPLocalizationCountsLikeACorrectTrial() {
+        var t = FastTrials()
+        t.localization = [.correct, .noResponse, .none, .none]
+        XCTAssertNil(t.derived(CRSRFast.localization))
+        t.afpLocalizations = 1
+        XCTAssertEqual(t.derived(CRSRFast.localization), .present)
+    }
+
+    func testObjectUseNeuromuscularIsUnableToTest() {
+        var t = FastTrials()
+        t.objectUseNeuromuscular = true
+        XCTAssertEqual(t.derived(CRSRFast.functionalObjectUse), .unableToTest)
+    }
+
+    func testCommandTypeClashAndCommunicationGate() {
+        var t = FastTrials()
+        t.commandTypes = [.eye, .eye]
+        XCTAssertTrue(t.commandTypesClash)
+        t.commandTypes = [.eye, .oral]
+        XCTAssertFalse(t.commandTypesClash)
+        XCTAssertFalse(t.communicationGateOpen)
+        t.command[1] = [.correct, .correct, .correct, .none]
+        XCTAssertTrue(t.communicationGateOpen)
+    }
+
+    func testOldTrialsStillDecode() throws {
+        let old = #"{"command":[["none","none","none","none"],["none","none","none","none"]],"commandNames":["",""],"visual":["none","none","none","none","none","none","none","none"],"automaticEpisodes":0,"localization":["none","none","none","none"],"intelligibleWords":2,"objectUse":["none","none","none","none"],"communication":["none","none","none","none","none","none"],"moreThanAfterClapping":false}"#
+        let t = try JSONDecoder().decode(FastTrials.self, from: Data(old.utf8))
+        XCTAssertEqual(t.derived(CRSRFast.intelligibleExpression), .present)
+        XCTAssertEqual(t.communicationSet, .visual)
+    }
+}

@@ -480,3 +480,15 @@
 "Use information from the previous items; test double simultaneous visual and tactile stimulation." = "Usare le informazioni degli item precedenti; testare la stimolazione doppia simultanea visiva e tattile.";
 "Aphasic patients who attend to both sides score 0." = "I pazienti afasici che prestano attenzione a entrambi i lati ottengono 0.";
 "NIH Stroke Scale, 0–42" = "NIH Stroke Scale, 0–42";
+"Eye" = "Occhi";
+"Limb" = "Arti";
+"Oral" = "Bocca";
+"Look up at the ceiling" = "Guardi in alto verso il soffitto";
+"Look away from me" = "Distolga lo sguardo da me";
+"Look at the object" = "Guardi l'oggetto";
+"Touch your nose" = "Si tocchi il naso";
+"Take the object" = "Prenda l'oggetto";
+"Move your hand" = "Muova la mano";
+"Stick out your tongue" = "Tiri fuori la lingua";
+"Say ah" = "Dica «ah»";
+"Open your mouth" = "Apra la bocca";

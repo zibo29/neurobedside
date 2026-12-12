@@ -467,8 +467,62 @@ public struct FastTrials: Codable, Sendable, Equatable {
     public var communication: [TrialMark] = Array(repeating: .none, count: 6)
     /// Intentional communication must be more frequent after questions than after hand clapping.
     public var moreThanAfterClapping = false
+    /// Command type chosen for each of the 2 commands (must differ: eye / limb / oral).
+    public var commandTypes: [CommandType?] = [nil, nil]
+    /// Exact words heard (item 5); the examiner must document 2 different words.
+    public var wordLog: [String] = []
+    /// Localisation seen during the Arousal Facilitation Protocol (manual: may be scored there).
+    public var afpLocalizations = 0
+    /// Object use not scorable: patient cannot hold objects because of neuromuscular involvement.
+    public var objectUseNeuromuscular = false
+    /// Spontaneous yes/no responses observed (gate for accurate communication, with command following).
+    public var yesNoObserved = false
+    /// Which situational question set was used.
+    public var communicationSet: QuestionSet = .visual
 
     public init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case command, commandNames, visual, automaticEpisodes, localization, intelligibleWords, objectUse,
+             communication, moreThanAfterClapping, commandTypes, wordLog, afpLocalizations,
+             objectUseNeuromuscular, yesNoObserved, communicationSet
+    }
+
+    /// Tolerant decoding: trials saved by earlier versions still open.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = FastTrials.blank
+        command = try c.decodeIfPresent([[TrialMark]].self, forKey: .command) ?? d.command
+        commandNames = try c.decodeIfPresent([String].self, forKey: .commandNames) ?? d.commandNames
+        visual = try c.decodeIfPresent([VisualMark].self, forKey: .visual) ?? d.visual
+        automaticEpisodes = try c.decodeIfPresent(Int.self, forKey: .automaticEpisodes) ?? 0
+        localization = try c.decodeIfPresent([TrialMark].self, forKey: .localization) ?? d.localization
+        intelligibleWords = try c.decodeIfPresent(Int.self, forKey: .intelligibleWords) ?? 0
+        objectUse = try c.decodeIfPresent([TrialMark].self, forKey: .objectUse) ?? d.objectUse
+        communication = try c.decodeIfPresent([TrialMark].self, forKey: .communication) ?? d.communication
+        moreThanAfterClapping = try c.decodeIfPresent(Bool.self, forKey: .moreThanAfterClapping) ?? false
+        commandTypes = try c.decodeIfPresent([CommandType?].self, forKey: .commandTypes) ?? d.commandTypes
+        wordLog = try c.decodeIfPresent([String].self, forKey: .wordLog) ?? []
+        afpLocalizations = try c.decodeIfPresent(Int.self, forKey: .afpLocalizations) ?? 0
+        objectUseNeuromuscular = try c.decodeIfPresent(Bool.self, forKey: .objectUseNeuromuscular) ?? false
+        yesNoObserved = try c.decodeIfPresent(Bool.self, forKey: .yesNoObserved) ?? false
+        communicationSet = try c.decodeIfPresent(QuestionSet.self, forKey: .communicationSet) ?? .visual
+    }
+    private static let blank = FastTrials()
+
+    /// Different words logged (case-insensitive, blanks ignored).
+    public var distinctWords: Int {
+        Set(wordLog.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }).count
+    }
+    /// Intelligible-expression evidence: the larger of the counter and the distinct words logged.
+    public var wordEvidence: Int { max(intelligibleWords, distinctWords) }
+    /// The two commands are of the same type (the manual asks for different types).
+    public var commandTypesClash: Bool {
+        if let a = commandTypes.first ?? nil, let b = commandTypes.last ?? nil { return a == b }
+        return false
+    }
+    /// Accurate communication should be given only with command following or spontaneous yes/no.
+    public var communicationGateOpen: Bool { yesNoObserved || derived(CRSRFast.commandFollowing) == .present }
 
     private func done(_ a: [TrialMark]) -> Bool { !a.contains(.none) }
 
@@ -486,11 +540,13 @@ public struct FastTrials: Codable, Sendable, Equatable {
         case CRSRFast.automaticMotor.id:
             return automaticEpisodes >= 2 ? .present : nil
         case CRSRFast.localization.id:
-            if localization.filter({ $0 == .correct }).count >= 2 { return .present }
+            // App interpretation: each localisation seen during the AFP counts like one correct trial.
+            if localization.filter({ $0 == .correct }).count + afpLocalizations >= 2 { return .present }
             return done(localization) ? .absent : nil
         case CRSRFast.intelligibleExpression.id:
-            return intelligibleWords >= 2 ? .present : nil
+            return wordEvidence >= 2 ? .present : nil
         case CRSRFast.functionalObjectUse.id:
+            if objectUseNeuromuscular { return .unableToTest }
             if objectUse.allSatisfy({ $0 == .correct }) { return .present }
             return done(objectUse) ? .absent : nil
         case CRSRFast.functionalCommunication.id:
@@ -520,5 +576,35 @@ extension CRSRFast {
         case intentionalCommunication.id: return tr("Same 6 questions · ≥ 2 clear yes/no responses · more than after clapping")
         default: return ""
         }
+    }
+}
+
+
+/// Command types of the CRSR-FAST: the 2 commands must be of different types.
+public enum CommandType: String, Codable, CaseIterable, Sendable {
+    case eye, limb, oral
+    public var label: String {
+        switch self {
+        case .eye: return tr("Eye")
+        case .limb: return tr("Limb")
+        case .oral: return tr("Oral")
+        }
+    }
+    /// Example commands from the CRSR-FAST manual.
+    public var presets: [String] {
+        switch self {
+        case .eye: return [tr("Look up at the ceiling"), tr("Look away from me"), tr("Look at the object")]
+        case .limb: return [tr("Touch your nose"), tr("Take the object"), tr("Move your hand")]
+        case .oral: return [tr("Stick out your tongue"), tr("Say ah"), tr("Open your mouth")]
+        }
+    }
+}
+
+/// Situational orientation question set used for the communication items.
+public enum QuestionSet: String, Codable, CaseIterable, Sendable {
+    case visual, auditory
+    public var label: String { self == .visual ? tr("Visual") : tr("Auditory") }
+    public var questions: [String] {
+        self == .visual ? CRSRFast.situationalQuestionsVisual : CRSRFast.situationalQuestionsAuditory
     }
 }

@@ -142,6 +142,9 @@ private struct OptionTile: View {
 /// Drift countdown for NIHSS motor items (10 s arms, 5 s legs). Tap to start or restart.
 struct CountdownRing: View {
     let seconds: Int
+    var idle: LocalizedStringKey = "Tap to count drift"
+    var running: LocalizedStringKey = "Counting… watch for drift"
+    var done: LocalizedStringKey = "Time up – score now"
     @State private var start: Date?
 
     var body: some View {
@@ -161,8 +164,7 @@ struct CountdownRing: View {
                     }
                     .frame(width: 64, height: 64)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(start == nil ? LocalizedStringKey("Tap to count drift")
-                             : (remaining == 0 ? LocalizedStringKey("Time up – score now") : LocalizedStringKey("Counting… watch for drift")))
+                        Text(start == nil ? idle : (remaining == 0 ? done : running))
                             .font(.callout.weight(.semibold))
                         Text("Tap again to restart").font(.caption).foregroundStyle(.secondary)
                     }

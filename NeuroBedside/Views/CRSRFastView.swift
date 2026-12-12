@@ -19,7 +19,7 @@ struct CRSRFastView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ProgressHeader(step: step)
+            ProgressHeader(step: step, startedAt: payload.startedAt)
             content
         }
         .navigationTitle("CRS-R FAST")
@@ -32,6 +32,7 @@ struct CRSRFastView: View {
             }
         }
         .sheet(isPresented: $showArousal) { arousalSheet }
+        .onAppear { if payload.startedAt == nil { payload.startedAt = Date() } }
         .onChange(of: payload.trials) { payload.applyTrials() }
         .onChange(of: payload.baseline) { payload.applyTrials() }
     }
@@ -48,12 +49,12 @@ struct CRSRFastView: View {
         case .item(let i):
             FastItemScreen(item: CRSRFast.coreItems[i],
                            position: i + 1, count: CRSRFast.coreItems.count,
-                           payload: $payload) { afterCore(i) }
+                           payload: $payload, showArousal: { showArousal = true }) { afterCore(i) }
                 .id(step)
         case .supplementary(let i):
             FastItemScreen(item: CRSRFast.supplementaryItems[i],
                            position: i + 1, count: CRSRFast.supplementaryItems.count,
-                           payload: $payload) {
+                           payload: $payload, showArousal: { showArousal = true }) {
                 step = i + 1 < CRSRFast.supplementaryItems.count ? .supplementary(i + 1) : .result
             }
             .id(step)
@@ -75,7 +76,26 @@ struct CRSRFastView: View {
 
     private var arousalSheet: some View {
         NavigationStack {
-            HelpGuideContent(guide: CRSRFast.arousalFacilitation)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    AFPSteps()
+                    Button { payload.trials.afpLocalizations += 1 } label: {
+                        HStack {
+                            Label("Localised during the protocol", systemImage: "hand.raised.fingers.spread.fill")
+                            Spacer()
+                            Text(verbatim: "+1 (\(payload.trials.afpLocalizations))").monospacedDigit()
+                        }
+                        .font(.callout.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered).tint(CRSRFast.localization.sign.color)
+                    Text("Counts towards Item 4 (localisation), like one correct trial.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    DisclosureGroup("Details") { HelpGuideBody(guide: CRSRFast.arousalFacilitation).padding(.top, 6) }
+                        .font(.headline)
+                }
+                .padding()
+            }
                 .navigationTitle("Arousal facilitation")
                 .navigationBarTitleDisplayMode(.inline)
                 .safeAreaInset(edge: .bottom) {
@@ -91,6 +111,7 @@ struct CRSRFastView: View {
 
     private func save() {
         payload.applyTrials()
+        if let start = payload.startedAt { payload.durationSeconds = Int(Date().timeIntervalSince(start)) }
         let c = payload.classification
         let rating = ratingText(c.fastConscious)
         LocalStore.save(payload, module: .crsrFast, summary: "CRS-R FAST: \(rating) · \(c.category.title)",
@@ -111,6 +132,7 @@ func ratingText(_ conscious: Bool?) -> String {
 
 private struct ProgressHeader: View {
     let step: CRSRFastView.Step
+    let startedAt: Date?
     var body: some View {
         let value: Double = switch step {
         case .precheck: 0
@@ -119,7 +141,19 @@ private struct ProgressHeader: View {
         case .supplementary: 7
         case .result: 8
         }
-        ProgressView(value: value, total: 8).padding(.horizontal).padding(.vertical, 4)
+        HStack(spacing: 10) {
+            ProgressView(value: value, total: 8)
+            if let startedAt {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let s = max(0, Int(ctx.date.timeIntervalSince(startedAt)))
+                    Label {
+                        Text(verbatim: String(format: "%d:%02d", s / 60, s % 60)).monospacedDigit()
+                    } icon: { Image(systemName: "stopwatch") }
+                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.horizontal).padding(.vertical, 4)
     }
 }
 
@@ -136,6 +170,10 @@ private struct PrecheckStep: View {
                 VStack(alignment: .leading, spacing: 20) {
                     StepTitle(icon: "checklist", title: "Before you start",
                               subtitle: "Tap what applies now")
+                    ChoiceTile(title: String(localized: "Chart checked / team asked about confounders"),
+                               systemImage: "doc.text.magnifyingglass", selected: payload.chartChecked, tint: .green) {
+                        payload.chartChecked.toggle()
+                    }
                     confounderGrid(Confounder.allCases.filter(\.isOnFastRecordForm))
                     DisclosureGroup("Other confounders") {
                         confounderGrid(Confounder.allCases.filter { !$0.isOnFastRecordForm }).padding(.top, 8)
@@ -302,6 +340,7 @@ private struct FastItemScreen: View {
     let position: Int
     let count: Int
     @Binding var payload: CRSRFastPayload
+    let showArousal: () -> Void
     let next: () -> Void
 
     private var result: FastItemResult { payload.session.result(for: item) }
@@ -314,6 +353,10 @@ private struct FastItemScreen: View {
                     header
                     Text(CRSRFast.shortPrompt(item))
                         .font(.callout).foregroundStyle(.secondary)
+                    if usesResponseWindow {
+                        CountdownRing(seconds: 10, idle: "Give the stimulus, then tap: 10 s window",
+                                      running: "Watch for a response…", done: "10 s over – mark the trial")
+                    }
                     TrialArea(item: item, trials: $payload.trials)
                     if showsAnytimeBar { AnytimeBar(trials: $payload.trials) }
                 }
@@ -321,6 +364,10 @@ private struct FastItemScreen: View {
             }
             bottomBar
         }
+    }
+
+    private var usesResponseWindow: Bool {
+        item.id != CRSRFast.automaticMotor.id
     }
 
     private var showsAnytimeBar: Bool {
@@ -347,7 +394,20 @@ private struct FastItemScreen: View {
                     .background(item.sign.color.opacity(0.15), in: Capsule())
             }
             Spacer()
-            InfoButton(title: item.title, guide: item.guide)
+            VStack(spacing: 10) {
+                InfoButton(title: item.title, guide: item.guide)
+                Button(action: showArousal) {
+                    Image(systemName: "eye.slash.fill").font(.title3)
+                }
+                .tint(.orange)
+                .accessibilityLabel(Text("Eyes closed: arousal facilitation"))
+            }
+        }
+        .onChange(of: payload.trials.objectUseNeuromuscular) { _, on in
+            if !on, payload.session.result(for: CRSRFast.functionalObjectUse) == .unableToTest {
+                payload.session.results[CRSRFast.functionalObjectUse.id] = .notTested
+                payload.applyTrials()
+            }
         }
     }
 
@@ -391,11 +451,13 @@ private struct TrialArea: View {
             case CRSRFast.commandFollowing.id:
                 ForEach(0..<2, id: \.self) { c in
                     VStack(alignment: .leading, spacing: 6) {
-                        TextField(c == 0 ? LocalizedStringKey("Command 1 (e.g. look up)") : LocalizedStringKey("Command 2 (e.g. open mouth)"),
-                                  text: $trials.commandNames[c])
-                            .textFieldStyle(.roundedBorder)
+                        CommandPicker(index: c, trials: $trials)
                         dots($trials.command[c], captions: ["1", "2", "3", "4"])
                     }
+                }
+                if trials.commandTypesClash {
+                    Label("Choose 2 commands of different types (eye, limb, oral).", systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption).foregroundStyle(.orange)
                 }
                 TrialLegend()
             case CRSRFast.visual.id:
@@ -417,12 +479,26 @@ private struct TrialArea: View {
                                                       String(localized: "Right"), String(localized: "Right")])
                 TrialLegend()
             case CRSRFast.intelligibleExpression.id:
-                BigCounter(title: "Different words", systemImage: "text.bubble.fill",
-                           value: $trials.intelligibleWords, target: 2)
+                WordLog(trials: $trials)
             case CRSRFast.functionalObjectUse.id:
                 dots($trials.objectUse, captions: ["1", "1", "2", "2"])
                 TrialLegend()
+                Toggle(isOn: $trials.objectUseNeuromuscular) {
+                    Label("Can't hold the objects (neuromuscular)", systemImage: "hand.raised.slash.fill")
+                }
+                .font(.callout)
             default:
+                if item.id == CRSRFast.functionalCommunication.id && !trials.communicationGateOpen {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Give only if there is command following or spontaneous yes/no.",
+                              systemImage: "lock.fill")
+                            .font(.callout.weight(.semibold)).foregroundStyle(.orange)
+                        Toggle("Spontaneous yes/no seen", isOn: $trials.yesNoObserved).font(.callout)
+                    }
+                    .padding(10)
+                    .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: Bedside.corner))
+                }
+                QuestionPager(trials: $trials)
                 dots($trials.communication, captions: ["1", "2", "3", "4", "5", "6"])
                 if item.id == CRSRFast.intentionalCommunication.id {
                     Toggle(isOn: $trials.moreThanAfterClapping) {
@@ -478,16 +554,25 @@ private struct VisualLegend: View {
 /// Behaviours that count whenever they occur (manual): automatic movements and words.
 private struct AnytimeBar: View {
     @Binding var trials: FastTrials
+    @State private var askWord = false
+    @State private var word = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Seen at any time?").font(.caption.bold()).foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 chip("Automatic", "figure.wave", trials.automaticEpisodes) { trials.automaticEpisodes += 1 }
-                chip("Word", "text.bubble.fill", trials.intelligibleWords) { trials.intelligibleWords += 1 }
+                chip("Word", "text.bubble.fill", trials.distinctWords) { word = ""; askWord = true }
             }
         }
         .padding(10)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
+        .alert("Word heard", isPresented: $askWord) {
+            TextField("Exact word", text: $word)
+            Button("Add") { if !word.trimmingCharacters(in: .whitespaces).isEmpty { trials.wordLog.append(word) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("At least consonant–vowel–consonant ('mom' yes, 'ma' no).")
+        }
     }
     private func chip(_ t: LocalizedStringKey, _ icon: String, _ n: Int, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -539,6 +624,7 @@ private struct ResultStep: View {
                                 .foregroundStyle(.orange).font(.headline)
                         }
                     }
+                    CompletionCodeRow(code: $payload.completionCode)
                     itemsList
                     if payload.session.stopRuleReached || payload.session.allCoreAdministered {
                         Button {
@@ -555,6 +641,10 @@ private struct ResultStep: View {
             }
             BottomBar {
                 PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill", action: save)
+                    .disabled(payload.completionCode == nil)
+                if payload.completionCode == nil {
+                    Text("Set the completion code to save.").font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -598,12 +688,6 @@ private struct ResultStep: View {
                 LabeledContent("Eye opening") {
                     Picker("Eye opening", selection: $payload.session.arousal) {
                         ForEach(ArousalObservation.allCases, id: \.self) { Text($0.label).tag($0) }
-                    }
-                }
-                LabeledContent("Completion code") {
-                    Picker("Completion code", selection: $payload.completionCode) {
-                        Text("Not set").tag(CompletionCode?.none)
-                        ForEach(CompletionCode.allCases) { Text($0.label).tag(Optional($0)) }
                     }
                 }
                 LabeledContent("fMRI/EEG (CMD)") {
@@ -716,5 +800,179 @@ extension Confounder {
         case .sensoryDeficit: return "ear.trianglebadge.exclamationmark"
         case .motorLimitation: return "figure.roll"
         }
+    }
+}
+
+// MARK: - Usability aids (CRSR-FAST video tips)
+
+/// Arousal Facilitation Protocol as 3 pictogram steps.
+private struct AFPSteps: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                step("1", "face.smiling", "Face")
+                Image(systemName: "arrow.right").foregroundStyle(.secondary)
+                step("2", "person.bust", "Neck")
+                Image(systemName: "arrow.right").foregroundStyle(.secondary)
+                step("3", "figure.arms.open", "Shoulder")
+            }
+            Label("Grip the muscle at its base, roll it 3–4 times. Then the other side.", systemImage: "arrow.triangle.2.circlepath")
+                .font(.callout)
+            Label("Repeat whenever the eyes close ≥ 3 s or there is no response.", systemImage: "eye.slash")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+    private func step(_ n: String, _ icon: String, _ title: LocalizedStringKey) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon).font(.title)
+                .frame(width: 60, height: 60)
+                .background(Color.orange.opacity(0.18), in: RoundedRectangle(cornerRadius: Bedside.corner))
+            Text(verbatim: n).font(.caption.bold())
+            Text(title).font(.caption)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Command type + preset chips + free text, for each of the 2 commands.
+private struct CommandPicker: View {
+    let index: Int
+    @Binding var trials: FastTrials
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Picker("Type", selection: Binding(get: { trials.commandTypes[index] },
+                                              set: { trials.commandTypes[index] = $0 })) {
+                Text(verbatim: "–").tag(CommandType?.none)
+                ForEach(CommandType.allCases, id: \.self) { Text($0.label).tag(Optional($0)) }
+            }
+            .pickerStyle(.segmented)
+            if let type = trials.commandTypes[index] {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(type.presets, id: \.self) { preset in
+                            Button(preset) { trials.commandNames[index] = preset }
+                                .buttonStyle(.bordered)
+                                .tint(trials.commandNames[index] == preset ? .accentColor : .secondary)
+                                .font(.callout)
+                        }
+                    }
+                }
+            }
+            TextField(index == 0 ? LocalizedStringKey("Command 1 (e.g. look up)") : LocalizedStringKey("Command 2 (e.g. open mouth)"),
+                      text: $trials.commandNames[index])
+                .textFieldStyle(.roundedBorder)
+        }
+    }
+}
+
+/// Exact words heard for Item 5 (2 different C-V-C words needed).
+private struct WordLog: View {
+    @Binding var trials: FastTrials
+    @State private var word = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label("Different words", systemImage: "text.bubble.fill").font(.headline)
+                Spacer()
+                Text(verbatim: "\(trials.distinctWords) / 2").font(.title2.bold().monospacedDigit())
+                    .foregroundStyle(trials.wordEvidence >= 2 ? Color.green : Color.primary)
+            }
+            HStack {
+                TextField("Exact word heard", text: $word)
+                    .textFieldStyle(.roundedBorder)
+                    .textInputAutocapitalization(.never)
+                    .onSubmit(add)
+                Button(action: add) { Image(systemName: "plus.circle.fill").font(.title2) }
+                    .disabled(word.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if !trials.wordLog.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(trials.wordLog.indices, id: \.self) { i in
+                            Button { trials.wordLog.remove(at: i) } label: {
+                                Label(trials.wordLog[i], systemImage: "xmark.circle.fill")
+                            }
+                            .buttonStyle(.bordered).font(.callout)
+                        }
+                    }
+                }
+            }
+            Text("C-V-C: 'mom' yes, 'ma' no. Mouthed, written or alphabet board count. Spontaneous words count too.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func add() {
+        let w = word.trimmingCharacters(in: .whitespaces)
+        guard !w.isEmpty else { return }
+        trials.wordLog.append(w)
+        word = ""
+    }
+}
+
+/// Situational questions one at a time, with 3 big answer buttons.
+private struct QuestionPager: View {
+    @Binding var trials: FastTrials
+
+    private var current: Int? { trials.communication.firstIndex(of: .none) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Question set", selection: $trials.communicationSet) {
+                ForEach(QuestionSet.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            if let i = current {
+                Text(verbatim: "\(i + 1) / 6").font(.caption).foregroundStyle(.secondary)
+                Text(trials.communicationSet.questions[i])
+                    .font(.title3.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
+                HStack(spacing: 8) {
+                    answer("+", "Accurate", .green, .correct, i)
+                    answer("−", "Clear but wrong", .orange, .incorrect, i)
+                    answer("0", "No response", .gray, .noResponse, i)
+                }
+            } else {
+                Label("All 6 questions answered. Tap a circle to change.", systemImage: "checkmark.circle.fill")
+                    .font(.callout).foregroundStyle(.green)
+            }
+        }
+    }
+
+    private func answer(_ symbol: String, _ title: LocalizedStringKey, _ color: Color, _ mark: TrialMark, _ i: Int) -> some View {
+        Button { trials.communication[i] = mark } label: {
+            VStack(spacing: 2) {
+                Text(verbatim: symbol).font(.title.bold())
+                Text(title).font(.caption).lineLimit(2).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, minHeight: Bedside.tapHeight + 10)
+            .foregroundStyle(.white)
+            .background(color, in: RoundedRectangle(cornerRadius: Bedside.corner))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Completion code: shown on the result screen and required before saving.
+private struct CompletionCodeRow: View {
+    @Binding var code: CompletionCode?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Completion code", systemImage: code == nil ? "exclamationmark.circle.fill" : "checkmark.seal.fill")
+                .font(.headline)
+                .foregroundStyle(code == nil ? Color.orange : (code?.isValid == true ? Color.green : Color.orange))
+            Picker("Completion code", selection: $code) {
+                Text("Not set").tag(CompletionCode?.none)
+                ForEach(CompletionCode.allCases) { Text($0.label).tag(Optional($0)) }
+            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(10)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
     }
 }
