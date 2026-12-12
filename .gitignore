@@ -6,4 +6,4 @@ DerivedData/
 .swiftpm/
 
 # Copyrighted source articles stay local (not redistributed)
-resources/
+/resources/
