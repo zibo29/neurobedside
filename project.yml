@@ -31,7 +31,7 @@ targets:
         LOCALIZATION_PREFERS_STRING_CATALOGS: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         # Only Face ID is used (optional app lock). No camera, microphone, location, photos, contacts.
         INFOPLIST_KEY_NSFaceIDUsageDescription: "Face ID is used only to lock the app, to protect patient data stored on this device."
         SWIFT_VERSION: "5.9"
