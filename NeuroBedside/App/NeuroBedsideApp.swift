@@ -31,7 +31,7 @@ struct RootView: View {
             } else if appLockEnabled && !unlocked {
                 LockView(unlock: authenticate)
             } else {
-                PatientListView().investigationalBanner()
+                PatientListView()
             }
         }
         .onAppear { AppAppearance(rawValue: appearance)?.apply() }

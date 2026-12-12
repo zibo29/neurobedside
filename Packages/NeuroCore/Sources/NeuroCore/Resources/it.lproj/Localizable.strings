@@ -156,7 +156,7 @@
 "Functional: accurate communication" = "Comunicazione funzionale: accurata";
 "GCS-M 4 or 5" = "GCS-M 4 o 5";
 "GCS-M 6 (obeys commands): the patient is not comatose; the algorithm does not apply." = "GCS-M 6 (esegue comandi): il paziente non è in coma; l'algoritmo non si applica.";
-"General anaesthesia within 24 h" = "Anestesia generale nelle 24 h precedenti";
+"Sedoanalgesia within 24 h" = "Sedoanalgesia nelle 24 h precedenti";
 "Give each command over 4 trials at 10-second intervals, using the same command for all 4 trials of that type." = "Dare ogni comando per 4 prove a intervalli di 10 secondi, usando lo stesso comando per tutte e 4 le prove di quel tipo.";
 "Give each prompt twice: 'The opposite of up is ___?' and 'The colour of grass is ___?'" = "Ripetere ogni stimolo due volte: 'Il contrario di su è ___?' e 'Il colore dell'erba è ___?'";
 "Give it any time the eyes close for ≥ 3 s and/or there is no behavioural response to verbal and tactile stimuli." = "Somministrarlo ogni volta che gli occhi si chiudono per ≥ 3 s e/o non c'è risposta comportamentale a stimoli verbali e tattili.";
@@ -173,7 +173,7 @@
 "Hypoglycaemia" = "Ipoglicemia";
 "Hypothermia" = "Ipotermia";
 "ICH score %d/6" = "ICH score %d/6";
-"Ictal event within 24 h" = "Evento critico (crisi) nelle 24 h precedenti";
+"Ictal event within 24 h" = "Crisi epilettica nelle 24 h precedenti";
 "If eyes closed: call loudly (E2); if no opening, apply a painful stimulus (E1)." = "Se gli occhi sono chiusi: chiamare a voce forte (E2); se non si aprono, applicare uno stimolo doloroso (E1).";
 "If hearing impairment is suspected, present the prompts in writing." = "Se si sospetta un deficit uditivo, presentare gli stimoli per iscritto.";
 "If hearing impairment is suspected, repeat using written commands." = "Se si sospetta un deficit uditivo, ripetere con comandi scritti.";
@@ -396,7 +396,7 @@
 "Two different words documented by the examiner; they need not be accurate but must be fully intelligible." = "Due parole diverse documentate dall'esaminatore; non devono essere corrette, ma completamente intelligibili.";
 "UN" = "NV";
 "Unable to assess (RASS −4/−5)" = "Non valutabile (RASS −4/−5)";
-"Underarousal (sustained eye closure > 3 s)" = "Ipovigilanza (chiusura prolungata degli occhi > 3 s)";
+"Underarousal (sustained eye closure > 3 s)" = "Underarousal (chiusura prolungata degli occhi > 3 s)";
 "Unintelligible, or mute/anarthric." = "Eloquio incomprensibile, oppure muto/anartrico.";
 "Unresponsive / reflex responses only" = "Coma / solo risposte riflesse";
 "Upper and lower face, one or both sides." = "Metà superiore e inferiore della faccia, mono- o bilaterale.";

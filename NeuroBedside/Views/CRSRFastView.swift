@@ -110,7 +110,7 @@ struct CRSRFastView: View {
                 }
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { showArousal = false } } }
         }
-        .investigationalBanner()
+        .oledBackground()
     }
 
     private func save() {
@@ -173,7 +173,7 @@ private struct PrecheckStep: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     StepTitle(icon: "checklist", title: "Before you start",
-                              subtitle: "Tap what applies now")
+                              subtitle: "Select the items")
                     ChoiceTile(title: String(localized: "Chart checked / team asked about confounders"),
                                systemImage: "doc.text.magnifyingglass", selected: payload.chartChecked, tint: .green) {
                         payload.chartChecked.toggle()
@@ -582,7 +582,7 @@ private struct AnytimeBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Label("Did you also see or hear this?", systemImage: "eye.circle.fill").font(.headline)
+                Label("Did you notice other possible signs?", systemImage: "eye.circle.fill").font(.headline)
                 Text("These two signs count at any moment of the exam, not only during their own item. Tap + each time.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

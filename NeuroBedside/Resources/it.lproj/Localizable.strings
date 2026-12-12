@@ -11,7 +11,7 @@
 "Conscious" = "Cosciente";
 "Not conscious" = "Non cosciente";
 "Incomplete" = "Incompleta";
-"Tap what applies now" = "Tocca ciò che è presente ora";
+"Select the items" = "Seleziona le voci";
 "Other confounders" = "Altri fattori confondenti";
 "Start 1-minute baseline" = "Avvia osservazione di 1 minuto";
 "RASS" = "RASS";
@@ -217,7 +217,7 @@
 "0 to +4" = "da 0 a +4";
 "−1 to −3" = "da −1 a −3";
 "−4 to −5" = "da −4 a −5";
-"Did you also see or hear this?" = "Hai visto o sentito anche questo?";
+"Did you notice other possible signs?" = "Hai notato altri possibili segni?";
 "These two signs count at any moment of the exam, not only during their own item. Tap + each time." = "Questi due segni contano in qualsiasi momento dell'esame, non solo durante il loro item. Tocca + ogni volta.";
 "Automatic movement" = "Movimento automatico";
 "e.g. scratches, grabs the sheet or tube – not a reflex" = "es. si gratta, afferra il lenzuolo o il tubo – non un riflesso";

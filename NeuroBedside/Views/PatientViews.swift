@@ -34,6 +34,7 @@ struct PatientListView: View {
                     try? context.save()
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { InvestigationalBanner() }
             .navigationTitle("Patients")
             .navigationDestination(for: Patient.self) { PatientDetailView(patient: $0) }
             .toolbar {
@@ -80,7 +81,7 @@ struct AddPatientView: View {
                 }
             }
         }
-        .investigationalBanner()
+        .oledBackground()
     }
 }
 

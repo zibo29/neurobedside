@@ -30,6 +30,7 @@ struct InvestigationalBanner: View {
 
 extension View {
     /// Puts the investigational-use banner above a whole screen or sheet.
+    /// Currently unused: Dave asked for the banner on the patient list (first page) only.
     func investigationalBanner() -> some View {
         VStack(spacing: 0) {
             InvestigationalBanner()

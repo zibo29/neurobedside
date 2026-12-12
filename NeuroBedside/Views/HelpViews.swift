@@ -11,7 +11,7 @@ struct HelpGuideSheet: View {
                 .navigationTitle(title)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
         }
-        .investigationalBanner()
+        .oledBackground()
     }
 }
 
@@ -136,7 +136,7 @@ struct AboutView: View {
             .navigationTitle("About")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
         }
-        .investigationalBanner()
+        .oledBackground()
     }
 }
 
