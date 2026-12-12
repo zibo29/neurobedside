@@ -325,5 +325,5 @@
 "Add patient" = "Aggiungi paziente";
 
 /* Easter egg hint */
-"Tap 1 more time to unlock something fun" = "Tocca ancora 1 volta per sbloccare qualcosa di divertente";
-"Tap %lld more times to unlock something fun" = "Tocca ancora %lld volte per sbloccare qualcosa di divertente";
+"Tap 1 more time to unlock something fun" = "Tocca ancora 1 volta per sbloccare una sorpresa";
+"Tap %lld more times to unlock something fun" = "Tocca ancora %lld volte per sbloccare una sorpresa";
