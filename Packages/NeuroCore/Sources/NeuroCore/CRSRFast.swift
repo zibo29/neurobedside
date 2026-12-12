@@ -594,7 +594,7 @@ public enum CommandType: String, Codable, CaseIterable, Sendable {
     public var presets: [String] {
         switch self {
         case .eye: return [tr("Look up at the ceiling"), tr("Look away from me"), tr("Look at the object")]
-        case .limb: return [tr("Touch your nose"), tr("Take the object"), tr("Move your hand")]
+        case .limb: return [tr("Touch the pen"), tr("Touch the cup"), tr("Touch your nose"), tr("Take the object"), tr("Move your hand")]
         case .oral: return [tr("Stick out your tongue"), tr("Say ah"), tr("Open your mouth")]
         }
     }

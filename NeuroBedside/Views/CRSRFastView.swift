@@ -174,6 +174,10 @@ private struct PrecheckStep: View {
                                systemImage: "doc.text.magnifyingglass", selected: payload.chartChecked, tint: .green) {
                         payload.chartChecked.toggle()
                     }
+                    ChoiceTile(title: String(localized: "Introduced myself / good time to examine"),
+                               systemImage: "person.wave.2.fill", selected: payload.introduced, tint: .green) {
+                        payload.introduced.toggle()
+                    }
                     confounderGrid(Confounder.allCases.filter(\.isOnFastRecordForm))
                     DisclosureGroup("Other confounders") {
                         confounderGrid(Confounder.allCases.filter { !$0.isOnFastRecordForm }).padding(.top, 8)
@@ -271,13 +275,29 @@ private struct BaselineStep: View {
                     ChoiceRow(title: "Eye opening", systemImage: "eye.fill",
                               options: BaselineEyeOpening.allCases, label: { $0.label },
                               selection: $payload.baseline.eyeOpening)
-                    if payload.baseline.eyeOpening == BaselineEyeOpening.none {
-                        Button(action: showArousal) {
-                            Label("Eyes closed: arousal facilitation", systemImage: "hand.raised.fill")
-                                .font(.callout.weight(.semibold))
-                                .frame(maxWidth: .infinity, minHeight: 44)
+                    if payload.baseline.eyeOpening == BaselineEyeOpening.none
+                        || payload.baseline.eyeOpening == .withStimulation {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Button(action: showArousal) {
+                                Label("Arousal facilitation first", systemImage: "hand.raised.fill")
+                                    .font(.callout.weight(.semibold))
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .buttonStyle(.borderedProminent).tint(.orange)
+                            Text("Then talk to the patient: more alert?").font(.callout.weight(.semibold))
+                            HStack(spacing: 8) {
+                                ChoiceTile(title: String(localized: "More alert"), systemImage: "eye.fill",
+                                           selected: payload.moreAlertBeforeItems == true, tint: .green) {
+                                    payload.moreAlertBeforeItems = payload.moreAlertBeforeItems == true ? nil : true
+                                }
+                                ChoiceTile(title: String(localized: "Still drowsy"), systemImage: "powersleep",
+                                           selected: payload.moreAlertBeforeItems == false, tint: .orange) {
+                                    payload.moreAlertBeforeItems = payload.moreAlertBeforeItems == false ? nil : false
+                                }
+                            }
                         }
-                        .buttonStyle(.bordered).tint(.orange)
+                        .padding(10)
+                        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: Bedside.corner))
                     }
                     ChoiceRow(title: "Visual tracking", systemImage: "eyes",
                               options: BaselineTracking.allCases, label: { $0.label },
@@ -479,9 +499,13 @@ private struct TrialArea: View {
                                                       String(localized: "Right"), String(localized: "Right")])
                 TrialLegend()
             case CRSRFast.intelligibleExpression.id:
+                PromptStrip(steps: [String(localized: "Voice"), String(localized: "Up"), String(localized: "Grass"),
+                                    String(localized: "Up"), String(localized: "Grass")])
                 WordLog(trials: $trials)
             case CRSRFast.functionalObjectUse.id:
-                dots($trials.objectUse, captions: ["1", "1", "2", "2"])
+                Label("e.g. cup and pen · object 1, object 2, then repeat", systemImage: "cup.and.saucer.fill")
+                    .font(.callout).foregroundStyle(.secondary)
+                dots($trials.objectUse, captions: ["1", "2", "1", "2"])
                 TrialLegend()
                 Toggle(isOn: $trials.objectUseNeuromuscular) {
                     Label("Can't hold the objects (neuromuscular)", systemImage: "hand.raised.slash.fill")
@@ -974,5 +998,23 @@ private struct CompletionCodeRow: View {
         }
         .padding(10)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
+    }
+}
+
+/// Order of the verbal prompts for Item 5.
+private struct PromptStrip: View {
+    let steps: [String]
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 4) {
+                ForEach(steps.indices, id: \.self) { i in
+                    if i > 0 { Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary) }
+                    Text(verbatim: steps[i])
+                        .font(.callout.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Color(.secondarySystemBackground), in: Capsule())
+                }
+            }
+        }
     }
 }
