@@ -124,6 +124,12 @@ public struct ICHScoreInput: Codable, Sendable, Equatable {
     public var score: Int {
         gcsPoints + (volumeML >= 30 ? 1 : 0) + (intraventricular ? 1 : 0) + (infratentorial ? 1 : 0) + (age >= 80 ? 1 : 0)
     }
+    /// C for ABC/2 (cm), Kothari 1996: each slice is compared with the slice where the bleed is largest.
+    /// ≥ 75% of that area counts as 1 slice, 25–75% as 0.5, < 25% is not counted. C = weighted count × slice thickness.
+    public static func cFromSlices(full: Int, half: Int, thicknessMM: Double) -> Double? {
+        guard full >= 0, half >= 0, full + half > 0, thicknessMM > 0 else { return nil }
+        return (Double(full) + 0.5 * Double(half)) * thicknessMM / 10
+    }
     /// ABC/2 volume estimate (cm³ = mL): A, B, C in cm.
     public static func abc2(a: Double, b: Double, c: Double) -> Double { a * b * c / 2 }
 
@@ -154,7 +160,14 @@ public enum PathologyReferences {
         id: "kothari1996",
         citation: "Kothari RU, Brott T, Broderick JP, et al. The ABCs of measuring intracerebral hemorrhage volumes. Stroke. 1996;27(8):1304-1305.",
         doi: "10.1161/01.str.27.8.1304",
-        status: .notVerified)
+        status: .partiallyVerified,
+        note: "PubMed 8711791 abstract: C = number of CT slices with haemorrhage × slice thickness. Slice weighting (≥ 75% = 1, 25–75% = 0.5, < 25% = 0, compared with the largest slice) taken from a secondary description citing Kothari 1996 (PMC2697964); full text not re-checked.")
+    public static let huttner2006 = Reference(
+        id: "huttner2006",
+        citation: "Huttner HB, et al. Comparison of ABC/2 estimation technique to computer-assisted planimetric analysis in warfarin-related intracerebral parenchymal hemorrhage. Stroke. 2006;37(2):404-408.",
+        doi: "10.1161/01.STR.0000198806.67472.5c",
+        status: .partiallyVerified,
+        note: "PubMed 16373654: ABC/2 overestimates irregular (+14.9%) and separated/multinodular (+32.1%) anticoagulant-related bleeds. Author list not re-checked.")
     public static let greenberg2022 = Reference(
         id: "greenberg2022",
         citation: "Greenberg SM, Ziai WC, Cordonnier C, et al. 2022 Guideline for the management of patients with spontaneous intracerebral hemorrhage: a guideline from the AHA/ASA. Stroke. 2022;53(7):e282-e361.",
@@ -162,5 +175,5 @@ public enum PathologyReferences {
         status: .partiallyVerified,
         note: "PubMed 35579034. Cautions against using prognostic scores alone to limit care (self-fulfilling prophecy).")
 
-    public static let all = [brott1989, nihssItalian, hemphill2001, kothari1996, greenberg2022]
+    public static let all = [brott1989, nihssItalian, hemphill2001, kothari1996, huttner2006, greenberg2022]
 }

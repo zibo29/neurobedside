@@ -262,3 +262,24 @@
 "Dark icon" = "Scura";
 "The icon could not be changed." = "Non è stato possibile cambiare l'icona.";
 "Automatic follows the Home Screen style: touch and hold the Home Screen, then Customize > Dark > Auto." = "Automatica segue lo stile della schermata Home: tieni premuta la schermata Home, poi Personalizza > Scuro > Automatico.";
+
+/* ABC/2 – slice counter for C (Kothari 1996) */
+"Count C from the slices" = "Calcola C dalle sezioni";
+"How to count the slices" = "Come contare le sezioni";
+"1. Slice thickness (on the CT image or report)" = "1. Spessore delle sezioni (sull'immagine TC o nel referto)";
+"2. Compare each slice with the slice where the bleed is largest" = "2. Confronta ogni sezione con quella in cui l'emorragia è più ampia";
+"Bleed ≥ 75% of the largest → counts 1: %lld" = "Emorragia ≥ 75% della più ampia → vale 1: %lld";
+"Bleed 25–75% → counts ½: %lld" = "Emorragia 25–75% → vale ½: %lld";
+"Bleed < 25% → do not count" = "Emorragia < 25% → non contare";
+"C = (%lld + %lld × 0.5) × %@ mm = %.1f cm" = "C = (%lld + %lld × 0,5) × %@ mm = %.1f cm";
+"Choose the thickness and count at least one slice." = "Scegli lo spessore e conta almeno una sezione.";
+"Use the axial slice where the bleed is largest: measure A and B there. This slice counts 1." = "Usa la sezione assiale in cui l'emorragia è più ampia: misura lì A e B. Questa sezione vale 1.";
+"Scroll through every slice where blood is visible and compare its bleed area with that largest slice." = "Scorri tutte le sezioni in cui è visibile il sangue e confronta l'area dell'emorragia con quella della sezione più ampia.";
+"About the same or ≥ 75% → 1. Roughly a quarter to three quarters → ½. Less than a quarter → 0." = "Simile o ≥ 75% → 1. Tra un quarto e tre quarti circa → ½. Meno di un quarto → 0.";
+"C = weighted number of slices × slice thickness. 5 mm slices: 1 slice = 0.5 cm." = "C = numero pesato di sezioni × spessore. Sezioni da 5 mm: 1 sezione = 0,5 cm.";
+"How to count" = "Come contare";
+"Use the thickness of the axial images you are reading (shown on the image or in the report), not the thickness of the raw acquisition." = "Usa lo spessore delle immagini assiali che stai leggendo (indicato sull'immagine o nel referto), non quello dell'acquisizione grezza.";
+"If the posterior fossa is reconstructed thinner than the supratentorial slices, count each part with its own thickness and add the two C values." = "Se la fossa posteriore è ricostruita con sezioni più sottili di quelle sovratentoriali, conta ogni parte con il proprio spessore e somma i due valori di C.";
+"Irregular or multinodular bleeds, common on anticoagulants, are overestimated by ABC/2 (up to about +30%)." = "Le emorragie irregolari o multinodulari, frequenti in terapia anticoagulante, sono sovrastimate da ABC/2 (fino a circa +30%).";
+"Pitfalls" = "Errori frequenti";
+"Counting slices for C" = "Contare le sezioni per C";

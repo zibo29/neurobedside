@@ -58,7 +58,7 @@ Italian form. Severity bands (0, 1–4, 5–15, 16–20, 21–42) are printed on
 ### ICH score (Hemphill 2001)
 GCS 3–4 = 2, 5–12 = 1, 13–15 = 0; volume ≥30 mL = 1; IVH = 1; infratentorial = 1; age ≥80 = 1 (0–6).
 **[FACT]** components and points (PubMed abstract). 30-day mortality 0% (score 0) and 100% (score 5) **[FACT]**;
-13/26/72/97% for 1–4 **[partially verified]**. ABC/2 volume helper (Kothari 1996) **[NOT VERIFIED]**.
+13/26/72/97% for 1–4 **[partially verified]**. ABC/2 volume helper (Kothari 1996) **[partially verified]**: C = (slices with bleed ≥ 75% of the largest slice + 0.5 × slices at 25–75%; < 25% not counted) × slice thickness. The thickness advice (use the reconstructed axial thickness; count a thinner posterior fossa separately) is **[INFERENCE]**.
 The app shows the AHA/ASA 2022 caution against using scores alone to limit care (Greenberg 2022).
 
 ## 6. Sedation and delirium (confounder check)

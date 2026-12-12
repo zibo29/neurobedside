@@ -140,6 +140,7 @@ struct ICHScoreView: View {
                 DisclosureGroup("Estimate with ABC/2", isExpanded: $showABC2) {
                     NumberBoxRow(label: "A – largest diameter", unit: "cm", value: $a, field: .a, focus: $focus).id(Field.a)
                     NumberBoxRow(label: "B – perpendicular diameter", unit: "cm", value: $b, field: .b, focus: $focus).id(Field.b)
+                    SliceCounter(c: $c)
                     NumberBoxRow(label: "C – slices with bleed × thickness", unit: "cm", value: $c, field: .c, focus: $focus).id(Field.c)
                     if [a, b, c].contains(where: { ($0 ?? 0) > 15 }) {
                         Label("Check the unit: enter centimetres, not millimetres.", systemImage: "exclamationmark.triangle.fill")
@@ -199,6 +200,85 @@ struct ICHScoreView: View {
                 }
                 .disabled(payload == nil)
             }
+        }
+    }
+}
+
+
+/// Works out C for ABC/2 from the CT slices (Kothari 1996): pick the slice thickness, then count the slices
+/// against the slice where the bleed is largest. Fills C; the C box can still be typed directly.
+struct SliceCounter: View {
+    @Binding var c: Double?
+    @State private var thicknessMM: Double?
+    @State private var full = 0
+    @State private var half = 0
+    @State private var showInfo = false
+    private static let thicknesses: [Double] = [2.5, 3, 5, 10]
+
+    private var computed: Double? {
+        thicknessMM.flatMap { ICHScoreInput.cFromSlices(full: full, half: half, thicknessMM: $0) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("Count C from the slices", systemImage: "square.stack.3d.down.right.fill").font(.headline)
+                Spacer()
+                Button { showInfo = true } label: { Image(systemName: "info.circle") }
+                    .buttonStyle(.borderless).accessibilityLabel(Text("How to count the slices"))
+            }
+            Text("1. Slice thickness (on the CT image or report)").font(.callout).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                ForEach(Self.thicknesses, id: \.self) { t in
+                    Button { thicknessMM = t } label: {
+                        Text(verbatim: "\(t.formatted(.number.precision(.fractionLength(0...1)))) mm")
+                            .font(.callout.weight(.semibold)).monospacedDigit()
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(thicknessMM == t ? Color.accentColor : Color.accentColor.opacity(0.12),
+                                        in: RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(thicknessMM == t ? Color.white : Color.primary)
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+            Text("2. Compare each slice with the slice where the bleed is largest").font(.callout).foregroundStyle(.secondary)
+            Stepper(value: $full, in: 0...60) {
+                Label { Text("Bleed ≥ 75% of the largest → counts 1: \(full)") } icon: { Image(systemName: "circle.fill") }
+            }
+            Stepper(value: $half, in: 0...60) {
+                Label { Text("Bleed 25–75% → counts ½: \(half)") } icon: { Image(systemName: "circle.lefthalf.filled") }
+            }
+            Label("Bleed < 25% → do not count", systemImage: "circle").font(.callout).foregroundStyle(.secondary)
+            if let computed, let thicknessMM {
+                Text("C = (\(full) + \(half) × 0.5) × \(thicknessMM.formatted(.number.precision(.fractionLength(0...1)))) mm = \(computed, specifier: "%.1f") cm")
+                    .font(.callout.weight(.semibold)).monospacedDigit()
+            } else {
+                Text("Choose the thickness and count at least one slice.").font(.callout).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .onChange(of: computed) { _, new in if let new { c = new } }
+        .sheet(isPresented: $showInfo) {
+            NavigationStack {
+                List {
+                    Section {
+                        Text("Use the axial slice where the bleed is largest: measure A and B there. This slice counts 1.")
+                        Text("Scroll through every slice where blood is visible and compare its bleed area with that largest slice.")
+                        Text("About the same or ≥ 75% → 1. Roughly a quarter to three quarters → ½. Less than a quarter → 0.")
+                        Text("C = weighted number of slices × slice thickness. 5 mm slices: 1 slice = 0.5 cm.")
+                    } header: { Text("How to count") }
+                    Section {
+                        Text("Use the thickness of the axial images you are reading (shown on the image or in the report), not the thickness of the raw acquisition.")
+                        Text("If the posterior fossa is reconstructed thinner than the supratentorial slices, count each part with its own thickness and add the two C values.")
+                        Text("Irregular or multinodular bleeds, common on anticoagulants, are overestimated by ABC/2 (up to about +30%).")
+                    } header: { Text("Pitfalls") }
+                    Section { ReferenceLine(ids: ["kothari1996", "huttner2006"]) }
+                }
+                .navigationTitle("Counting slices for C")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showInfo = false } } }
+            }
+            .presentationDetents([.medium, .large])
         }
     }
 }

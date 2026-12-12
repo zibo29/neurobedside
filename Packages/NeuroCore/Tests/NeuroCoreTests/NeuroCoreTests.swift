@@ -94,6 +94,9 @@ final class PathologyTests: XCTestCase {
         XCTAssertEqual(i.score, 0)
         i.gcs = 12; XCTAssertEqual(i.gcsPoints, 1)
         XCTAssertEqual(ICHScoreInput.abc2(a: 4, b: 3, c: 5), 30)
+        XCTAssertEqual(ICHScoreInput.cFromSlices(full: 6, half: 2, thicknessMM: 5), 3.5)
+        XCTAssertEqual(ICHScoreInput.cFromSlices(full: 4, half: 0, thicknessMM: 10), 4)
+        XCTAssertNil(ICHScoreInput.cFromSlices(full: 0, half: 0, thicknessMM: 5))
     }
     func testPathologyReferencesResolve() {
         for i in NIHSS.items { for r in i.guide.referenceIDs { XCTAssertNotNil(Bibliography.reference(r)) } }
