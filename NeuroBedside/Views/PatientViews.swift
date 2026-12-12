@@ -34,7 +34,7 @@ struct PatientListView: View {
                     try? context.save()
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) { InvestigationalBanner() }
+            .safeAreaInset(edge: .top, spacing: 12) { InvestigationalBanner() }
             .navigationTitle("Patients")
             .navigationDestination(for: Patient.self) { PatientDetailView(patient: $0) }
             .toolbar {

@@ -19,7 +19,7 @@ It does not diagnose, and every suggested category is presented as requiring cli
 ## Investigational use (beta testing)
 A scoring tool used for clinical decisions can count as medical device software under the EU MDR. Testers
 should treat the app as **investigational only** and not rely on it to manage patients.
-- Every screen shows the banner "Investigational – not for clinical decision-making" (tap it for the full notice).
+- The first screen (patient list) shows the banner "Investigational – not for clinical decision-making" (tap it for the full notice). The full notice is also accepted at first launch and shown in About.
 - The same notice opens the disclaimer, which must be accepted again (`disclaimerVersion` 4), and is in About.
 - The disclaimer says the app is "NOT a CE-marked medical device: investigational use only, not for clinical decision-making".
 - The banner is a minimum safeguard; it does not by itself settle whether the app is a medical device.
