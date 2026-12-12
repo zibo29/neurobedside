@@ -282,8 +282,43 @@
 "Use the thickness of the axial images you are reading (shown on the image or in the report), not the thickness of the raw acquisition." = "Usa lo spessore delle immagini assiali che stai leggendo (indicato sull'immagine o nel referto), non quello dell'acquisizione grezza.";
 "If the posterior fossa is reconstructed thinner than the supratentorial slices, count each part with its own thickness and add the two C values." = "Se la fossa posteriore è ricostruita con sezioni più sottili di quelle sovratentoriali, conta ogni parte con il proprio spessore e somma i due valori di C.";
 "Irregular or multinodular bleeds, common on anticoagulants, are overestimated by ABC/2 (up to about +30%)." = "Le emorragie irregolari o multinodulari, frequenti in terapia anticoagulante, sono sovrastimate da ABC/2 (fino a circa +30%).";
-"Pitfalls" = "Errori frequenti";
 "Counting slices for C" = "Contare le sezioni per C";
 
 /* Post-anoxic: time windows */
 "Available from %lld h after ROSC" = "Disponibile da %lld h dopo il ROSC";
+
+/* Post-anoxic: visual layout */
+"OK" = "OK";
+"Major confounders" = "Principali confondenti";
+"About this checklist" = "Informazioni sulla checklist";
+"GCS motor" = "GCS motoria";
+"M ≤ 5 = comatose for this algorithm · M6 obeys commands" = "M ≤ 5 = coma per questo algoritmo · M6 esegue comandi";
+"Confounders excluded" = "Confondenti esclusi";
+"Unfavourable signs" = "Segni sfavorevoli";
+"Favourable signs" = "Segni favorevoli";
+"2 or more → poor outcome very likely" = "2 o più → esito sfavorevole molto probabile";
+"Any → good outcome likely (if fewer than 2 unfavourable)" = "Almeno uno → esito favorevole probabile (se meno di 2 sfavorevoli)";
+"Since ROSC" = "Dal ROSC";
+"SSEP · EEG" = "PESS · EEG";
+"NSE · MRI" = "NSE · RM";
+"Reflexes · conclusion" = "Riflessi · conclusione";
+"6 hours less" = "6 ore in meno";
+"6 hours more" = "6 ore in più";
+"From %lld h" = "Da %lld h";
+"No pupillary + corneal reflexes" = "Assenza di riflessi pupillari + corneali";
+"Bilateral absent N20 (SSEP)" = "N20 assente bilateralmente (PESS)";
+"EEG suppression / burst-suppression" = "EEG soppresso / burst-suppression";
+"NSE > 60 µg/L" = "NSE > 60 µg/L";
+"Status myoclonus" = "Stato mioclonico";
+"Diffuse HIBI on CT / MRI" = "Danno ipossico-ischemico diffuso a TC / RM";
+"≥ 72 h" = "≥ 72 h";
+"≥ 24 h" = "≥ 24 h";
+"48 h and/or 72 h" = "48 h e/o 72 h";
+"≤ 72 h" = "≤ 72 h";
+"CT any time · MRI > 2 days" = "TC in qualsiasi momento · RM > 2 giorni";
+"GCS-M 4 or 5" = "GCS-M 4 o 5";
+"Continuous normal-voltage EEG" = "EEG continuo a voltaggio normale";
+"NSE ≤ 17 µg/L" = "NSE ≤ 17 µg/L";
+"No diffusion changes on MRI" = "Nessuna alterazione in diffusione alla RM";
+"Clinical exam" = "Esame clinico";
+"2–7 days" = "2–7 giorni";

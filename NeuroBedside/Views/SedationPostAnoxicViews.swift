@@ -259,59 +259,92 @@ struct PostAnoxicView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastExaminer") private var examiner = ""
     @State private var payload = PostAnoxicPayload()
+    @State private var showAbout = false
+    @State private var showConfounders = false
+
+    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
     var body: some View {
-        Form {
-            Section {
-                Text("Checklist reproducing the ERC-ESICM 2025 algorithm for patients comatose after cardiac arrest. It predicts neurological outcome only and does not account for extracerebral factors. It is not a decision rule for withdrawal of treatment.")
-                    .font(.callout)
-            }
-            Section("Entry criteria") {
-                Stepper("Hours since ROSC: \(payload.hoursSinceROSC)", value: $payload.hoursSinceROSC, in: 0...336, step: 12)
-                Toggle("Unconscious", isOn: $payload.unconscious)
-                Stepper("GCS motor: \(payload.gcsMotor)", value: $payload.gcsMotor, in: 1...6)
-                Toggle("Major confounders excluded", isOn: $payload.confoundersExcluded)
-                Text(PostAnoxic.confounders.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
-                ForEach(PostAnoxic.Unfavourable.allCases) { sign in
-                    let open = sign.isAvailable(hoursSinceROSC: payload.hoursSinceROSC)
-                    Toggle(isOn: Binding(
-                        get: { open && payload.unfavourable.contains(sign) },
-                        set: { if $0 { payload.unfavourable.insert(sign) } else { payload.unfavourable.remove(sign) } })) {
-                        VStack(alignment: .leading) {
-                            Text(sign.label)
-                            Text(sign.detail).font(.caption).foregroundStyle(.secondary)
-                            if !open { NotYetLabel(hours: sign.earliestHours) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                ROSCTimeline(hours: $payload.hoursSinceROSC)
+
+                // Entry criteria: three taps.
+                SectionHeader(title: "Entry criteria", systemImage: "door.left.hand.open")
+                HStack(spacing: 10) {
+                    EntryTile(title: "Unconscious", systemImage: "moon.zzz.fill", on: $payload.unconscious)
+                    EntryTile(title: "Confounders excluded", systemImage: "checkmark.shield.fill", on: $payload.confoundersExcluded)
+                        .overlay(alignment: .topTrailing) {
+                            Button { showConfounders = true } label: { Image(systemName: "info.circle") }
+                                .padding(8).accessibilityLabel(Text("Major confounders"))
+                        }
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("GCS motor").font(.callout.weight(.semibold))
+                    HStack(spacing: 6) {
+                        ForEach(1...6, id: \.self) { m in
+                            Button { payload.gcsMotor = m } label: {
+                                Text(verbatim: "M\(m)").font(.headline).monospacedDigit()
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .foregroundStyle(payload.gcsMotor == m ? AnyShapeStyle(OnFill(m == 6 ? .gray : .accentColor)) : AnyShapeStyle(.primary))
+                                    .background(payload.gcsMotor == m ? (m == 6 ? Color.gray : Color.accentColor) : Color(.tertiarySystemFill),
+                                                in: RoundedRectangle(cornerRadius: 10))
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                    .disabled(!open)
+                    Text("M ≤ 5 = comatose for this algorithm · M6 obeys commands").font(.caption).foregroundStyle(.secondary)
                 }
-            } header: { Text("Unfavourable signs (≥ 2 → poor outcome very likely)") }
-            Section {
-                ForEach(PostAnoxic.Favourable.allCases) { sign in
-                    let open = sign.isAvailable(hoursSinceROSC: payload.hoursSinceROSC)
-                    Toggle(isOn: Binding(
-                        get: { open && payload.favourable.contains(sign) },
-                        set: { if $0 { payload.favourable.insert(sign) } else { payload.favourable.remove(sign) } })) {
-                        VStack(alignment: .leading) {
-                            Text(sign.label)
-                            if !open { NotYetLabel(hours: sign.earliestHours) }
-                        }
+
+                // Unfavourable signs.
+                HStack {
+                    SectionHeader(title: "Unfavourable signs", systemImage: "arrow.down.circle.fill", tint: .red)
+                    Spacer()
+                    CountBadge(count: payload.countedUnfavourable.count, target: 2, tint: .red)
+                }
+                Text("2 or more → poor outcome very likely").font(.caption).foregroundStyle(.secondary)
+                LazyVGrid(columns: columns, spacing: 10) {
+                    ForEach(PostAnoxic.Unfavourable.allCases) { s in
+                        SignCard(title: s.shortTitle, systemImage: s.systemImage, window: s.window, fullText: s.label, detail: s.detail,
+                                 tint: .red, available: s.isAvailable(hoursSinceROSC: payload.hoursSinceROSC),
+                                 earliestHours: s.earliestHours,
+                                 on: Binding(get: { payload.unfavourable.contains(s) },
+                                             set: { if $0 { payload.unfavourable.insert(s) } else { payload.unfavourable.remove(s) } }))
                     }
-                    .disabled(!open)
                 }
-            } header: { Text("Favourable signs (any → good outcome likely)") }
-            Section("Result") {
-                Text(payload.outcome.title).font(.title3.bold())
-                ForEach(payload.advisories, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(.callout) }
+
+                // Favourable signs.
+                HStack {
+                    SectionHeader(title: "Favourable signs", systemImage: "arrow.up.circle.fill", tint: .green)
+                    Spacer()
+                    CountBadge(count: payload.countedFavourable.count, target: 1, tint: .green)
+                }
+                Text("Any → good outcome likely (if fewer than 2 unfavourable)").font(.caption).foregroundStyle(.secondary)
+                LazyVGrid(columns: columns, spacing: 10) {
+                    ForEach(PostAnoxic.Favourable.allCases) { s in
+                        SignCard(title: s.shortTitle, systemImage: s.systemImage, window: s.window, fullText: s.label, detail: nil,
+                                 tint: .green, available: s.isAvailable(hoursSinceROSC: payload.hoursSinceROSC),
+                                 earliestHours: s.earliestHours,
+                                 on: Binding(get: { payload.favourable.contains(s) },
+                                             set: { if $0 { payload.favourable.insert(s) } else { payload.favourable.remove(s) } }))
+                    }
+                }
+
+                OutcomeCard(outcome: payload.outcome, advisories: payload.advisories)
+
+                TextField("Notes", text: $payload.notes, axis: .vertical).textFieldStyle(.roundedBorder)
+                ExaminerInline()
                 ReferenceLine(ids: ["nolan2025"])
             }
-            Section("Notes") { TextField("Notes", text: $payload.notes, axis: .vertical) }
-            ExaminerField()
+            .padding()
         }
+        .oledBackground()
         .navigationTitle("Post-anoxic coma")
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showAbout = true } label: { Image(systemName: "info.circle") }
+                    .accessibilityLabel(Text("About this checklist"))
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
                     LocalStore.save(payload, module: .postAnoxic, summary: payload.summary,
@@ -320,15 +353,260 @@ struct PostAnoxicView: View {
                 }
             }
         }
+        .alert("About this checklist", isPresented: $showAbout) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Checklist reproducing the ERC-ESICM 2025 algorithm for patients comatose after cardiac arrest. It predicts neurological outcome only and does not account for extracerebral factors. It is not a decision rule for withdrawal of treatment.")
+        }
+        .alert("Major confounders", isPresented: $showConfounders) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(PostAnoxic.confounders.joined(separator: " · "))
+        }
     }
 }
 
+// MARK: - Post-anoxic visuals
 
-/// Shown under a post-anoxic sign whose time window after ROSC has not started yet.
-private struct NotYetLabel: View {
-    let hours: Int
+/// Hours since ROSC: big number, −/+ 6 h, quick picks, and a 0–96 h line with the 24/48/72 h milestones.
+private struct ROSCTimeline: View {
+    @Binding var hours: Int
+    private let maxShown = 96.0
+    private let marks: [(h: Int, label: LocalizedStringKey)] = [(24, "SSEP · EEG"), (48, "NSE · MRI"), (72, "Reflexes · conclusion")]
+
     var body: some View {
-        Label("Available from \(hours) h after ROSC", systemImage: "clock.badge.exclamationmark")
-            .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Label("Since ROSC", systemImage: "clock.arrow.circlepath").font(.headline)
+                Spacer()
+                Text(verbatim: "\(hours) h").font(.largeTitle.bold()).monospacedDigit()
+                    .foregroundStyle(hours >= 72 ? Color.green : Color.orange)
+            }
+            GeometryReader { geo in
+                let w = geo.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color(.tertiarySystemFill)).frame(height: 10)
+                    Capsule().fill(hours >= 72 ? Color.green : Color.orange)
+                        .frame(width: max(10, w * min(Double(hours), maxShown) / maxShown), height: 10)
+                    ForEach(marks, id: \.h) { m in
+                        let x = w * Double(m.h) / maxShown
+                        VStack(spacing: 2) {
+                            Circle().fill(hours >= m.h ? Color.primary : Color.secondary.opacity(0.5)).frame(width: 14, height: 14)
+                            Text(verbatim: "\(m.h) h").font(.caption2.bold())
+                            Text(m.label).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                                .lineLimit(2).frame(width: 76)
+                        }
+                        .position(x: x, y: 30)
+                    }
+                }
+                .frame(height: 70, alignment: .top)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { g in
+                    let h = Int((min(max(g.location.x / w, 0), 1) * maxShown / 6).rounded()) * 6
+                    if h != hours { hours = h }
+                })
+            }
+            .frame(height: 70)
+            HStack(spacing: 8) {
+                Button { hours = max(0, hours - 6) } label: { Image(systemName: "minus").frame(width: 44, height: 40) }
+                    .buttonStyle(.bordered).accessibilityLabel(Text("6 hours less"))
+                ForEach([24, 48, 72, 96], id: \.self) { h in
+                    Button { hours = h } label: { Text(verbatim: "\(h)").monospacedDigit().frame(maxWidth: .infinity, minHeight: 40) }
+                        .buttonStyle(.bordered).tint(hours == h ? .accentColor : .secondary)
+                }
+                Button { hours = min(336, hours + 6) } label: { Image(systemName: "plus").frame(width: 44, height: 40) }
+                    .buttonStyle(.bordered).accessibilityLabel(Text("6 hours more"))
+            }
+        }
+        .padding()
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
+        .sensoryFeedback(.selection, trigger: hours)
+    }
+}
+
+private struct SectionHeader: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    var tint: Color = .accentColor
+    var body: some View {
+        Label(title, systemImage: systemImage).font(.title3.bold()).foregroundStyle(tint == .accentColor ? Color.primary : tint)
+    }
+}
+
+private struct CountBadge: View {
+    let count: Int
+    let target: Int
+    let tint: Color
+    var body: some View {
+        Text(verbatim: "\(count)").font(.title2.bold()).monospacedDigit()
+            .frame(minWidth: 44, minHeight: 36)
+            .foregroundStyle(count >= target ? AnyShapeStyle(OnFill(tint)) : AnyShapeStyle(tint))
+            .background(count >= target ? tint : tint.opacity(0.15), in: Capsule())
+    }
+}
+
+private struct EntryTile: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    @Binding var on: Bool
+    var body: some View {
+        Button { on.toggle() } label: {
+            VStack(spacing: 6) {
+                Image(systemName: on ? systemImage : "circle.dashed").font(.title2)
+                Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, minHeight: 84)
+            .foregroundStyle(on ? AnyShapeStyle(OnFill(.accentColor)) : AnyShapeStyle(.primary))
+            .background(on ? Color.accentColor : Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: Bedside.corner))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// One sign as a tappable card: icon, short title, time window; greyed with a clock before its window opens.
+private struct SignCard: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    let window: LocalizedStringKey
+    let fullText: String
+    let detail: String?
+    let tint: Color
+    let available: Bool
+    let earliestHours: Int
+    @Binding var on: Bool
+    @State private var showInfo = false
+
+    private var selected: Bool { available && on }
+
+    var body: some View {
+        Button { if available { on.toggle() } } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: available ? systemImage : "clock.fill").font(.title2)
+                    Spacer()
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.title3)
+                }
+                Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.leading)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if available {
+                    Text(window).font(.caption.weight(.semibold)).opacity(0.85)
+                } else {
+                    Text("From \(earliestHours) h").font(.caption.weight(.bold)).foregroundStyle(.orange)
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+            .foregroundStyle(selected ? AnyShapeStyle(OnFill(tint)) : AnyShapeStyle(available ? Color.primary : Color.secondary))
+            .background(selected ? tint : (available ? tint.opacity(0.12) : Color(.tertiarySystemFill)),
+                        in: RoundedRectangle(cornerRadius: Bedside.corner))
+            .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(tint.opacity(available && !selected ? 0.5 : 0), lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .opacity(available ? 1 : 0.6)
+        .overlay(alignment: .bottomTrailing) {
+            Button { showInfo = true } label: { Image(systemName: "info.circle").padding(10) }
+                .foregroundStyle(selected ? AnyShapeStyle(OnFill(tint)) : AnyShapeStyle(Color.accentColor))
+                .accessibilityLabel(Text("Details"))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .alert(Text(title), isPresented: $showInfo) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(detail.map { "\(fullText)\n\n\($0)" } ?? fullText)
+        }
+    }
+}
+
+private struct OutcomeCard: View {
+    let outcome: PostAnoxic.Outcome
+    let advisories: [String]
+    private var tint: Color {
+        switch outcome {
+        case .poorVeryLikely: return .red
+        case .goodLikely: return .green
+        case .indeterminate: return .orange
+        case .notEligible: return .gray
+        }
+    }
+    private var icon: String {
+        switch outcome {
+        case .poorVeryLikely: return "arrow.down.circle.fill"
+        case .goodLikely: return "arrow.up.circle.fill"
+        case .indeterminate: return "questionmark.circle.fill"
+        case .notEligible: return "hourglass"
+        }
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(outcome.title, systemImage: icon).font(.title3.bold())
+                .foregroundStyle(OnFill(tint))
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .padding(.horizontal, 12)
+                .background(tint, in: RoundedRectangle(cornerRadius: Bedside.corner))
+            ForEach(advisories, id: \.self) {
+                Label($0, systemImage: "exclamationmark.triangle").font(.callout)
+            }
+        }
+    }
+}
+
+extension PostAnoxic.Unfavourable {
+    var shortTitle: LocalizedStringKey {
+        switch self {
+        case .noPupillaryAndCornealReflexes: return "No pupillary + corneal reflexes"
+        case .bilateralAbsentN20: return "Bilateral absent N20 (SSEP)"
+        case .suppressedEEG: return "EEG suppression / burst-suppression"
+        case .highNSE: return "NSE > 60 µg/L"
+        case .statusMyoclonus: return "Status myoclonus"
+        case .diffuseAnoxicInjuryImaging: return "Diffuse HIBI on CT / MRI"
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .noPupillaryAndCornealReflexes: return "eye.slash.fill"
+        case .bilateralAbsentN20: return "waveform.path.ecg"
+        case .suppressedEEG: return "waveform.path"
+        case .highNSE: return "testtube.2"
+        case .statusMyoclonus: return "bolt.fill"
+        case .diffuseAnoxicInjuryImaging: return "brain.head.profile"
+        }
+    }
+    var window: LocalizedStringKey {
+        switch self {
+        case .noPupillaryAndCornealReflexes: return "≥ 72 h"
+        case .bilateralAbsentN20, .suppressedEEG: return "≥ 24 h"
+        case .highNSE: return "48 h and/or 72 h"
+        case .statusMyoclonus: return "≤ 72 h"
+        case .diffuseAnoxicInjuryImaging: return "CT any time · MRI > 2 days"
+        }
+    }
+}
+
+extension PostAnoxic.Favourable {
+    var shortTitle: LocalizedStringKey {
+        switch self {
+        case .gcsMotor4or5: return "GCS-M 4 or 5"
+        case .continuousNormalVoltageEEG: return "Continuous normal-voltage EEG"
+        case .lowNSE: return "NSE ≤ 17 µg/L"
+        case .noDiffusionChangesMRI: return "No diffusion changes on MRI"
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .gcsMotor4or5: return "hand.raised.fill"
+        case .continuousNormalVoltageEEG: return "waveform"
+        case .lowNSE: return "testtube.2"
+        case .noDiffusionChangesMRI: return "brain"
+        }
+    }
+    var window: LocalizedStringKey {
+        switch self {
+        case .gcsMotor4or5: return "Clinical exam"
+        case .continuousNormalVoltageEEG, .lowNSE: return "≤ 72 h"
+        case .noDiffusionChangesMRI: return "2–7 days"
+        }
     }
 }
