@@ -28,6 +28,7 @@ struct VersionFooter: View {
 struct EasterEggView: View {
     enum Phase { case eeg, burst, game, thanks }
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: Phase = .eeg
     @State private var start = Date()
     @State private var lastScore = 0
@@ -36,17 +37,17 @@ struct EasterEggView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             switch phase {
-            case .eeg: FlatliningEEG(start: start) { go(.burst) }
+            case .eeg: FlatliningEEG(start: start) { go(reduceMotion ? .game : .burst) }   // no flash with Reduce Motion
             case .burst: ColourBurst(start: start) { go(.game) }
             case .game: NeuronRunner { score in lastScore = score; go(.thanks) }
             case .thanks: ThanksScreen(score: lastScore, again: { go(.game) }, close: { dismiss() })
             }
         }
-        .preferredColorScheme(.dark)
+        .environment(\.colorScheme, .dark)   // not preferredColorScheme: that left About dark after closing
         .statusBarHidden()
         .overlay(alignment: .topTrailing) {
             if phase != .thanks {
-                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").font(.title).foregroundStyle(.white.opacity(0.6)) }
+                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").font(.title).symbolRenderingMode(.palette).foregroundStyle(.white, .black.opacity(0.55)) }
                     .padding().accessibilityLabel(Text("Close"))
             }
         }
@@ -124,25 +125,29 @@ private final class RunnerModel {
     var nextGap = 1.0
     var last: Date?
     var over = false
-    func jump() { if y == 0 && !over { vy = 620 } }
+    private var jumpWanted = 0.0       // a tap just before landing still counts
+    func jump() { jumpWanted = 0.15 }
     func step(_ now: Date, width: Double) {
         guard !over else { return }
         let dt = min(1.0 / 30, last.map { now.timeIntervalSince($0) } ?? 0)
         last = now
+        if y == 0 && jumpWanted > 0 { vy = 620; jumpWanted = 0 }
+        jumpWanted = max(0, jumpWanted - dt)
         vy -= 1700 * dt
         y = max(0, y + vy * dt)
         if y == 0 { vy = max(0, vy) }
-        speed += 6 * dt
+        speed = min(620, speed + 6 * dt)
         distance += speed * dt
         for i in obstacles.indices { obstacles[i].x -= speed * dt }
         obstacles.removeAll { $0.x < -40 }
         nextGap -= dt
         if nextGap <= 0 {
             obstacles.append((x: width + 30, h: Double.random(in: 28...56)))
-            nextGap = Double.random(in: 0.9...1.8) * 260 / speed
+            // A jump lasts 0.73 s: spikes are never closer than that plus a moment to react.
+            nextGap = Double.random(in: 1.0...max(1.2, 1.9 - (speed - 260) / 400))
         }
-        // Player box: x 60–96, from ground up to y+36. Obstacle: 22 wide.
-        for o in obstacles where o.x < 96 && o.x + 22 > 64 && y < o.h - 6 { over = true }
+        // Player: the soma, x 66–90. Obstacle: only the tall spike (x + 2 … x + 13), not the low wave after it.
+        for o in obstacles where o.x + 2 < 90 && o.x + 13 > 66 && y < o.h - 6 { over = true }
     }
     var score: Int { Int(distance / 40) }
 }
@@ -152,6 +157,7 @@ private struct NeuronRunner: View {
     @State private var model = RunnerModel()
     @State private var started = false
     @State private var reported = false
+    @State private var pressed = false
 
     var body: some View {
         GeometryReader { geo in
@@ -196,6 +202,7 @@ private struct NeuronRunner: View {
                     ctx.fill(soma, with: .color(.yellow))
                     ctx.fill(Path(ellipseIn: CGRect(x: cx + 2, y: cy - 6, width: 6, height: 6)), with: .color(.black))
                 }
+                .ignoresSafeArea()   // only the drawing: the score stays clear of the rounded corners
                 .onChange(of: model.over ? 1 : 0) { _, over in
                     if over == 1 && !reported { reported = true; died(model.score) }
                 }
@@ -205,7 +212,14 @@ private struct NeuronRunner: View {
                 }
             }
             .contentShape(Rectangle())
-            .onTapGesture { if started { model.jump() } else { started = true; model.last = nil } }
+            // On touch-down, not on release: a jump has to feel immediate.
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    guard !pressed else { return }
+                    pressed = true
+                    if started { model.jump() } else { started = true; model.last = nil }
+                }
+                .onEnded { _ in pressed = false })
             .overlay {
                 if !started {
                     VStack(spacing: 8) {
@@ -217,7 +231,6 @@ private struct NeuronRunner: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-        .ignoresSafeArea()
     }
 }
 
@@ -228,7 +241,7 @@ private struct ThanksScreen: View {
     let again: () -> Void
     let close: () -> Void
     private let lines = [
-        "Thanks to FS, my first friend who even thought about developing an app without being a proper developer. Now he spends most of his time playing GTA 6.",
+        "Thanks to FS, my first friend who even thought about developing an app without being a proper developer. Now he spends most of his time playing GTA\u{00A0}6.",
         "Thanks to MV, my zentensivism master, whom I'm now bringing to the dark side of gravel.",
         "Thanks to all the alpha testers, who also happen to be my friends."
     ]
@@ -242,7 +255,7 @@ private struct ThanksScreen: View {
                 HStack(spacing: 12) {
                     Button(action: again) { Label { Text(verbatim: "Play again") } icon: { Image(systemName: "arrow.clockwise") }.frame(maxWidth: .infinity, minHeight: 44) }
                         .buttonStyle(.borderedProminent).tint(.pink)
-                    Button(action: close) { Text("Close").frame(maxWidth: .infinity, minHeight: 44) }
+                    Button(action: close) { Text(verbatim: "Close").frame(maxWidth: .infinity, minHeight: 44) }
                         .buttonStyle(.bordered).tint(.white)
                 }
                 .padding(.top, 8)
