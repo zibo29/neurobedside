@@ -79,6 +79,7 @@ struct AddPatientView: View {
                 }
             }
         }
+        .investigationalBanner()
     }
 }
 

@@ -21,7 +21,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var unlocked = false
 
-    static let disclaimerVersion = 2
+    static let disclaimerVersion = 3
 
     var body: some View {
         Group {
@@ -30,7 +30,7 @@ struct RootView: View {
             } else if appLockEnabled && !unlocked {
                 LockView(unlock: authenticate)
             } else {
-                PatientListView()
+                PatientListView().investigationalBanner()
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -66,6 +66,8 @@ struct DisclaimerView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    Text("Investigational use only").font(.headline)
+                    Text(Disclaimer.mdr)
                     Text(Disclaimer.text)
                     Text("Privacy").font(.headline)
                     Text(Disclaimer.privacy)
@@ -85,6 +87,9 @@ struct DisclaimerView: View {
 }
 
 enum Disclaimer {
+    static let mdr = String(localized: """
+    EU MDR: a scoring tool used for clinical decisions can count as medical device software. Treat this app as investigational only and do not rely on it to manage patients.
+    """)
     static let text = String(localized: """
     NeuroBedside is an educational bedside GUIDE to help clinicians administer neurological scales and checklists (GCS, FOUR score, CRS-R FAST, RASS/CAM-ICU, NIHSS, ICH score, post-anoxic prognostication checklist) and to recognise the behaviours they describe.
 

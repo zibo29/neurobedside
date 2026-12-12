@@ -97,7 +97,7 @@
 "Consider a neuromuscular blocking drug when recording SSEPs." = "Considerare un bloccante neuromuscolare durante la registrazione dei SSEP.";
 "Continuous and generalised myoclonus persisting for 30 min or more." = "Mioclono continuo e generalizzato che persiste per 30 min o più.";
 "Continuous, normal-voltage EEG background within 72 h" = "Attività di fondo EEG continua, a voltaggio normale, entro 72 h";
-"Corneal reflex in both eyes, preferably with 2–3 drops of sterile saline from 10–15 cm (4–6 in) to limit corneal trauma; sterile cotton swabs can also be used." = "Riflesso corneale in entrambi gli occhi, preferibilmente con 2–3 gocce di soluzione fisiologica sterile da 10–15 cm per limitare il trauma corneale; si possono usare anche cotton fioc sterili.";
+"Corneal reflex in both eyes, preferably with 2–3 drops of sterile saline from %@ to limit corneal trauma; sterile cotton swabs can also be used." = "Riflesso corneale in entrambi gli occhi, preferibilmente con 2–3 gocce di soluzione fisiologica sterile da %@ per limitare il trauma corneale; si possono usare anche cotton fioc sterili.";
 "Correctly gives name, place and month." = "Fornisce correttamente nome, luogo e mese.";
 "Count aloud and watch for drift during the whole %d s." = "Contare ad alta voce e osservare lo slivellamento per tutti i %d s.";
 "Covert command following on fMRI/EEG (CMD)" = "Esecuzione occulta di comandi alla fMRI/EEG (CMD)";
@@ -139,7 +139,7 @@
 "Eyes open only with stimulation" = "Occhi aperti solo con stimolazione";
 "Eyes open spontaneously" = "Occhi aperti spontaneamente";
 "Falls to bed before %d s, some effort against gravity." = "Cade sul letto prima di %d s, qualche sforzo contro gravità.";
-"Fever > 37.2 °C (99 °F) within 2 h of exam" = "Febbre > 37,2 °C nelle 2 h precedenti l'esame";
+"Fever > %@ within 2 h of exam" = "Febbre > %@ nelle 2 h precedenti l'esame";
 "First confirm there are no internal lines, local injuries (fractures, contusions, pressure sores) or systemic complications." = "Verificare prima l'assenza di linee, lesioni locali (fratture, contusioni, lesioni da pressione) o complicanze sistemiche.";
 "Fixation / visual pursuit" = "Fissazione / inseguimento visivo";
 "Flattened nasolabial fold, asymmetry on smiling." = "Spianamento del solco naso-labiale, asimmetria nel sorriso.";
@@ -168,7 +168,7 @@
 "Grasp reflex, tremor, myoclonus, posturing, chewing are reflexive: do not score." = "Riflesso di prensione, tremore, mioclono, posture, masticazione sono riflessi: non valutare.";
 "Hand-held mirror" = "Specchio portatile";
 "Highly malignant EEG patterns." = "Pattern EEG altamente maligni.";
-"Hold the mirror 10–15 cm (4–6 in) directly in front of the face and ask the patient to look at it." = "Tenere lo specchio a 10–15 cm direttamente davanti al viso e chiedere al paziente di guardarlo.";
+"Hold the mirror %@ directly in front of the face and ask the patient to look at it." = "Tenere lo specchio a %@ direttamente davanti al viso e chiedere al paziente di guardarlo.";
 "Holds position for full %d s." = "Mantiene la posizione per %d s.";
 "Hypoglycaemia" = "Ipoglicemia";
 "Hypothermia" = "Ipotermia";
@@ -440,7 +440,7 @@
 "Contracture" = "Retrazione";
 "N/A" = "N/V";
 "2 different commands × 4 trials · 10 s each · ≥ 3/4 correct" = "2 comandi diversi × 4 prove · 10 s ciascuna · ≥ 3/4 corrette";
-"Mirror at 10–15 cm · 45° right, left, up, down · hold 2 s · twice" = "Specchio a 10–15 cm · 45° a destra, sinistra, su, giù · tenere 2 s · due volte";
+"Mirror at %@ · 45° right, left, up, down · hold 2 s · twice" = "Specchio a %@ · 45° a destra, sinistra, su, giù · tenere 2 s · due volte";
 "Observe only · ≥ 2 clearly non-reflex automatic episodes, at any time" = "Solo osservazione · ≥ 2 episodi automatici chiaramente non riflessi, in qualsiasi momento";
 "Squeeze finger/toe 5 s · 2 per side · other limb touches the site ≥ 2/4" = "Stringere dito mano/piede 5 s · 2 per lato · l'altro arto tocca la sede ≥ 2/4";
 "'Opposite of up is…?' 'Colour of grass is…?' twice · ≥ 2 different words" = "'Il contrario di su è…?' 'Il colore dell'erba è…?' due volte · ≥ 2 parole diverse";
@@ -494,3 +494,21 @@
 "Open your mouth" = "Apra la bocca";
 "Touch the pen" = "Tocchi la penna";
 "Touch the cup" = "Tocchi la tazza";
+"37.2 °C" = "37,2 °C";
+"Propofol" = "Propofol";
+"Midazolam" = "Midazolam";
+"Dexmedetomidine" = "Dexmedetomidina";
+"Ketamine" = "Ketamina";
+"Fentanyl" = "Fentanil";
+"Remifentanil" = "Remifentanil";
+"Morphine" = "Morfina";
+"Rocuronium" = "Rocuronio";
+"Cisatracurium" = "Cisatracurio";
+"Will a stone float on water?" = "Un sasso galleggia sull'acqua?";
+"Are there fish in the sea?" = "Ci sono pesci nel mare?";
+"Does one pound weigh more than two?" = "Un chilo pesa più di due chili?";
+"Can you use a hammer to pound a nail?" = "Si può usare un martello per piantare un chiodo?";
+"S A V E A H A A R T" = "1 2 3 4 5 6 7 8 9 10";
+"Consciousness" = "Coscienza";
+"Pathology scores" = "Punteggi per patologia";
+"Coming later" = "In arrivo";

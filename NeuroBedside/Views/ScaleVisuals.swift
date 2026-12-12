@@ -112,27 +112,26 @@ struct ScoreStrip: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack(alignment: .center, spacing: 6) {
-                if compact {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
-                        ForEach(items) { chip($0) }
-                    }
-                } else {
+            if compact {
+                // Long scales: the grid takes the full width and the total has its own row.
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
                     ForEach(items) { chip($0) }
                 }
-                Spacer(minLength: 4)
-                Button { onTotal?() } label: {
-                    Text(verbatim: total)
-                        .font(.title.bold().monospacedDigit())
-                        .foregroundStyle(totalColor)
-                        .contentTransition(.numericText())
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                HStack {
+                    if let caption {
+                        Text(caption).font(.callout.weight(.semibold)).foregroundStyle(totalColor)
+                    }
+                    Spacer(minLength: 4)
+                    totalButton
                 }
-                .buttonStyle(.plain)
-                .disabled(onTotal == nil)
-                .accessibilityLabel(Text("Result"))
+            } else {
+                HStack(alignment: .center, spacing: 6) {
+                    ForEach(items) { chip($0) }
+                    Spacer(minLength: 4)
+                    totalButton
+                }
             }
-            if let caption {
+            if !compact, let caption {
                 Text(caption).font(.caption.weight(.semibold)).foregroundStyle(totalColor)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -140,6 +139,20 @@ struct ScoreStrip: View {
         .padding(.horizontal).padding(.vertical, 8)
         .background(.bar)
         .animation(.snappy, value: total)
+    }
+
+    private var totalButton: some View {
+        Button { onTotal?() } label: {
+            Text(verbatim: total)
+                .font(.title2.bold().monospacedDigit())
+                .foregroundStyle(totalColor)
+                .contentTransition(.numericText())
+                .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .buttonStyle(.plain)
+        .disabled(onTotal == nil)
+        .accessibilityLabel(Text("Result"))
+        .accessibilityValue(Text(verbatim: total))
     }
 
     private func chip(_ item: OrdinalItem) -> some View {
@@ -162,7 +175,7 @@ struct ScoreStrip: View {
                         .font(.title3.bold().monospacedDigit())
                 }
             }
-            .frame(minWidth: compact ? 34 : 50, minHeight: compact ? 36 : 50)
+            .frame(minWidth: compact ? 0 : 50, maxWidth: compact ? .infinity : nil, minHeight: compact ? 40 : 50)
             .foregroundStyle(answered ? Color.white : Color.secondary)
             .background(tint, in: RoundedRectangle(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10)

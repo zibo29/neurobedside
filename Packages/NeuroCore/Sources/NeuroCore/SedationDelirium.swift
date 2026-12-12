@@ -90,6 +90,24 @@ public enum CAMICU {
         ],
         whatCounts: [tr("Error = no squeeze on A, or squeeze on another letter. More than 2 errors → Feature 2 present.")],
         referenceIDs: ["ely2001"])
+    /// Letters read aloud for Feature 2. The Italian file shows positions 1–10: the official Italian
+    /// worksheet has its own sequence, which is not reproduced here because it has not been verified.
+    public static let attentionLetters = tr("S A V E A H A A R T").split(separator: " ").map(String.init)
+
+    /// Feature 4 questions (set A) with the expected answer (true = yes).
+    public static let thinkingQuestions: [(text: String, expected: Bool)] = [
+        (tr("Will a stone float on water?"), false),
+        (tr("Are there fish in the sea?"), true),
+        (tr("Does one pound weigh more than two?"), false),
+        (tr("Can you use a hammer to pound a nail?"), true)
+    ]
+
+    /// Error count to record while a test is running: nil until it is finished, unless the errors
+    /// already exceed the limit (further answers cannot change the result).
+    public static func recordedErrors(_ errors: Int, finished: Bool, limit: Int) -> Int? {
+        finished || errors > limit ? errors : nil
+    }
+
     public static let feature4Guide = HelpGuide(
         howToElicit: [
             tr("Yes/no questions (set A): Will a stone float on water? Are there fish in the sea? Does one pound weigh more than two? Can you use a hammer to pound a nail?"),

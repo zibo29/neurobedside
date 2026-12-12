@@ -9,7 +9,8 @@ The app ships in **English** (development language) and **Italian**. Users switc
 | App interface | `NeuroBedside/Resources/it.lproj/Localizable.strings` | SwiftUI `LocalizedStringKey` / `String(localized:)`. |
 | Face ID prompt | `NeuroBedside/Resources/it.lproj/InfoPlist.strings` | |
 
-Units: metric/SI by default (°C, cm, mL); US equivalents are shown only in brackets where the original instrument uses them.
+Units: one unit only, chosen from the device region (`Units.swift`): °F and inches where the region uses US units,
+°C and cm everywhere else. Drug volumes (mL) and the ABC/2 haematoma diameters (cm) are always metric.
 
 ## Validation status of the Italian wording
 

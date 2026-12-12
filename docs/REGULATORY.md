@@ -16,6 +16,13 @@ It does not diagnose, and every suggested category is presented as requiring cli
   regulatory clearance documentation for medical apps.
 - [NOT VERIFIED here: exact wording of Rule 11 / MDCG 2019-11 – check the current texts.]
 
+## Investigational use (beta testing)
+A scoring tool used for clinical decisions can count as medical device software under the EU MDR. Testers
+should treat the app as **investigational only** and not rely on it to manage patients.
+- Every screen shows the banner "Investigational – not for clinical decision-making" (tap it for the full notice).
+- The same notice opens the disclaimer, which must be accepted again (`disclaimerVersion` 3), and is in About.
+- The banner is a minimum safeguard; it does not by itself settle whether the app is a medical device.
+
 ## GDPR
 No data leave the device; pseudonymous labels only; file protection and no backup reduce risk.
 If used in a hospital, the institution's DPO should still approve use on staff/personal devices.

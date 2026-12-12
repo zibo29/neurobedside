@@ -246,3 +246,35 @@ final class UsabilityTipsTests: XCTestCase {
         XCTAssertEqual(t.communicationSet, .visual)
     }
 }
+
+final class UIFeedbackTests: XCTestCase {
+    func testOnlyOneUnitIsShown() {
+        XCTAssertTrue(Units.usesUS(Locale(identifier: "en_US")))
+        XCTAssertFalse(Units.usesUS(Locale(identifier: "it_IT")))
+        XCTAssertFalse(Units.usesUS(Locale(identifier: "en_IT")))
+        XCTAssertEqual(Units.feverThreshold(us: true), "99 °F")
+        XCTAssertFalse(Units.feverThreshold(us: false).contains("F"))
+        let label = Confounder.fever.label
+        XCTAssertNotEqual(label.contains("°C"), label.contains("°F"))
+        XCTAssertFalse(label.contains("%@"))
+    }
+
+    func testDrugChipsToggleInsideFreeText() {
+        let drug = ICUDrug.names[0], other = ICUDrug.names[1]
+        var s = ICUDrug.toggle(drug, in: "")
+        XCTAssertTrue(ICUDrug.contains(drug, in: s))
+        s = ICUDrug.toggle(other, in: s + " 1,5 mg/kg/h")
+        XCTAssertTrue(ICUDrug.contains(drug, in: s))
+        s = ICUDrug.toggle(drug, in: s)
+        XCTAssertEqual(s, other)
+        XCTAssertEqual(ICUDrug.toggle(other, in: "Aspirin; " + other), "Aspirin")
+    }
+
+    func testCAMICUTestsAreRecordedOnlyWhenDecided() {
+        XCTAssertNil(CAMICU.recordedErrors(1, finished: false, limit: 2))
+        XCTAssertEqual(CAMICU.recordedErrors(3, finished: false, limit: 2), 3)
+        XCTAssertEqual(CAMICU.recordedErrors(0, finished: true, limit: 2), 0)
+        XCTAssertEqual(CAMICU.attentionLetters.count, 10)
+        XCTAssertEqual(CAMICU.thinkingQuestions.count, 4)
+    }
+}

@@ -64,7 +64,7 @@ public enum FOUR {
             materials: [tr("Pen light"), tr("Sterile saline drops or cotton tip for corneal reflex")],
             howToElicit: [
                 tr("Pupillary light reflex in both eyes."),
-                tr("Corneal reflex in both eyes, preferably with 2–3 drops of sterile saline from 10–15 cm (4–6 in) to limit corneal trauma; sterile cotton swabs can also be used."),
+                trf("Corneal reflex in both eyes, preferably with 2–3 drops of sterile saline from %@ to limit corneal trauma; sterile cotton swabs can also be used.", Units.nearDistance()),
                 tr("Test the cough reflex (tracheal suctioning) only when both pupil and corneal reflexes are absent.")
             ],
             whatCounts: [tr("Grade the best possible response according to the definitions.")],

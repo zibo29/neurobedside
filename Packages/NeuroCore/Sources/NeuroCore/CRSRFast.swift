@@ -70,7 +70,7 @@ public enum CRSRFast {
         guide: HelpGuide(
             materials: [tr("Hand-held mirror")],
             howToElicit: [
-                tr("Hold the mirror 10–15 cm (4–6 in) directly in front of the face and ask the patient to look at it."),
+                trf("Hold the mirror %@ directly in front of the face and ask the patient to look at it.", Units.nearDistance()),
                 tr("Move the mirror slowly 45° to the right and hold it there for at least 2 seconds."),
                 tr("Repeat to the left of midline, above midline and below midline."),
                 tr("Do the whole sequence twice.")
@@ -272,7 +272,7 @@ public enum Confounder: String, Codable, CaseIterable, Identifiable, Sendable {
         case .generalAnesthesia24h: return tr("General anaesthesia within 24 h")
         case .ictalEvent24h: return tr("Ictal event within 24 h")
         case .intubation: return tr("Intubation")
-        case .fever: return tr("Fever > 37.2 °C (99 °F) within 2 h of exam")
+        case .fever: return trf("Fever > %@ within 2 h of exam", Units.feverThreshold())
         case .underarousal: return tr("Underarousal (sustained eye closure > 3 s)")
         case .neuromuscularBlockade: return tr("Neuromuscular blockade")
         case .metabolic: return tr("Metabolic / electrolyte derangement")
@@ -567,7 +567,7 @@ extension CRSRFast {
     public static func shortPrompt(_ item: FastItem) -> String {
         switch item.id {
         case commandFollowing.id: return tr("2 different commands × 4 trials · 10 s each · ≥ 3/4 correct")
-        case visual.id: return tr("Mirror at 10–15 cm · 45° right, left, up, down · hold 2 s · twice")
+        case visual.id: return trf("Mirror at %@ · 45° right, left, up, down · hold 2 s · twice", Units.nearDistance())
         case automaticMotor.id: return tr("Observe only · ≥ 2 clearly non-reflex automatic episodes, at any time")
         case localization.id: return tr("Squeeze finger/toe 5 s · 2 per side · other limb touches the site ≥ 2/4")
         case intelligibleExpression.id: return tr("'Opposite of up is…?' 'Colour of grass is…?' twice · ≥ 2 different words")

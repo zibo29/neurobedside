@@ -11,6 +11,7 @@ struct HelpGuideSheet: View {
                 .navigationTitle(title)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
         }
+        .investigationalBanner()
     }
 }
 
@@ -110,6 +111,7 @@ struct AboutView: View {
                 Section("Security") {
                     Toggle("Lock with Face ID / passcode", isOn: $appLockEnabled)
                 }
+                Section("Investigational use only") { Text(Disclaimer.mdr).font(.callout) }
                 Section("Disclaimer") { Text(Disclaimer.text).font(.callout) }
                 Section("Privacy") { Text(Disclaimer.privacy).font(.callout) }
                 Section("Disorders of consciousness") {
@@ -132,6 +134,7 @@ struct AboutView: View {
             .navigationTitle("About")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
         }
+        .investigationalBanner()
     }
 }
 
