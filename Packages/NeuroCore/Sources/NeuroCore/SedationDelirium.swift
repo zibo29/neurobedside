@@ -82,17 +82,16 @@ public enum CAMICU {
     public static let feature1Guide = HelpGuide(
         howToElicit: [tr("Is the mental status different from baseline? Has it fluctuated in the past 24 h (RASS, GCS, previous delirium assessments)?")],
         whatCounts: [tr("Either yes → Feature 1 present.")],
-        referenceIDs: ["ely2001"])
+        referenceIDs: ["ely2001", "camIcuItalian"])
     public static let feature2Guide = HelpGuide(
         howToElicit: [
             tr("Say: 'Squeeze my hand when you hear the letter A.'"),
-            tr("Read 10 letters at 1 per second in a normal voice: S A V E A H A A R T (Italian versions may use an adapted letter list).")
+            tr("Read 10 letters in a normal, steady voice, 3 seconds apart: S A V E A H A A R T.")
         ],
         whatCounts: [tr("Error = no squeeze on A, or squeeze on another letter. More than 2 errors → Feature 2 present.")],
-        referenceIDs: ["ely2001"])
-    /// Letters read aloud for Feature 2. The Italian file shows positions 1–10: the official Italian
-    /// worksheet has its own sequence, which is not reproduced here because it has not been verified.
-    public static let attentionLetters = tr("S A V E A H A A R T").split(separator: " ").map(String.init)
+        referenceIDs: ["ely2001", "camIcuItalian"])
+    /// Letters read aloud for Feature 2, the same in English and in the Italian form (camIcuItalian).
+    public static let attentionLetters = "SAVEAHAART".map(String.init)
 
     /// Feature 4 questions (set A) with the expected answer (true = yes).
     public static let thinkingQuestions: [(text: String, expected: Bool)] = [
@@ -111,10 +110,10 @@ public enum CAMICU {
     public static let feature4Guide = HelpGuide(
         howToElicit: [
             tr("Yes/no questions (set A): Will a stone float on water? Are there fish in the sea? Does one pound weigh more than two? Can you use a hammer to pound a nail?"),
-            tr("Command: 'Hold up this many fingers' (show 2), then 'Now do the same with the other hand' (or 'add one more finger').")
+            tr("Command: 'Hold up this many fingers' (show 2), then 'Now do the same with the other hand' (without showing). If the patient cannot move both arms: 'Add one more finger'. Error if the whole command is not completed.")
         ],
         whatCounts: [tr("More than 1 error in total → Feature 4 present.")],
-        referenceIDs: ["ely2001"])
+        referenceIDs: ["ely2001", "camIcuItalian"])
 }
 
 public struct SedationDeliriumPayload: Codable, Sendable, Equatable {
@@ -141,5 +140,10 @@ public enum SedationReferences {
         doi: "10.1001/jama.286.21.2703",
         status: .partiallyVerified,
         note: "PMID 11730446. Scoring thresholds follow the current CAM-ICU worksheet (icudelirium.org), not re-checked.")
-    public static let all = [sessler2002, ely2001]
+    public static let camIcuItalian = Reference(
+        id: "camIcuItalian",
+        citation: "Scala CAM-ICU – versione italiana (modulo in uso, Servizio Sanitario Regionale Emilia-Romagna).",
+        status: .verified,
+        note: "Form in resources/articles/8_CAM-ICU.pdf: letters, 3-second interval, questions and thresholds checked against it. The form does not name its translators or validation study.")
+    public static let all = [sessler2002, ely2001, camIcuItalian]
 }

@@ -40,7 +40,7 @@ struct SedationDeliriumView: View {
                     camCards
                 }
                 ExaminerInline()
-                ReferenceLine(ids: ["sessler2002", "ely2001"])
+                ReferenceLine(ids: ["sessler2002", "ely2001", "camIcuItalian"])
             }
             .padding()
         }
@@ -100,7 +100,7 @@ struct SedationDeliriumView: View {
         if cam.acuteChangeOrFluctuation == true {
             CAMCard(title: "Feature 2 – Inattention (> 2 errors)", systemImage: "ear.fill", state: cam.feature2) {
                 Label("Squeeze my hand when you hear the letter A.", systemImage: "hand.raised.fill").font(.callout)
-                Text("Read one letter per second. Tap each letter the patient gets wrong.")
+                Text("Read one letter every 3 seconds. Tap each letter the patient gets wrong.")
                     .font(.caption).foregroundStyle(.secondary)
                 letterGrid
                 HStack {
@@ -127,7 +127,7 @@ struct SedationDeliriumView: View {
                                   hint: q.expected ? String(localized: "Correct answer: yes") : String(localized: "Correct answer: no"))
                     }
                     answerRow(CAMICU.thinkingQuestions.count, title: String(localized: "Hold up this many fingers"),
-                              hint: String(localized: "Show 2 fingers, then ask for the same with the other hand"))
+                              hint: String(localized: "Show 2 fingers, then ask for the same with the other hand without showing them. If both arms cannot move: 'Add one more finger'"))
                     HelpDisclosure(guide: CAMICU.feature4Guide)
                 }
             }

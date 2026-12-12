@@ -66,8 +66,8 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   RASS ≤ −3 adds an advisory (stronger if psychoactive drugs are not lifted); RASS ≥ +2 suggests CAM-ICU. **[INFERENCE]**
 - **CAM-ICU** (Ely 2001; current worksheet): not assessable if RASS −4/−5. Delirium = F1 (acute change/fluctuation)
   AND F2 (inattention, >2 errors on the 10-letter test) AND (F3: RASS ≠ 0 OR F4: >1 error on 4 questions + command).
-  Thresholds follow the current CAM-ICU worksheet **[partially verified]**. Italian translations may use a different letter list,
-  so the Italian screen shows positions 1–10 instead of the English letters. Error counts are recorded when the test is
+  Letters (SAVEAHAART), 3-second interval, questions and thresholds checked against the Italian form used in Emilia-Romagna
+  (resources/articles/8_CAM-ICU.pdf) **[FACT]**; the English worksheet itself was not re-checked. Error counts are recorded when the test is
   finished, or as soon as the errors exceed the limit.
 
 ## 7. Post-anoxic coma (ERC-ESICM Guidelines 2025, Resuscitation 2025;215:110809, Fig. 5) **[FACT]**

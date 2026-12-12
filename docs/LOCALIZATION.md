@@ -25,10 +25,11 @@ word-for-word with its validated Italian version (and permission obtained where 
 | FOUR score | Italian validation (Marcati et al., 2012) — **citation NOT VERIFIED** | Not yet aligned |
 | GCS | Official Italian translation on glasgowcomascale.org — **NOT VERIFIED** | Terms follow GCS 2014 structured approach |
 | NIHSS | Italian form, Dip. Scienze Neurologiche, Sapienza (resources/articles/29_NIHSS.pdf) | Item labels checked against this form |
-| RASS / CAM-ICU | Official Italian CAM-ICU worksheet (icudelirium.org) — **NOT VERIFIED** | Not yet aligned |
+| CAM-ICU | Italian form, Servizio Sanitario Regionale Emilia-Romagna (resources/articles/8_CAM-ICU.pdf) | Letters, interval, headings and questions aligned with this form |
+| RASS | Italian version — **NOT VERIFIED** | Not yet aligned |
 | ICH score, ERC-ESICM 2025 | none needed (numeric criteria) | Working translation |
 
 ## Deliberate wording deviations (Dave, 2026-12-12)
-- Confounder "General anaesthesia within 24 h" (CRSR-FAST record form, Bodien 2023 Fig. 1) is shown as "Sedoanalgesia within 24 h" / "Sedoanalgesia nelle 24 h precedenti". This is broader than the official item (it includes ICU sedation and analgesia). App wording, NOT the validated form wording.
+- Confounder "General anaesthesia within 24 h" (CRSR-FAST record form, Bodien 2023 Fig. 1) is shown as "Analgosedation within 24 h" / "Sedoanalgesia nelle 24 h precedenti". This is broader than the official item (it includes ICU sedation and analgesia). App wording, NOT the validated form wording.
 - "Ictal event within 24 h" keeps the official English wording; Italian shows "Crisi epilettica nelle 24 h precedenti".
 - "Underarousal" is kept in English in the Italian UI as well (no validated Italian term).

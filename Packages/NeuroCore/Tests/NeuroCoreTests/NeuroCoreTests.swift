@@ -274,7 +274,7 @@ final class UIFeedbackTests: XCTestCase {
         XCTAssertNil(CAMICU.recordedErrors(1, finished: false, limit: 2))
         XCTAssertEqual(CAMICU.recordedErrors(3, finished: false, limit: 2), 3)
         XCTAssertEqual(CAMICU.recordedErrors(0, finished: true, limit: 2), 0)
-        XCTAssertEqual(CAMICU.attentionLetters.count, 10)
+        XCTAssertEqual(CAMICU.attentionLetters.joined(), "SAVEAHAART")
         XCTAssertEqual(CAMICU.thinkingQuestions.count, 4)
     }
 }

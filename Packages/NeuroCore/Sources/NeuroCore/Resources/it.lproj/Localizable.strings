@@ -87,7 +87,7 @@
 "Choose movements that are rare at rest; a frequent spontaneous movement is not a response." = "Scegliere movimenti rari a riposo; un movimento spontaneo frequente non è una risposta.";
 "Clearly discernible and accurate responses within 10 s on all 6 questions of the visual or auditory set." = "Risposte chiaramente distinguibili e corrette entro 10 s a tutte e 6 le domande della serie visiva o uditiva.";
 "Closed with pain" = "Chiuse al dolore";
-"Command: 'Hold up this many fingers' (show 2), then 'Now do the same with the other hand' (or 'add one more finger')." = "Comando: 'Alzi tante dita quante queste' (mostrarne 2), poi 'Ora faccia lo stesso con l'altra mano' (oppure 'aggiunga un dito').";
+"Command: 'Hold up this many fingers' (show 2), then 'Now do the same with the other hand' (without showing). If the patient cannot move both arms: 'Add one more finger'. Error if the whole command is not completed." = "Ordine: 'Mi mostri queste dita' (mostrarne 2), poi 'Ora faccia lo stesso con l'altra mano' (senza mostrarle). Se il paziente non riesce a muovere entrambe le braccia: 'Aggiunga un altro dito'. Errore se non completa l'intero esercizio.";
 "Complete hemianopia" = "Emianopsia completa";
 "Complete paralysis" = "Paralisi completa";
 "Completion code %@: the examination is not a valid complete CRSR-FAST." = "Codice di completamento %@: l'esame non è una CRSR-FAST completa e valida.";
@@ -114,10 +114,10 @@
 "E4 = at least three voluntary excursions (tracking) or blinking to command." = "E4 = almeno tre escursioni volontarie (inseguimento) o ammiccamento su comando.";
 "ERC-ESICM 2025 prognostication checklist" = "Checklist prognostica ERC-ESICM 2025";
 "Each verbalisation has at least one consonant-vowel-consonant triad ('mom' yes, 'ma' no)." = "Ogni verbalizzazione contiene almeno una sequenza consonante-vocale-consonante (ad es. 'sol' sì, 'ma' no).";
-"Either yes → Feature 1 present." = "Se una delle due risposte è sì → Caratteristica 1 presente.";
+"Either yes → Feature 1 present." = "Se almeno una risposta è sì → Punto 1 presente.";
 "Emerged from MCS (eMCS)" = "Emerso dallo MCS (eMCS)";
 "Endotracheal tube or tracheostomy: NT. Never score 1 because of the tube." = "Tubo endotracheale o tracheostomia: NT. Non assegnare mai 1 a causa del tubo.";
-"Error = no squeeze on A, or squeeze on another letter. More than 2 errors → Feature 2 present." = "Errore = non stringe sulla A, o stringe su un'altra lettera. Più di 2 errori → Caratteristica 2 presente.";
+"Error = no squeeze on A, or squeeze on another letter. More than 2 errors → Feature 2 present." = "Errore = non stringe la mano sulla A, o la stringe su un'altra lettera. Più di 2 errori → Punto 2 presente.";
 "Examples – eye: 'Look at the [object]', 'Look away from me', 'Look up at the ceiling'; limb: 'Take the [object]', 'Kick the [object]', 'Touch your nose', 'Move your [body part]'; oral: 'Stick out your tongue', 'Say ah'." = "Esempi – occhi: 'Guarda il/la [oggetto]', 'Distogli lo sguardo da me', 'Guarda il soffitto'; arti: 'Prendi il/la [oggetto]', 'Calcia il/la [oggetto]', 'Toccati il naso', 'Muovi [parte del corpo]'; orale: 'Tira fuori la lingua', 'Di' ah'.";
 "Exclude major confounders first: %@." = "Escludere prima i principali confondenti: %@.";
 "Extension" = "Estensione";
@@ -156,7 +156,7 @@
 "Functional: accurate communication" = "Comunicazione funzionale: accurata";
 "GCS-M 4 or 5" = "GCS-M 4 o 5";
 "GCS-M 6 (obeys commands): the patient is not comatose; the algorithm does not apply." = "GCS-M 6 (esegue comandi): il paziente non è in coma; l'algoritmo non si applica.";
-"Sedoanalgesia within 24 h" = "Sedoanalgesia nelle 24 h precedenti";
+"Analgosedation within 24 h" = "Sedoanalgesia nelle 24 h precedenti";
 "Give each command over 4 trials at 10-second intervals, using the same command for all 4 trials of that type." = "Dare ogni comando per 4 prove a intervalli di 10 secondi, usando lo stesso comando per tutte e 4 le prove di quel tipo.";
 "Give each prompt twice: 'The opposite of up is ___?' and 'The colour of grass is ___?'" = "Ripetere ogni stimolo due volte: 'Il contrario di su è ___?' e 'Il colore dell'erba è ___?'";
 "Give it any time the eyes close for ≥ 3 s and/or there is no behavioural response to verbal and tactile stimuli." = "Somministrarlo ogni volta che gli occhi si chiudono per ≥ 3 s e/o non c'è risposta comportamentale a stimoli verbali e tattili.";
@@ -225,7 +225,7 @@
 "Minor stroke" = "Stroke minore";
 "Moderate stroke" = "Stroke moderato";
 "Moderate to severe stroke" = "Stroke moderato/severo";
-"More than 1 error in total → Feature 4 present." = "Più di 1 errore in totale → Caratteristica 4 presente.";
+"More than 1 error in total → Feature 4 present." = "Più di 1 errore in totale → Punto 4 presente.";
 "More than one modality; does not recognise own hand." = "In più di una modalità; non riconosce la propria mano.";
 "Most signs can be recorded before 72 h, but conclusions are made only at the clinical assessment at 72 h or later." = "La maggior parte dei segni può essere registrata prima delle 72 h, ma le conclusioni si traggono solo alla valutazione clinica a 72 h o oltre.";
 "Motor response (M)" = "Risposta motoria (M)";
@@ -337,7 +337,7 @@
 "RASS +%d: agitation may prevent valid testing; consider delirium (CAM-ICU)." = "RASS +%d: l'agitazione può impedire un test valido; considerare il delirium (CAM-ICU).";
 "RASS −4/−5: CAM-ICU cannot be assessed; recheck later." = "RASS −4/−5: la CAM-ICU non è valutabile; ricontrollare più tardi.";
 "Rapid bending at elbow, features predominantly normal." = "Flessione rapida del gomito, caratteristiche prevalentemente normali.";
-"Read 10 letters at 1 per second in a normal voice: S A V E A H A A R T (Italian versions may use an adapted letter list)." = "Leggere 10 lettere, una al secondo, con voce normale: usare la sequenza della scheda CAM-ICU italiana ufficiale (versione originale inglese: S A V E A H A A R T).";
+"Read 10 letters in a normal, steady voice, 3 seconds apart: S A V E A H A A R T." = "Leggere 10 lettere con un tono di voce normale e costante, a intervalli di 3 secondi: S A V E A H A A R T.";
 "Record eye opening to distinguish coma from VS/UWS." = "Registrare l'apertura degli occhi per distinguere il coma dallo SV/UWS.";
 "Record how many times the AFP was given on the form." = "Registrare sulla scheda quante volte è stato somministrato il protocollo.";
 "Reflex grasp is not command following." = "Il riflesso di prensione non è esecuzione di un comando.";
@@ -352,7 +352,7 @@
 "Restlessness or agitation alone is not an automatic motor sequence." = "Irrequietezza o agitazione da sole non sono una sequenza motoria automatica.";
 "Roving or nystagmoid eye movements are not pursuit." = "I movimenti oculari erratici (roving) o nistagmoidi non sono inseguimento.";
 "Say: 'I would like to hear your voice.'" = "Dire: 'Vorrei sentire la sua voce.'";
-"Say: 'Squeeze my hand when you hear the letter A.'" = "Dire: 'Mi stringa la mano quando sente la lettera A.'";
+"Say: 'Squeeze my hand when you hear the letter A.'" = "Dire: 'Sto per leggerle una serie di 10 lettere. Mi stringa la mano quando dico la lettera A.'";
 "Score only clearly discernible responses: if in doubt, it is absent." = "Valutare solo risposte chiaramente distinguibili: nel dubbio, è assente.";
 "Score the best response." = "Valutare la risposta migliore.";
 "Sedation and delirium – confounder check" = "Sedazione e delirium – verifica dei confondenti";
@@ -413,7 +413,7 @@
 "Withdrawal of the stimulated limb is not localisation." = "Il ritiro dell'arto stimolato non è localizzazione.";
 "Words" = "Parole";
 "Words = recognisable words, not in conversation." = "Parole = parole riconoscibili, non in conversazione.";
-"Yes/no questions (set A): Will a stone float on water? Are there fish in the sea? Does one pound weigh more than two? Can you use a hammer to pound a nail?" = "Domande sì/no (serie A): Un sasso galleggia sull'acqua? Ci sono pesci nel mare? Un chilo pesa più di due chili? Si può usare un martello per piantare un chiodo?";
+"Yes/no questions (set A): Will a stone float on water? Are there fish in the sea? Does one pound weigh more than two? Can you use a hammer to pound a nail?" = "Domande sì/no: Un sasso galleggia nell'acqua? Ci sono pesci nel mare? Un chilo pesa più di due chili? Si può usare il martello per piantare un chiodo?";
 "aphasia" = "afasia";
 "examiner error" = "errore dell'esaminatore";
 "illness / medical instability" = "malattia / instabilità clinica";
@@ -504,11 +504,10 @@
 "Morphine" = "Morfina";
 "Rocuronium" = "Rocuronio";
 "Cisatracurium" = "Cisatracurio";
-"Will a stone float on water?" = "Un sasso galleggia sull'acqua?";
+"Will a stone float on water?" = "Un sasso galleggia nell'acqua?";
 "Are there fish in the sea?" = "Ci sono pesci nel mare?";
 "Does one pound weigh more than two?" = "Un chilo pesa più di due chili?";
-"Can you use a hammer to pound a nail?" = "Si può usare un martello per piantare un chiodo?";
-"S A V E A H A A R T" = "1 2 3 4 5 6 7 8 9 10";
+"Can you use a hammer to pound a nail?" = "Si può usare il martello per piantare un chiodo?";
 "Consciousness" = "Coscienza";
 "Pathology scores" = "Punteggi per patologia";
 "Coming later" = "In arrivo";

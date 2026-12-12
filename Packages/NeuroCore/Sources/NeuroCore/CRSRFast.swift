@@ -269,7 +269,7 @@ public enum Confounder: String, Codable, CaseIterable, Identifiable, Sendable {
     public var label: String {
         switch self {
         case .psychoactiveNotLifted: return tr("Psychoactive agents not lifted for exam")
-        case .generalAnesthesia24h: return tr("Sedoanalgesia within 24 h")
+        case .generalAnesthesia24h: return tr("Analgosedation within 24 h")
         case .ictalEvent24h: return tr("Ictal event within 24 h")
         case .intubation: return tr("Intubation")
         case .fever: return trf("Fever > %@ within 2 h of exam", Units.feverThreshold())
