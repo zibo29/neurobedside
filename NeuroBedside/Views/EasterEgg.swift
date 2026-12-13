@@ -131,36 +131,49 @@ private struct ColourBurst: View {
 // MARK: - 3. Neuron runner (tap to jump over spikes)
 
 private final class RunnerModel {
+    // Snappy "bunny hop" physics: short, quick jumps (airtime ≈ 0.52 s, apex ≈ 89 pt).
+    static let jumpSpeed = 680.0, gravity = 2600.0
+    static var airtime: Double { 2 * jumpSpeed / gravity }
     var y = 0.0, vy = 0.0              // height above ground (points), vertical speed
     var obstacles: [(x: Double, h: Double)] = []
-    var speed = 260.0
+    var speed = 320.0
     var distance = 0.0
     var nextGap = 1.0
     var last: Date?
     var over = false
-    private var jumpWanted = 0.0       // a tap just before landing still counts
-    func jump() { jumpWanted = 0.15 }
+    private var jumpWanted = 0.0       // a tap just before landing still counts (jump buffer)
+    func jump() { jumpWanted = 0.12 }
     func step(_ now: Date, width: Double) {
         guard !over else { return }
         let dt = min(1.0 / 30, last.map { now.timeIntervalSince($0) } ?? 0)
         last = now
-        if y == 0 && jumpWanted > 0 { vy = 620; jumpWanted = 0 }
+        if y == 0 && jumpWanted > 0 { vy = Self.jumpSpeed; jumpWanted = 0 }
         jumpWanted = max(0, jumpWanted - dt)
-        vy -= 1700 * dt
+        vy -= Self.gravity * dt
         y = max(0, y + vy * dt)
         if y == 0 { vy = max(0, vy) }
-        speed = min(620, speed + 6 * dt)
+        speed = min(760, speed + 12 * dt)
         distance += speed * dt
         for i in obstacles.indices { obstacles[i].x -= speed * dt }
         obstacles.removeAll { $0.x < -40 }
         nextGap -= dt
-        if nextGap <= 0 {
-            obstacles.append((x: width + 30, h: Double.random(in: 28...56)))
-            // A jump lasts 0.73 s: spikes are never closer than that plus a moment to react.
-            nextGap = Double.random(in: 1.0...max(1.2, 1.9 - (speed - 260) / 400))
-        }
+        if nextGap <= 0 { spawnCluster(width: width) }
         // Player: the soma, x 66–90. Obstacle: only the tall spike (x + 2 … x + 13), not the low wave after it.
         for o in obstacles where o.x + 2 < 90 && o.x + 13 > 66 && y < o.h - 6 { over = true }
+    }
+    /// A run of 1–4 spikes spaced one hop apart: clear them by jumping again the moment you land.
+    /// Longer runs and shorter breaks as the speed rises. Every spacing stays above one airtime, so each run is clearable.
+    private func spawnCluster(width: Double) {
+        let level = (speed - 320) / 440                       // 0 → 1 as the game speeds up
+        let maxRun = 2 + Int((level * 2.5).rounded())         // 2 at the start, up to 4
+        let run = Int.random(in: 1...min(4, maxRun))
+        var t = 0.0
+        for i in 0..<run {
+            if i > 0 { t += Self.airtime + Double.random(in: 0.04...0.16) }   // land, hop straight away
+            obstacles.append((x: width + 30 + speed * t, h: Double.random(in: 30...56)))
+        }
+        let rest = Double.random(in: 0.65...max(0.75, 1.35 - level * 0.6))    // breather between runs
+        nextGap = t + Self.airtime + rest
     }
     var score: Int { Int(distance / 40) }
 }
