@@ -346,6 +346,13 @@ final class BrainDeathTests: XCTestCase {
         p.finalPH = 7.25; p.chronicHypercapnia = true; p.baselinePaCO2 = 50   // rise 15 < 20
         XCTAssertNotEqual(p.status, .criteriaMet)
     }
+    func testDocumentedFlowIsNeverMet() {
+        for region in BrainDeath.Region.allCases {
+            var p = complete(region)
+            p.flowStudyAbsent = false              // nothing requires the study, but flow is present
+            if case .notMet = p.status {} else { XCTFail("expected notMet") }
+        }
+    }
     func testReflexPresentIsNotMet() {
         var p = complete(.italy)
         p.answers["rx.cough"] = false
@@ -423,6 +430,35 @@ final class ISNCSCITests: XCTestCase {
         // 5 of 10 → D (half or more)
         p.motor[ISNCSCIPayload.key(.right, "L4")] = 4
         XCTAssertEqual(p.result.ais, .d)
+    }
+    /// T8, sensory incomplete: an untested VAC or key muscle could turn B into C/D.
+    func testUntestedMotorFunctionIsNotB() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "T8"); p.fillAbsent(below: "T8")
+        p.dap = true
+        XCTAssertNil(p.result.ais)
+        p.vac = false
+        XCTAssertEqual(p.result.ais, .b)
+        p.motor[ISNCSCIPayload.key(.right, "L4")] = nil
+        p.nonKeyBelow = ["R": false, "L": false]
+        XCTAssertNil(p.result.ais)
+    }
+    func testZPPNotDeterminableWhenUntested() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "C6"); p.fillAbsent(below: "C6")
+        p.dap = false
+        XCTAssertEqual(p.result.motorZPP[.right], "ND")          // VAC not tested
+        p.vac = false
+        XCTAssertEqual(p.result.motorZPP[.right], "C6")
+        p.motor[ISNCSCIPayload.key(.right, "C8")] = nil
+        p.lightTouch[ISNCSCIPayload.key(.right, "T2")] = nil
+        XCTAssertEqual(p.result.motorZPP[.right], "ND")
+        XCTAssertEqual(p.result.sensoryZPP[.right], "ND")
+        XCTAssertEqual(p.result.motorZPP[.left], "C6")
+        p.motor[ISNCSCIPayload.key(.right, "L2")] = 1            // function further down settles it
+        XCTAssertEqual(p.result.motorZPP[.right], "L2")
+        p.vac = true; p.dap = true
+        XCTAssertTrue(p.result.motorZPP.isEmpty && p.result.sensoryZPP.isEmpty)   // not applicable
     }
     func testUntestedGivesND() {
         var p = ISNCSCIPayload()

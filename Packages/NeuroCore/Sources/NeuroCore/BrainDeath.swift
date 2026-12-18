@@ -191,6 +191,8 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
             }
         }
         if breathingObserved == true { present.append(tr("Breathing effort during the apnea test")) }
+        // Documented flow always counts, even if nothing made the test mandatory.
+        if flowStudyAbsent == false { present.append(tr("Cerebral blood flow present")) }
         if !present.isEmpty { return .notMet(present) }
         if !notReady.isEmpty { return .notReady(notReady) }
 
@@ -215,11 +217,7 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
         if !missing.isEmpty { return .incomplete(missing) }
         let reasons = instrumentalReasons
         if !reasons.isEmpty {
-            switch flowStudyAbsent {
-            case .some(true): break
-            case .some(false): return .notMet([tr("Cerebral blood flow present")])
-            case .none: return .needsInstrumental(reasons)
-            }
+            if flowStudyAbsent != true { return .needsInstrumental(reasons) }
         }
         return .criteriaMet
     }

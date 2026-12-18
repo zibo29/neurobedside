@@ -96,6 +96,7 @@ public enum ISNCSCI {
         /// true = complete, false = incomplete, nil = ND.
         public var complete: Bool?
         public var ais: AIS?
+        /// ZPP: a level, "ND" when an untested value could change it, missing = not applicable (NA).
         public var sensoryZPP: [Side: String] = [:]
         public var motorZPP: [Side: String] = [:]
         public var uems: [Side: Int] = [:]
@@ -230,17 +231,28 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
 
         // Step 6: ZPP only when sacral function is absent (motor: no VAC; sensory: no DAP and no S4-5 sensation).
         for s in ISNCSCI.Side.allCases {
-            if vac == false, let ml = r.motorLevel[s], ml != "INT" {
-                let lowest = ISNCSCI.keyMuscles.filter { (m(s, $0) ?? 0) > 0 }.map(ISNCSCI.index).max() ?? 0
-                r.motorZPP[s] = ISNCSCI.levels[max(lowest, ISNCSCI.index(ml))]
+            if vac != true {
+                let motorKnown = vac == false ? r.motorLevel[s] : nil
+                if motorKnown != "INT" {
+                    r.motorZPP[s] = zpp(from: motorKnown, levels: ISNCSCI.keyMuscles) { [m(s, $0)] }
+                }
             }
             let sideSacral = [lt(s, "S4-5"), pp(s, "S4-5")]
-            if dap == false, sideSacral.allSatisfy({ $0 == 0 }), let sl = r.sensoryLevel[s], sl != "INT" {
-                let lowest = ISNCSCI.dermatomes.filter { (lt(s, $0) ?? 0) > 0 || (pp(s, $0) ?? 0) > 0 }.map(ISNCSCI.index).max() ?? 0
-                r.sensoryZPP[s] = ISNCSCI.levels[max(lowest, ISNCSCI.index(sl))]
+            if dap != true, !sideSacral.contains(where: { ($0 ?? 0) > 0 }) {
+                let applicable = dap == false && !sideSacral.contains(where: { $0 == nil })
+                r.sensoryZPP[s] = zpp(from: applicable ? r.sensoryLevel[s] : nil, levels: ISNCSCI.dermatomes) { [lt(s, $0), pp(s, $0)] }
             }
         }
         return r
+    }
+
+    /// Most caudal level with any function; "ND" if the starting level is unknown or a value further down was not tested.
+    private func zpp(from level: String?, levels: [String], values: (String) -> [Int?]) -> String {
+        guard let level else { return "ND" }
+        let lowest = levels.filter { values($0).contains(where: { ($0 ?? 0) > 0 }) }.map(ISNCSCI.index).max() ?? 0
+        let end = max(lowest, ISNCSCI.index(level))
+        if levels.contains(where: { ISNCSCI.index($0) > end && values($0).contains(where: { $0 == nil }) }) { return "ND" }
+        return ISNCSCI.levels[end]
     }
 
     private func ais(_ r: ISNCSCI.Result) -> ISNCSCI.AIS? {
@@ -264,10 +276,11 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
                     motorIncomplete = true
                 }
                 // Untested muscles could change B into C.
-                if below.contains(where: { m(s, $0) == nil }) && nonKeyBelow[s.rawValue] == nil { unknown = true }
+                if below.contains(where: { m(s, $0) == nil }) { unknown = true }
             }
         }
-        if !motorIncomplete { return unknown ? nil : .b }
+        // So could an untested voluntary anal contraction.
+        if !motorIncomplete { return unknown || vac == nil ? nil : .b }
         // C vs D: at least half of the key muscles below the single NLI with grade ≥ 3.
         let nliIndex = ISNCSCI.index(nli)
         var total = 0, strong = 0

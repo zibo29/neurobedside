@@ -201,7 +201,8 @@ struct BrainDeathView: View {
                 }
             }
 
-            if !payload.instrumentalReasons.isEmpty {
+            // An answer already given stays visible, so it can still be changed.
+            if !payload.instrumentalReasons.isEmpty || payload.flowStudyAbsent != nil {
                 Section {
                     ForEach(payload.instrumentalReasons, id: \.self) { Label($0, systemImage: "arrow.right.circle") }
                     VStack(alignment: .leading, spacing: 6) {
@@ -209,7 +210,7 @@ struct BrainDeathView: View {
                         YesNoButtons(value: $payload.flowStudyAbsent)
                     }
                 } header: {
-                    if region == .italy { Text("Cerebral blood flow study required") } else { Text("Ancillary test required") }
+                    if payload.instrumentalReasons.isEmpty { Text("Cerebral blood flow study") } else if region == .italy { Text("Cerebral blood flow study required") } else { Text("Ancillary test required") }
                 }
             }
 
