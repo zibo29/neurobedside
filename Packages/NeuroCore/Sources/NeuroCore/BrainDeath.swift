@@ -33,6 +33,8 @@ public enum BrainDeath {
         public let title: String
         public let detail: String
         public let systemImage: String
+        /// Brainstem reflexes can be "Not testable"; coma itself must always be assessed.
+        public var canBeNotTestable: Bool { id.hasPrefix("rx.") && id != "rx.coma" }
     }
 
     public static func prerequisites(_ p: Region) -> [Check] {
@@ -60,6 +62,7 @@ public enum BrainDeath {
             let note = tr("International reference value: DM 2008 sets no number.")
             list[1] = Check(id: "pre.temp", title: list[1].title, detail: list[1].detail + " " + note, systemImage: list[1].systemImage)
             list[2] = Check(id: "pre.bp", title: list[2].title, detail: list[2].detail + " " + note, systemImage: list[2].systemImage)
+            list[3] = Check(id: "pre.labs", title: list[3].title, detail: list[3].detail + " " + note, systemImage: list[3].systemImage)
             list[6] = Check(id: "pre.timing", title: tr("Enough time since the injury"),
                             detail: tr("Anoxic injury: observation cannot start before 24 h from the insult, unless absent cerebral blood flow is documented (DM 2008, art. 4)."),
                             systemImage: "clock.fill")
@@ -72,24 +75,24 @@ public enum BrainDeath {
         case .international:
             return [
                 Check(id: "rx.coma", title: tr("Coma, no brain-mediated response"), detail: tr("No eye opening and no brain-mediated motor response to noxious stimuli in all limbs and the face. Spinal reflexes are allowed."), systemImage: "moon.zzz.fill"),
-                Check(id: "rx.pupils", title: tr("Pupils fixed to light"), detail: tr("No reaction to bright light, both eyes; usually mid-position or dilated."), systemImage: "eye.fill"),
-                Check(id: "rx.corneal", title: tr("No corneal reflex"), detail: tr("Touch the cornea with a swab or water squirt; no blink."), systemImage: "eye.slash.fill"),
-                Check(id: "rx.oculocephalic", title: tr("No oculocephalic reflex"), detail: tr("Doll's eyes: only if the cervical spine is cleared."), systemImage: "arrow.left.and.right"),
-                Check(id: "rx.oculovestibular", title: tr("No oculovestibular reflex"), detail: tr("Head 30°, ≥ 30 mL ice water per ear, watch ≥ 1 min; wait 5 min between ears. Check the tympanic membrane first."), systemImage: "drop.fill"),
-                Check(id: "rx.facial", title: tr("No facial response to pain"), detail: tr("No grimace to supraorbital or temporomandibular pressure."), systemImage: "face.dashed"),
-                Check(id: "rx.gag", title: tr("No gag reflex"), detail: tr("Stimulate the posterior pharynx."), systemImage: "mouth.fill"),
-                Check(id: "rx.cough", title: tr("No cough reflex"), detail: tr("Tracheal suction catheter to the carina."), systemImage: "lungs.fill")
+                Check(id: "rx.pupils", title: tr("Pupillary light reflex"), detail: tr("No reaction to bright light, both eyes; usually mid-position or dilated."), systemImage: "eye.fill"),
+                Check(id: "rx.corneal", title: tr("Corneal reflex"), detail: tr("Touch the cornea with a swab or water squirt; no blink."), systemImage: "eye.slash.fill"),
+                Check(id: "rx.oculocephalic", title: tr("Oculocephalic reflex"), detail: tr("Doll's eyes: only if the cervical spine is cleared."), systemImage: "arrow.left.and.right"),
+                Check(id: "rx.oculovestibular", title: tr("Oculovestibular reflex"), detail: tr("Head 30°, ≥ 30 mL ice water per ear, watch ≥ 1 min; wait 5 min between ears. Check the tympanic membrane first."), systemImage: "drop.fill"),
+                Check(id: "rx.facial", title: tr("Facial response to pain"), detail: tr("No grimace to supraorbital or temporomandibular pressure."), systemImage: "face.dashed"),
+                Check(id: "rx.gag", title: tr("Gag reflex"), detail: tr("Stimulate the posterior pharynx."), systemImage: "mouth.fill"),
+                Check(id: "rx.cough", title: tr("Cough reflex"), detail: tr("Tracheal suction catheter to the carina."), systemImage: "lungs.fill")
             ]
         case .italy:
             return [
                 Check(id: "rx.coma", title: tr("Unconscious"), detail: tr("Absence of vigilance and consciousness (art. 3a)."), systemImage: "moon.zzz.fill"),
-                Check(id: "rx.pupils", title: tr("No pupillary light reflex"), detail: tr("Pupillary light reflex absent (DM 2008, art. 3b)."), systemImage: "eye.fill"),
-                Check(id: "rx.corneal", title: tr("No corneal reflex"), detail: tr("Corneal reflex absent."), systemImage: "eye.slash.fill"),
-                Check(id: "rx.trigeminal", title: tr("No response to pain in the trigeminal area"), detail: tr("No reaction to painful stimuli in the trigeminal territory."), systemImage: "face.dashed"),
-                Check(id: "rx.facial", title: tr("No facial motor response to pain"), detail: tr("No motor response in the facial nerve territory to a painful stimulus applied anywhere."), systemImage: "face.smiling.inverse"),
-                Check(id: "rx.oculovestibular", title: tr("No oculovestibular reflex"), detail: tr("Oculovestibular reflex absent."), systemImage: "drop.fill"),
-                Check(id: "rx.gag", title: tr("No gag reflex"), detail: tr("Gag (pharyngeal) reflex absent."), systemImage: "mouth.fill"),
-                Check(id: "rx.cough", title: tr("No carinal (cough) reflex"), detail: tr("Carinal reflex absent (cough to tracheal suction)."), systemImage: "lungs.fill")
+                Check(id: "rx.pupils", title: tr("Pupillary light reflex"), detail: tr("Pupillary light reflex absent (DM 2008, art. 3b)."), systemImage: "eye.fill"),
+                Check(id: "rx.corneal", title: tr("Corneal reflex"), detail: tr("Corneal reflex absent."), systemImage: "eye.slash.fill"),
+                Check(id: "rx.trigeminal", title: tr("Response to pain in the trigeminal area"), detail: tr("No reaction to painful stimuli in the trigeminal territory."), systemImage: "face.dashed"),
+                Check(id: "rx.facial", title: tr("Facial motor response to pain"), detail: tr("No motor response in the facial nerve territory to a painful stimulus applied anywhere."), systemImage: "face.smiling.inverse"),
+                Check(id: "rx.oculovestibular", title: tr("Oculovestibular reflex"), detail: tr("Oculovestibular reflex absent."), systemImage: "drop.fill"),
+                Check(id: "rx.gag", title: tr("Gag reflex"), detail: tr("Gag (pharyngeal) reflex absent."), systemImage: "mouth.fill"),
+                Check(id: "rx.cough", title: tr("Carinal (cough) reflex"), detail: tr("Carinal reflex absent (cough to tracheal suction)."), systemImage: "lungs.fill")
             ]
         }
     }
@@ -157,7 +160,7 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
     public var instrumentalReasons: [String] {
         var r: [String] = []
         if apneaNotPossible { r.append(tr("Apnea test not possible or aborted")) }
-        for c in BrainDeath.reflexes(protocolChoice) where notTestable.contains(c.id) {
+        for c in BrainDeath.reflexes(protocolChoice) where c.canBeNotTestable && notTestable.contains(c.id) {
             r.append(trf("Not testable: %@", c.title))
         }
         switch protocolChoice {
@@ -192,10 +195,11 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
             }
         }
         for c in rx {
-            if notTestable.contains(c.id) { continue }
+            if c.canBeNotTestable && notTestable.contains(c.id) { continue }
             switch answers[c.id] {
             case .none: missing.append(c.title)
-            case .some(false): present.append(c.title)
+            case .some(false):
+                present.append(c.id == "rx.coma" ? tr("Not in coma (consciousness or response present)") : trf("Present: %@", c.title))
             case .some(true): break
             }
         }

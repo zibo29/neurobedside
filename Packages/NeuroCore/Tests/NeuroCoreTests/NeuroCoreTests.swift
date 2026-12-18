@@ -363,6 +363,23 @@ final class BrainDeathTests: XCTestCase {
             XCTAssertEqual(p.status, .criteriaMet)
         }
     }
+    func testComaCannotBeNotTestable() {
+        for region in BrainDeath.Region.allCases {
+            var p = complete(region)
+            p.answers["rx.coma"] = nil
+            p.notTestable = ["rx.coma"]
+            p.flowStudyAbsent = true
+            if case .incomplete = p.status {} else { XCTFail("coma must be assessed") }
+        }
+    }
+    func testReflexTitlesAreNeutral() {
+        // The buttons say "Absent / Present", so a title like "No corneal reflex" would be a double negative.
+        for region in BrainDeath.Region.allCases {
+            for c in BrainDeath.reflexes(region) where c.id != "rx.coma" {
+                XCTAssertFalse(c.title.hasPrefix("No "), c.title)
+            }
+        }
+    }
     func testReflexPresentIsNotMet() {
         var p = complete(.italy)
         p.answers["rx.cough"] = false

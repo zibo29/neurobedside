@@ -51,7 +51,7 @@ private struct CheckRow: View {
             if let notTestable, notTestable.wrappedValue {
                 Button { notTestable.wrappedValue = false } label: {
                     Label("Not testable → instrumental test required", systemImage: "questionmark.circle.fill")
-                        .font(.callout.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 40)
+                        .font(.callout.weight(.semibold)).padding(.vertical, 6).frame(maxWidth: .infinity, minHeight: 40)
                         .foregroundStyle(OnFill(.orange)).background(Color.orange, in: RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(.borderless)
@@ -204,8 +204,9 @@ struct BrainDeathView: View {
 
             Section {
                 ForEach(BrainDeath.reflexes(region)) { c in
-                    CheckRow(check: c, yes: "Absent", no: "Present", value: answer(c.id),
-                             notTestable: Binding(get: { payload.notTestable.contains(c.id) },
+                    // Coma is a finding, not a reflex: "Absent / Present" would be ambiguous.
+                    CheckRow(check: c, yes: c.id == "rx.coma" ? "Yes" : "Absent", no: c.id == "rx.coma" ? "No" : "Present", value: answer(c.id),
+                             notTestable: !c.canBeNotTestable ? nil : Binding(get: { payload.notTestable.contains(c.id) },
                                                   set: { if $0 { payload.notTestable.insert(c.id) } else { payload.notTestable.remove(c.id) } }))
                 }
             } header: { Text("2. Coma and brainstem reflexes") }
