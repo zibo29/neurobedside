@@ -4,10 +4,13 @@ import NeuroCore
 struct HelpGuideSheet: View {
     let title: String
     let guide: HelpGuide
+    var howTitle: LocalizedStringKey = "How to elicit"
+    var howIcon = "hand.point.up.left"
+    var numbered = true
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            HelpGuideContent(guide: guide)
+            HelpGuideContent(guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered)
                 .navigationTitle(title)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
         }
@@ -17,8 +20,11 @@ struct HelpGuideSheet: View {
 
 struct HelpGuideContent: View {
     let guide: HelpGuide
+    var howTitle: LocalizedStringKey = "How to elicit"
+    var howIcon = "hand.point.up.left"
+    var numbered = true
     var body: some View {
-        ScrollView { HelpGuideBody(guide: guide).padding() }.oledBackground()
+        ScrollView { HelpGuideBody(guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered).padding() }.oledBackground()
     }
 }
 
@@ -26,12 +32,14 @@ struct HelpGuideContent: View {
 struct HelpGuideBody: View {
     let guide: HelpGuide
     var howTitle: LocalizedStringKey = "How to elicit"
+    var howIcon = "hand.point.up.left"
+    var numbered = true
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !guide.materials.isEmpty {
                 block("You need", icon: "bag", lines: guide.materials, numbered: false)
             }
-            block(howTitle, icon: "hand.point.up.left", lines: guide.howToElicit, numbered: true)
+            block(howTitle, icon: howIcon, lines: guide.howToElicit, numbered: numbered)
             block("What counts", icon: "checkmark.seal", lines: guide.whatCounts, numbered: false)
             if !guide.pitfalls.isEmpty {
                 block("Pitfalls", icon: "exclamationmark.triangle", lines: guide.pitfalls, numbered: false)

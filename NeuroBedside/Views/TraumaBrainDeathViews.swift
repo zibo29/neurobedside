@@ -89,12 +89,15 @@ private struct QuestionCard: View {
     let systemImage: String
     @Binding var value: Bool?
     var yesIsGood = true
+    /// Optional "i" button at the end of the title row.
+    var info: InfoButton? = nil
     var body: some View {
         let tint: Color? = value.map { $0 == yesIsGood ? .green : .red }
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 IconBadge(systemImage: systemImage, tint: tint ?? .accentColor)
                 Text(title).font(.callout.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                if let info { Spacer(minLength: 0); info.frame(minWidth: 44, minHeight: 44) }
             }
             YesNoButtons(value: $value, yesIsGood: yesIsGood)
         }
@@ -375,8 +378,9 @@ struct BrainDeathView: View {
     @AppStorage("brainDeathRegion") private var regionRaw = BrainDeath.Region.international.rawValue
     @State private var payload = BrainDeathPayload()
     @State private var loaded = false
+    @State private var showECMOSteps = false
 
-    private enum Field { case base, paco2, ph, hours }
+    private enum Field { case base, paco2, ph, postPaco2, postPh, hours }
     @FocusState private var focus: Field?
 
     private enum Part: Hashable { case prerequisites, reflexes, apnea, tests, result }
@@ -584,6 +588,7 @@ struct BrainDeathView: View {
             .bedsideCard()
             FlagTile(title: "Apnea test not possible or aborted", systemImage: "nosign", on: $payload.apneaNotPossible)
             if !payload.apneaNotPossible {
+                ecmoCard
                 if region == .international {
                     FlagTile(title: "Chronic hypercapnia (COPD, OHS)", systemImage: "carbon.dioxide.cloud.fill", on: $payload.chronicHypercapnia)
                 }
@@ -591,7 +596,13 @@ struct BrainDeathView: View {
                     NumberBoxRow(label: "Baseline PaCO2", unit: "mmHg", value: $payload.baselinePaCO2, field: .base, focus: $focus)
                     NumberBoxRow(label: "Final PaCO2", unit: "mmHg", value: $payload.finalPaCO2, field: .paco2, focus: $focus)
                     NumberBoxRow(label: "Final pH", unit: "", value: $payload.finalPH, field: .ph, focus: $focus)
-                    if let ph = payload.finalPH, ph < 6.5 || ph > 8 {
+                    if payload.ecmo?.needsPostOxygenatorSample == true {
+                        Divider()
+                        Label("Second sample: post-oxygenator", systemImage: "arrow.triangle.branch").font(.callout.weight(.semibold))
+                        NumberBoxRow(label: "Post-oxygenator PaCO2", unit: "mmHg", value: $payload.postOxyPaCO2, field: .postPaco2, focus: $focus)
+                        NumberBoxRow(label: "Post-oxygenator pH", unit: "", value: $payload.postOxyPH, field: .postPh, focus: $focus)
+                    }
+                    if [payload.finalPH, payload.ecmo?.needsPostOxygenatorSample == true ? payload.postOxyPH : nil].contains(where: { $0.map { $0 < 6.5 || $0 > 8 } ?? false }) {
                         Label("Check the pH value (expected 6.8–7.6).", systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange)
                     }
                     if let ok = payload.apneaTargetReached {
@@ -616,11 +627,48 @@ struct BrainDeathView: View {
         }
     }
 
+    /// Small section for patients on ECMO: choose the type, then short steps.
+    private var ecmoCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Patient on ECMO?", systemImage: "arrow.triangle.2.circlepath").font(.callout.weight(.semibold))
+            Picker("Patient on ECMO?", selection: $payload.ecmo) {
+                Text("No").tag(BrainDeath.ECMO?.none)
+                ForEach(BrainDeath.ECMO.allCases) { m in Text(verbatim: m.title).tag(BrainDeath.ECMO?.some(m)) }
+            }
+            .pickerStyle(.segmented)
+            if let mode = payload.ecmo {
+                DisclosureGroup(isExpanded: $showECMOSteps) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(BrainDeath.ecmoApneaSteps(mode).enumerated()), id: \.offset) { i, line in
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(verbatim: "\(i + 1).").bold().monospacedDigit()
+                                Text(line).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .font(.callout)
+                        }
+                        if region == .italy {
+                            Text("DM 2008 does not mention ECMO: these steps come from AAN 2023 and small studies. PaCO2 and pH targets stay those of the decree.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Label("Evidence: one guideline, a review and small case series. Follow your ECMO centre's protocol.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption).foregroundStyle(.orange)
+                        ReferenceLine(ids: ["greer2023", "ihle2020", "sady2020", "saritasNakip2022"])
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+                } label: {
+                    Text("Apnea test on ECMO: steps").font(.callout.weight(.semibold))
+                }
+            }
+        }
+        .bedsideCard()
+        .animation(.snappy, value: payload.ecmo)
+    }
+
     private var international: some View {
         VStack(alignment: .leading, spacing: 10) {
             header("Ancillary test", "waveform.path.ecg", testsProgress)
             FlagTile(title: "Part of the exam cannot be done, or a confounder cannot be removed", systemImage: "exclamationmark.triangle.fill", on: $payload.examIncomplete)
-            Text("Ancillary tests: radionuclide perfusion scan or 4-vessel angiography preferred; TCD alone is not sufficient (IBCC).")
+            Text("Ancillary tests: radionuclide perfusion scan or 4-vessel angiography; transcranial Doppler in adults only (AAN 2023).")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -658,7 +706,9 @@ struct BrainDeathView: View {
                 ForEach(payload.instrumentalReasons, id: \.self) {
                     Label($0, systemImage: "arrow.right.circle.fill").font(.callout)
                 }
-                QuestionCard(title: "Absent cerebral blood flow documented?", systemImage: "drop.fill", value: $payload.flowStudyAbsent)
+                QuestionCard(title: "Absent cerebral blood flow documented?", systemImage: "drop.fill", value: $payload.flowStudyAbsent,
+                             info: InfoButton(title: tr("Absent flow"), guide: BrainDeath.flowStudyGuide(region),
+                                              howTitle: "Accepted tests", howIcon: "waveform.path.ecg", numbered: false, label: "Details"))
             }
         }
     }

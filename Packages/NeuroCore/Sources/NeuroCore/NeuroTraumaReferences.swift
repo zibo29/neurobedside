@@ -10,8 +10,36 @@ public enum NeuroTraumaReferences {
     public static let greer2023 = Reference(
         id: "greer2023",
         citation: "Greer DM, Kirschen MP, Lewis A, et al. Pediatric and adult brain death/death by neurologic criteria determination: consensus guideline (AAN/AAP/CNS/SCCM). Neurology. 2023;101(24):1112-1132.",
+        doi: "10.1212/WNL.0000000000207740",
+        status: .verified,
+        note: "PubMed 37821233, PMC10791061. Recommendations 25–33 (apnea test, apnea test on ECMO, ancillary tests) read in the full text on 18 Dec 2026. The app's general thresholds still follow the IBCC summary: the full text asks for pH < 7.30 and a PaCO2 rise ≥ 20 mmHg in every patient. Prerequisites and exam used through IBCC.")
+    public static let ihle2020 = Reference(
+        id: "ihle2020",
+        citation: "Ihle JF, Burrell AJC, Philpot SJ, et al. A protocol that mandates postoxygenator and arterial blood gases to confirm brain death on venoarterial extracorporeal membrane oxygenation. ASAIO J. 2020;66:e23-e28.",
+        doi: "10.1097/MAT.0000000000001086",
+        status: .verified,
+        note: "PDF supplied by Dave, read in full. Single centre, 3 adults on V-A ECMO: both arterial and post-oxygenator samples must reach the target.")
+    public static let sady2020 = Reference(
+        id: "sady2020",
+        citation: "Sady ERR, Junqueira L, Veiga VC, Rojas SSO. Apnea test for brain death diagnosis in adults on extracorporeal membrane oxygenation: a review. Rev Bras Ter Intensiva. 2020;32(2):312-318.",
+        doi: "10.5935/0103-507X.20200048",
+        status: .verified,
+        note: "PDF supplied by Dave, read in full. Review of 17 publications, 67 adults. Its figure uses PaCO2 > 55 mmHg (Brazilian rule): the app keeps 60.")
+    public static let saritasNakip2022 = Reference(
+        id: "saritasNakip2022",
+        citation: "Saritas Nakip O, Kesici S, Terzi K, Bayrakci B. Apnea test on extracorporeal membrane oxygenation: step forward with carbon dioxide. J Extra Corpor Technol. 2022;54:83-87.",
+        status: .verified,
+        note: "PDF supplied by Dave, read in full; DOI not printed in it, so not shown. 3 children on V-A ECMO, CO2 added to the sweep gas.")
+    public static let marzana2022 = Reference(
+        id: "marzana2022",
+        citation: "Marzana S. Sinergia medico infermieristica nel mantenimento dell'omeostasi del paziente in morte encefalica candidato al prelievo d'organi. Tesi di laurea, Università degli Studi di Padova, a.a. 2021-2022.",
         status: .partiallyVerified,
-        note: "PubMed 37821233. Content used through the IBCC summary (prerequisites, exam, apnea test PaCO2 ≥ 60 mmHg and pH ≤ 7.30, +20 mmHg in chronic hypercapnia, ancillary tests). Volume/pages and thresholds not re-checked against the full text.")
+        note: "Chapter 4.7 read on 18 Dec 2026. Secondary source for the flow studies accepted in Italy: it refers to the CNT guidelines, whose text was not found.")
+    public static let pro2012 = Reference(
+        id: "pro2012",
+        citation: "Pro S. Accertamento di morte con standard neurologico ed utilizzo di test neurofisiologici. Tesi di dottorato, Sapienza Università di Roma, a.a. 2011/2012.",
+        status: .partiallyVerified,
+        note: "Doppler method and discussion read on 18 Dec 2026. Secondary source: Doppler patterns, two exams ≥ 30 min apart, effect of craniectomy, drains and open fontanelle.")
     public static let greer2020 = Reference(
         id: "greer2020",
         citation: "Greer DM, Shemie SD, Lewis A, et al. Determination of brain death/death by neurologic criteria: the World Brain Death Project. JAMA. 2020;324(11):1078-1097.",
@@ -55,5 +83,5 @@ public enum NeuroTraumaReferences {
         status: .notVerified,
         note: "Secondary sources, used only for practical tips, never for scoring. Where they differ from ISNCSCI 2019 (ZPP, AIS C vs D), the app follows ISNCSCI 2019.")
 
-    public static let all = [frontera2006, greer2023, greer2020, ibccBrainDeath, dm2008, law578, rupp2021, isncsciItalian, ibccSCI, asiaVideos]
+    public static let all = [frontera2006, greer2023, greer2020, ibccBrainDeath, ihle2020, sady2020, saritasNakip2022, marzana2022, pro2012, dm2008, law578, rupp2021, isncsciItalian, ibccSCI, asiaVideos]
 }

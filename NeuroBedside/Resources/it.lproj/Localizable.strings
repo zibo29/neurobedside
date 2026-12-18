@@ -348,7 +348,6 @@
 "All criteria entered are met for this protocol" = "Tutti i criteri inseriti sono soddisfatti per questo protocollo";
 "Ancillary test" = "Test strumentale";
 "Ancillary test required" = "Test strumentale necessario";
-"Ancillary tests: radionuclide perfusion scan or 4-vessel angiography preferred; TCD alone is not sufficient (IBCC)." = "Test strumentali: preferire scintigrafia perfusionale o angiografia dei 4 vasi; il TCD da solo non basta (IBCC).";
 "Anestesista-rianimatore" = "Anestesista-rianimatore";
 "Answer both questions to see the grade." = "Rispondi alle due domande per vedere il grado.";
 "Any breathing effort during the test?" = "Atti respiratori durante il test?";
@@ -508,3 +507,14 @@
 "Results that changed because of * scores also carry a *. Sum scores use the examined values." = "Anche i risultati cambiati dai punteggi con * riportano *. I punteggi totali usano i valori esaminati.";
 "Mark 0*–4*, 0*, 1* or NT* when another problem explains the score, e.g. fracture, nerve palsy, amputation, pain." = "Segna 0*–4*, 0*, 1* o NV* quando un altro problema spiega il punteggio, es. frattura, paralisi di un nervo, amputazione, dolore.";
 "Above the level of injury count it as normal. At or below it, where the injury also has an effect, count it as not normal: every grade from the examined one to just below normal is then considered. Always write the reason in the notes." = "Sopra il livello di lesione consideralo normale. Al livello o sotto, dove anche la lesione ha un effetto, consideralo non normale: vengono allora valutati tutti i gradi da quello esaminato fino a quello appena sotto il normale. Scrivi sempre il motivo nelle note.";
+
+/* 0.1.2 build 9: apnea test on ECMO, absent flow guide */
+"Accepted tests" = "Esami accettati";
+"Ancillary tests: radionuclide perfusion scan or 4-vessel angiography; transcranial Doppler in adults only (AAN 2023)." = "Indagini strumentali: scintigrafia perfusionale o angiografia dei 4 vasi; Doppler transcranico solo negli adulti (AAN 2023).";
+"Apnea test on ECMO: steps" = "Test di apnea in ECMO: passaggi";
+"DM 2008 does not mention ECMO: these steps come from AAN 2023 and small studies. PaCO2 and pH targets stay those of the decree." = "Il DM 2008 non parla di ECMO: questi passaggi vengono da AAN 2023 e da piccoli studi. I valori di PaCO2 e pH restano quelli del decreto.";
+"Evidence: one guideline, a review and small case series. Follow your ECMO centre's protocol." = "Prove: una linea guida, una revisione e piccole serie di casi. Segui il protocollo del tuo centro ECMO.";
+"Patient on ECMO?" = "Paziente in ECMO?";
+"Post-oxygenator PaCO2" = "PaCO2 post-ossigenatore";
+"Post-oxygenator pH" = "pH post-ossigenatore";
+"Second sample: post-oxygenator" = "Secondo prelievo: post-ossigenatore";

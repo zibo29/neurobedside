@@ -171,13 +171,17 @@ struct PrimaryButton: View {
 struct InfoButton: View {
     let title: String
     let guide: HelpGuide
+    var howTitle: LocalizedStringKey = "How to elicit"
+    var howIcon = "hand.point.up.left"
+    var numbered = true
+    var label: LocalizedStringKey = "How to test"
     @State private var show = false
     var body: some View {
         Button { show = true } label: {
             Image(systemName: "info.circle").font(.title2)
         }
-        .accessibilityLabel(Text("How to test"))
-        .sheet(isPresented: $show) { HelpGuideSheet(title: title, guide: guide) }
+        .accessibilityLabel(Text(label))
+        .sheet(isPresented: $show) { HelpGuideSheet(title: title, guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered) }
     }
 }
 

@@ -105,6 +105,86 @@ public enum BrainDeath {
         tr("Draw an arterial gas at about 10 min (repeat later if targets not reached and the patient is stable).")
     ]
 
+    /// ECMO support during the apnea test (nil = no ECMO).
+    public enum ECMO: String, Codable, CaseIterable, Sendable, Identifiable {
+        case vv, va
+        public var id: String { rawValue }
+        public var title: String { self == .vv ? "V-V ECMO" : "V-A ECMO" }
+        /// V-A: native and circuit blood mix at an unknown point, so one sample may not reflect the brain
+        /// (Greer 2023, recommendation 26; Ihle 2020).
+        public var needsPostOxygenatorSample: Bool { self == .va }
+    }
+
+    /// Apnea test on ECMO: Greer 2023 (recommendation 26), Ihle 2020, Sady 2020, Saritas Nakip 2022. Own wording.
+    public static func ecmoApneaSteps(_ mode: ECMO) -> [String] {
+        [
+            mode == .va
+                ? tr("FiO2 1.0 on the ventilator and on the ECMO blender for about 10 min, then baseline gases: arterial line and post-oxygenator.")
+                : tr("FiO2 1.0 on the ventilator and on the ECMO blender for about 10 min, then a baseline arterial gas."),
+            tr("Start apnea with oxygen: CPAP/PEEP 5–10 cmH2O, or O2 through a tracheal catheter. Keep MAP ≥ 75 mmHg."),
+            tr("Lower the sweep gas in steps, usually to 0.5–1.0 L/min (AAN 2023 allows 0.2–1). Do not switch it off: the circuit would deliver hypoxic blood."),
+            tr("After each step check the post-oxygenator gas: SaO2 > 88%. Below a sweep of half the blood flow, gas exchange is hard to predict."),
+            mode == .va
+                ? tr("Final gases from BOTH sites: post-oxygenator and distal arterial line. Femoral return: right arm. Axillary, carotid or central return: left arm or a leg. Each must reach the PaCO2 and pH targets.")
+                : tr("Final gas from the distal arterial line only: in V-V ECMO there is no mixing point in the aorta."),
+            tr("Low blood pressure: raise ECMO blood flow, fluids, vasopressors. Low oxygen: raise blood flow and/or, carefully, the sweep. If it persists, stop: ancillary test."),
+            tr("CO2 does not rise enough: lower the sweep a little more, or have the ECMO team add CO2 to the circuit, or use an ancillary test.")
+        ]
+    }
+
+    /// Which flow studies count and what "absent flow" looks like.
+    public static func flowStudyGuide(_ p: Region) -> HelpGuide {
+        let angiography = tr("Catheter angiography: contrast stops where the arteries enter the skull, in the front and back circulation, while the external carotid fills.")
+        let scan = tr("Perfusion scan: no tracer uptake in the brain (\"empty skull\").")
+        let ecmo = tr("On ECMO the circuit can dilute the contrast: angiography may be non-diagnostic, and moving the patient is risky.")
+        let report = tr("Answer \"Yes\" only with the specialist's final report.")
+        switch p {
+        case .international:
+            return HelpGuide(
+                howToElicit: [
+                    tr("Radionuclide perfusion scan: SPECT or planar, preferably with a tracer that enters the brain (HMPAO, ECD)."),
+                    tr("4-vessel catheter angiography."),
+                    tr("Transcranial Doppler: adults only. About 10% have no usable bone window.")
+                ],
+                whatCounts: [
+                    scan, angiography,
+                    tr("Transcranial Doppler: oscillating flow or short systolic spikes in the large intracranial arteries."),
+                    report
+                ],
+                pitfalls: [
+                    tr("Not accepted by AAN 2023: CT angiography, MRI or MR angiography, EEG, evoked potentials."),
+                    tr("Doppler with no signal at all may only mean a poor bone window. IBCC considers a single Doppler study unreliable and prefers the perfusion scan."),
+                    tr("First complete the exam and the apnea test as far as possible. If any brain function is present, do not do the test: criteria are not met."),
+                    tr("Not a shortcut for hypothermia or high sedative levels: correct them first (AAN 2023)."),
+                    ecmo
+                ],
+                referenceIDs: ["greer2023", "ibccBrainDeath", "ihle2020"])
+        case .italy:
+            return HelpGuide(
+                howToElicit: [
+                    tr("Catheter angiography: the reference test."),
+                    tr("Brain perfusion scan with a tracer that enters the brain (HMPAO, ECD)."),
+                    tr("Transcranial Doppler, above and below the tentorium."),
+                    tr("CT angiography.")
+                ],
+                whatCounts: [
+                    angiography, scan,
+                    tr("Transcranial Doppler: oscillating flow or short systolic spikes, in two exams at least 30 min apart."),
+                    tr("CT angiography: intracranial arteries do not fill, while the external carotids do."),
+                    report
+                ],
+                pitfalls: [
+                    tr("DM 2008 names no test: it refers to the national guidelines (Consulta tecnica, CNT). Their text was not available: this list comes from two Italian university theses. Check it with your centre."),
+                    tr("Do the test when the patient is not hypotensive: low pressure can stop the flow temporarily."),
+                    tr("Doppler with no signal counts only if an open bone window was shown before."),
+                    tr("Craniectomy, ventricular drain or open fontanelle: flow may persist even with a flat EEG."),
+                    tr("Absent flow does not need to be checked again at the end of the observation (DM 2008, art. 4)."),
+                    ecmo
+                ],
+                referenceIDs: ["dm2008", "marzana2022", "pro2012", "ihle2020"])
+        }
+    }
+
     public enum Status: Equatable, Sendable {
         /// Some criteria still unanswered.
         case incomplete([String])
@@ -130,6 +210,10 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
     public var chronicHypercapnia = false
     public var breathingObserved: Bool?
     public var apneaNotPossible = false
+    // Optional, so records saved before build 9 still open.
+    public var ecmo: BrainDeath.ECMO?
+    public var postOxyPaCO2: Double?
+    public var postOxyPH: Double?
     // Instrumental tests
     public var flowStudyAbsent: Bool?
     /// International: ancillary needed because part of the exam cannot be done or a confounder cannot be removed.
@@ -147,7 +231,16 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
     public init(protocolChoice: BrainDeath.Region = .international) { self.protocolChoice = protocolChoice }
 
     public var apneaTargetReached: Bool? {
-        guard let paco2 = finalPaCO2, let ph = finalPH else { return nil }
+        let arterial = targetReached(paco2: finalPaCO2, ph: finalPH)
+        guard ecmo?.needsPostOxygenatorSample == true else { return arterial }
+        let circuit = targetReached(paco2: postOxyPaCO2, ph: postOxyPH)
+        // One sample below target is enough to say "not reached"; "reached" needs both.
+        if arterial == false || circuit == false { return false }
+        return arterial == true && circuit == true ? true : nil
+    }
+
+    private func targetReached(paco2: Double?, ph: Double?) -> Bool? {
+        guard let paco2, let ph else { return nil }
         var ok = paco2 >= protocolChoice.apneaPaCO2 && ph <= protocolChoice.apneaPH
         if protocolChoice == .international && chronicHypercapnia {
             guard let base = baselinePaCO2 else { return nil }
@@ -212,7 +305,10 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
         if !apneaNotPossible {
             if breathingObserved == nil { missing.append(tr("Apnea test: breathing effort?")) }
             switch apneaTargetReached {
-            case .none: missing.append(tr("Apnea test: final PaCO2 and pH"))
+            case .none:
+                let circuit = ecmo?.needsPostOxygenatorSample == true
+                if !circuit || targetReached(paco2: finalPaCO2, ph: finalPH) == nil { missing.append(tr("Apnea test: final PaCO2 and pH")) }
+                if circuit && targetReached(paco2: postOxyPaCO2, ph: postOxyPH) == nil { missing.append(tr("Apnea test: post-oxygenator PaCO2 and pH")) }
             case .some(false): return .incomplete([tr("Apnea test targets not reached: continue or repeat the test")])
             case .some(true): break
             }

@@ -346,6 +346,54 @@ final class BrainDeathTests: XCTestCase {
         p.finalPH = 7.25; p.chronicHypercapnia = true; p.baselinePaCO2 = 50   // rise 15 < 20
         XCTAssertNotEqual(p.status, .criteriaMet)
     }
+    func testVAECMONeedsBothSamples() {
+        for region in BrainDeath.Region.allCases {
+            var p = complete(region)
+            p.ecmo = .vv                           // one arterial sample is enough
+            XCTAssertEqual(p.status, .criteriaMet)
+            p.ecmo = .va
+            XCTAssertNil(p.apneaTargetReached)
+            XCTAssertEqual(p.status, .incomplete([tr("Apnea test: post-oxygenator PaCO2 and pH")]))
+            p.postOxyPaCO2 = 62
+            XCTAssertNil(p.apneaTargetReached)     // pH still missing
+            p.postOxyPH = 7.28
+            XCTAssertEqual(p.status, .criteriaMet)
+            p.postOxyPaCO2 = 54                    // arterial above 60, circuit below: not valid (Ihle 2020)
+            XCTAssertEqual(p.apneaTargetReached, false)
+            XCTAssertNotEqual(p.status, .criteriaMet)
+            p.postOxyPaCO2 = 62; p.postOxyPH = 7.45
+            XCTAssertEqual(p.apneaTargetReached, false)
+            p.postOxyPH = 7.28; p.finalPaCO2 = 50  // circuit above, arterial below
+            XCTAssertEqual(p.apneaTargetReached, false)
+            p.finalPaCO2 = nil
+            XCTAssertEqual(p.status, .incomplete([tr("Apnea test: final PaCO2 and pH")]))
+            p.postOxyPaCO2 = 50                    // one sample below target is already enough
+            XCTAssertEqual(p.apneaTargetReached, false)
+            p.finalPaCO2 = 65; p.ecmo = nil        // ECMO off: second sample ignored
+            XCTAssertEqual(p.status, .criteriaMet)
+        }
+        var h = complete(.international)           // chronic hypercapnia: +20 in both samples
+        h.ecmo = .va; h.chronicHypercapnia = true; h.baselinePaCO2 = 50
+        h.finalPaCO2 = 72; h.postOxyPaCO2 = 66; h.postOxyPH = 7.2
+        XCTAssertEqual(h.apneaTargetReached, false)
+        h.postOxyPaCO2 = 70
+        XCTAssertEqual(h.apneaTargetReached, true)
+    }
+    func testBrainDeathRecordsFromBeforeECMOStillOpen() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(complete(.italy))) as? [String: Any])
+        for k in ["ecmo", "postOxyPaCO2", "postOxyPH"] { XCTAssertNil(json[k]); json[k] = nil }
+        let old = try JSONDecoder().decode(BrainDeathPayload.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(old, complete(.italy))
+        var new = complete(.italy); new.ecmo = .va; new.postOxyPaCO2 = 61; new.postOxyPH = 7.3
+        XCTAssertEqual(try JSONDecoder().decode(BrainDeathPayload.self, from: JSONEncoder().encode(new)), new)
+    }
+    func testBrainDeathGuideReferencesExist() {
+        for region in BrainDeath.Region.allCases {
+            for id in BrainDeath.flowStudyGuide(region).referenceIDs + ["sady2020", "saritasNakip2022"] {
+                XCTAssertNotNil(Bibliography.reference(id), id)
+            }
+        }
+    }
     func testDocumentedFlowIsNeverMet() {
         for region in BrainDeath.Region.allCases {
             var p = complete(region)

@@ -78,10 +78,15 @@ Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form,
 | rupp2021 | Rupp R, et al. ISNCSCI revised 2019. Top Spinal Cord Inj Rehabil. 2021;27(2):1-22. doi:10.46292/sci2702-1 | partially verified |
 | isncsciItalian | ISNCSCI worksheet, versione italiana (ASIA/ISCoS), CC BY-NC-ND 4.0 — resources/articles | verified (form) |
 | ibccSCI | Farkas J. Spinal cord injury. IBCC, updated 22 Mar 2026. https://emcrit.org/ibcc/sci/ | verified (read) |
-| greer2023 | Greer DM, Kirschen MP, Lewis A, et al. Neurology. 2023;101(24):1112-1132. PMID 37821233 | partially verified |
+| greer2023 | Greer DM, Kirschen MP, Lewis A, et al. Neurology. 2023;101(24):1112-1132. PMID 37821233. doi:10.1212/WNL.0000000000207740 | verified (recommendations 25–33 read in PMC10791061) |
 | greer2020 | Greer DM, Shemie SD, Lewis A, et al. JAMA. 2020;324(11):1078-1097. PMID 32761206 | partially verified |
 | ibccBrainDeath | Farkas J. Brain death. IBCC, updated 5 Jan 2025. https://emcrit.org/ibcc/brain-death/ | verified (read) |
 | dm2008 | DM Salute 11 aprile 2008, GU n. 136, 12/06/2008 | verified (text) |
+| ihle2020 | Ihle JF, Burrell AJC, Philpot SJ, et al. ASAIO J. 2020;66:e23-e28. doi:10.1097/MAT.0000000000001086 | verified (PDF) |
+| sady2020 | Sady ERR, Junqueira L, Veiga VC, Rojas SSO. Rev Bras Ter Intensiva. 2020;32(2):312-318. doi:10.5935/0103-507X.20200048 | verified (PDF) |
+| saritasNakip2022 | Saritas Nakip O, Kesici S, Terzi K, Bayrakci B. J Extra Corpor Technol. 2022;54:83-87 | verified (PDF); paediatric |
+| marzana2022 | Marzana S. Tesi di laurea, Università di Padova, 2021-2022 (chapter 4.7, flow studies) | secondary source |
+| pro2012 | Pro S. Tesi di dottorato, Sapienza Università di Roma, 2011/2012 (transcranial Doppler) | secondary source |
 | law578 | Legge 29 dicembre 1993, n. 578 | partially verified |
 
 Educational videos about ASIA/ISNCSCI (key `asiaVideos`): three transcripts supplied by the project owner

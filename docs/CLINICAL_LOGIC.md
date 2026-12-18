@@ -138,6 +138,16 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - 0.1.2 (4): coma / unconsciousness cannot be marked "Not testable"; it must always be assessed (DM 2008 art. 3, 1a).
   Reflex titles are neutral ("Corneal reflex": Absent / Present) and coma is answered Yes / No, to avoid double negatives.
 
+- 0.1.2 (9): apnea test on ECMO (Greer 2023 recommendation 26, read in full; Ihle 2020; Sady 2020; Saritas Nakip 2022).
+  V-V: arterial sample only. V-A: distal arterial AND post-oxygenator PaCO2 and pH must both reach the region's targets;
+  one sample below target = not reached, one missing = incomplete. In chronic hypercapnia both must also be ≥ 20 above baseline.
+  Applied to Italy too, although DM 2008 does not mention ECMO (needs clinician review).
+- 0.1.2 (9): "i" on "Absent cerebral blood flow documented?". International from Greer 2023 recommendations 27–33
+  (scan, 4-vessel angiography, TCD in adults; not CTA, MRA, EEG, evoked potentials). Italy: DM 2008 names no test and refers to
+  the CNT guidelines, whose text was not found; the methods come from two theses (secondary, **to be confirmed**).
+- OPEN: Greer 2023 full text asks for pH **<** 7.30 and a PaCO2 rise ≥ 20 mmHg over baseline in **every** patient; the app (from IBCC)
+  uses pH ≤ 7.30 and the +20 rule only in chronic hypercapnia. Not changed: waiting for the project owner's decision.
+
 ### ISNCSCI validation against reference cases (0.1.2 build 6)
 - Reference: Rick Hansen Institute ISNCSCI algorithm validation set (82 cases: InStep module, ASIA special article,
   NT cases, original cases), file spec/domain/isncsci-validation-tests.ts of github.com/thbland/core (RHI TypeScript
