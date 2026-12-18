@@ -93,6 +93,23 @@ public enum ISNCSCI {
         }
     }
 
+    public enum Score: String, Codable, CaseIterable, Sendable {
+        case motor = "M", lightTouch = "LT", pinPrick = "PP"
+        /// Normal value.
+        public var top: Int { self == .motor ? 5 : 2 }
+    }
+    /// "*" = abnormal or untestable for a reason other than the SCI. The examiner decides how it is classified.
+    public enum NonSCI: String, Codable, Sendable {
+        /// Replaced by a normal score for classification (e.g. above the level of injury).
+        case normal
+        /// Any grade from the examined one up to just below normal is possible (e.g. on top of an SCI deficit).
+        case notNormal
+    }
+    /// Results that can carry a "*".
+    public enum Field: Hashable, Sendable {
+        case sensoryLevel(Side), motorLevel(Side), nli, ais, sensoryZPP(Side), motorZPP(Side)
+    }
+
     public struct Result: Equatable, Sendable {
         public var sensoryLevel: [Side: String] = [:]
         public var motorLevel: [Side: String] = [:]
@@ -107,6 +124,21 @@ public enum ISNCSCI {
         public var lems: [Side: Int] = [:]
         public var lightTouch: [Side: Int] = [:]
         public var pinPrick: [Side: Int] = [:]
+        /// Results that changed because of "*"-tagged scores: they are written with a "*" too.
+        public var starred: Set<Field> = []
+
+        /// As written on the worksheet: level, "ND" or "NA", with "*" when it depends on tagged scores.
+        public func text(_ f: Field) -> String { raw(f) + (starred.contains(f) ? "*" : "") }
+        func raw(_ f: Field) -> String {
+            switch f {
+            case .sensoryLevel(let s): return sensoryLevel[s] ?? "ND"
+            case .motorLevel(let s): return motorLevel[s] ?? "ND"
+            case .nli: return nli ?? "ND"
+            case .ais: return ais?.rawValue ?? "ND"
+            case .sensoryZPP(let s): return sensoryZPP[s] ?? "NA"
+            case .motorZPP(let s): return motorZPP[s] ?? "NA"
+            }
+        }
     }
 }
 
@@ -122,10 +154,12 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
     /// Lowest non-key muscle with motor function, per side ("R"/"L"): a level, or "none". Missing = not assessed.
     /// Used for AIS B vs C, and for the motor ZPP when it determines AIS C (ISNCSCI 2019).
     public var nonKeyLevel: [String: String] = [:]
+    /// "*" tags, "M.R.C5" / "LT.R.C5" / "PP.R.C5". The examined value stays in `motor`, `lightTouch`, `pinPrick`.
+    public var nonSCI: [String: ISNCSCI.NonSCI] = [:]
     public var notes = ""
     public init() {}
 
-    private enum CodingKeys: String, CodingKey { case motor, lightTouch, pinPrick, vac, dap, nonKeyLevel, notes }
+    private enum CodingKeys: String, CodingKey { case motor, lightTouch, pinPrick, vac, dap, nonKeyLevel, nonSCI, notes }
     /// Tolerant decoding: records saved by earlier builds still open.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -135,6 +169,7 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
         vac = try c.decodeIfPresent(Bool.self, forKey: .vac)
         dap = try c.decodeIfPresent(Bool.self, forKey: .dap)
         nonKeyLevel = try c.decodeIfPresent([String: String].self, forKey: .nonKeyLevel) ?? [:]
+        nonSCI = try c.decodeIfPresent([String: ISNCSCI.NonSCI].self, forKey: .nonSCI) ?? [:]
         notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
     }
 
@@ -150,29 +185,76 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
     public func lt(_ side: ISNCSCI.Side, _ level: String) -> Int? { lightTouch[Self.key(side, level)] }
     public func pp(_ side: ISNCSCI.Side, _ level: String) -> Int? { pinPrick[Self.key(side, level)] }
 
-    /// Quick fill: everything down to `level` normal (motor 5, sensation 2), on the given sides. Lower values are kept.
+    // MARK: Values and "*" tags
+
+    public func value(_ score: ISNCSCI.Score, _ side: ISNCSCI.Side, _ level: String) -> Int? {
+        switch score {
+        case .motor: return m(side, level)
+        case .lightTouch: return lt(side, level)
+        case .pinPrick: return pp(side, level)
+        }
+    }
+    public static func tagKey(_ score: ISNCSCI.Score, _ side: ISNCSCI.Side, _ level: String) -> String { "\(score.rawValue).\(key(side, level))" }
+
+    /// Only abnormal or untested scores can carry a tag (0*–4*, 0*, 1*, NT*); a normal score never does.
+    public func tag(_ score: ISNCSCI.Score, _ side: ISNCSCI.Side, _ level: String) -> ISNCSCI.NonSCI? {
+        guard value(score, side, level) != score.top else { return nil }
+        return nonSCI[Self.tagKey(score, side, level)]
+    }
+    public mutating func setTag(_ tag: ISNCSCI.NonSCI?, _ score: ISNCSCI.Score, _ side: ISNCSCI.Side, _ level: String) {
+        nonSCI[Self.tagKey(score, side, level)] = value(score, side, level) == score.top ? nil : tag
+    }
+    /// Sets a score; a normal score drops the tag.
+    public mutating func set(_ v: Int?, _ score: ISNCSCI.Score, _ side: ISNCSCI.Side, _ level: String) {
+        let k = Self.key(side, level)
+        switch score {
+        case .motor: motor[k] = v
+        case .lightTouch: lightTouch[k] = v
+        case .pinPrick: pinPrick[k] = v
+        }
+        if v == score.top { nonSCI[Self.tagKey(score, side, level)] = nil }
+    }
+
+    public struct TaggedScore: Identifiable, Equatable, Sendable {
+        public let score: ISNCSCI.Score, side: ISNCSCI.Side, level: String, value: Int?, tag: ISNCSCI.NonSCI
+        public var id: String { ISNCSCIPayload.tagKey(score, side, level) }
+    }
+    /// All tagged scores, right side first, rostral to caudal.
+    public var taggedScores: [TaggedScore] {
+        guard !nonSCI.isEmpty else { return [] }
+        return ISNCSCI.Side.allCases.flatMap { s in
+            ISNCSCI.dermatomes.flatMap { l in
+                ISNCSCI.Score.allCases.compactMap { c in
+                    tag(c, s, l).map { TaggedScore(score: c, side: s, level: l, value: value(c, s, l), tag: $0) }
+                }
+            }
+        }
+    }
+
+    /// Quick fill: everything down to `level` normal (motor 5, sensation 2), on the given sides. Lower values and
+    /// "*"-tagged scores are kept.
     public mutating func fillNormal(through level: String, sides: [ISNCSCI.Side] = ISNCSCI.Side.allCases) {
         let last = ISNCSCI.index(level)
         for side in sides {
             for d in ISNCSCI.dermatomes where ISNCSCI.index(d) <= last {
-                lightTouch[Self.key(side, d)] = 2
-                pinPrick[Self.key(side, d)] = 2
+                if tag(.lightTouch, side, d) == nil { set(2, .lightTouch, side, d) }
+                if tag(.pinPrick, side, d) == nil { set(2, .pinPrick, side, d) }
             }
             for k in ISNCSCI.keyMuscles where ISNCSCI.index(k) <= last {
-                motor[Self.key(side, k)] = 5
+                if tag(.motor, side, k) == nil { set(5, .motor, side, k) }
             }
         }
     }
-    /// Quick fill: every empty value below `level` set to absent (motor 0, sensation 0).
+    /// Quick fill: every empty value below `level` set to absent (motor 0, sensation 0). NT* is kept.
     public mutating func fillAbsent(below level: String, sides: [ISNCSCI.Side] = ISNCSCI.Side.allCases) {
         let first = ISNCSCI.index(level)
         for side in sides {
             for d in ISNCSCI.dermatomes where ISNCSCI.index(d) > first {
-                if lightTouch[Self.key(side, d)] == nil { lightTouch[Self.key(side, d)] = 0 }
-                if pinPrick[Self.key(side, d)] == nil { pinPrick[Self.key(side, d)] = 0 }
+                if lt(side, d) == nil, tag(.lightTouch, side, d) == nil { lightTouch[Self.key(side, d)] = 0 }
+                if pp(side, d) == nil, tag(.pinPrick, side, d) == nil { pinPrick[Self.key(side, d)] = 0 }
             }
             for k in ISNCSCI.keyMuscles where ISNCSCI.index(k) > first {
-                if motor[Self.key(side, k)] == nil { motor[Self.key(side, k)] = 0 }
+                if m(side, k) == nil, tag(.motor, side, k) == nil { motor[Self.key(side, k)] = 0 }
             }
         }
     }
@@ -181,46 +263,53 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
     public var enteredCount: Int { motor.count + lightTouch.count + pinPrick.count + (vac == nil ? 0 : 1) + (dap == nil ? 0 : 1) }
     public static let totalCount = 2 * (ISNCSCI.keyMuscles.count + 2 * ISNCSCI.dermatomes.count) + 2
 
-    // MARK: Not-tested values (NT)
+    // MARK: Uncertain values (NT and "*")
 
-    /// Copy with every NT value filled: normal (motor 5, sensation 2) or absent (0). Sensory and motor levels and the NLI
-    /// only move caudally when values rise, so if both fillings give the same answer, the answer is certain despite NT.
+    /// Copy with every score at its lowest or highest possible value for classification. Untested: 0 … normal.
+    /// Tagged "*": normal, or (not normal) from the examined grade to just below normal. Sensory and motor levels and the
+    /// NLI only move caudally when scores rise, so if both copies give the same answer, the answer is certain.
     /// Validated against the Rick Hansen Institute ISNCSCI test cases (see docs/CLINICAL_LOGIC.md).
-    public func filled(normal: Bool) -> ISNCSCIPayload {
+    private func extreme(high: Bool) -> ISNCSCIPayload {
         var q = self
-        for side in ISNCSCI.Side.allCases {
+        q.nonSCI = [:]
+        func bound(_ c: ISNCSCI.Score, _ s: ISNCSCI.Side, _ l: String) -> Int {
+            let v = value(c, s, l)
+            switch tag(c, s, l) {
+            case .normal: return c.top
+            case .notNormal: return high ? c.top - 1 : v ?? 0
+            case nil: return v ?? (high ? c.top : 0)
+            }
+        }
+        for s in ISNCSCI.Side.allCases {
             for d in ISNCSCI.dermatomes {
-                let k = Self.key(side, d)
-                if q.lightTouch[k] == nil { q.lightTouch[k] = normal ? 2 : 0 }
-                if q.pinPrick[k] == nil { q.pinPrick[k] = normal ? 2 : 0 }
+                q.lightTouch[Self.key(s, d)] = bound(.lightTouch, s, d)
+                q.pinPrick[Self.key(s, d)] = bound(.pinPrick, s, d)
             }
-            for m in ISNCSCI.keyMuscles where q.motor[Self.key(side, m)] == nil {
-                q.motor[Self.key(side, m)] = normal ? 5 : 0
-            }
+            for k in ISNCSCI.keyMuscles { q.motor[Self.key(s, k)] = bound(.motor, s, k) }
         }
         return q
     }
 
-    /// (most rostral, most caudal) possible value; equal when certain.
-    private func bounds(_ side: ISNCSCI.Side, _ f: (ISNCSCIPayload, ISNCSCI.Side) -> String?) -> (lo: String, hi: String)? {
-        if let v = f(self, side) { return (v, v) }
-        guard let lo = f(filled(normal: false), side), let hi = f(filled(normal: true), side) else { return nil }
-        return (lo, hi)
+    /// The two copies, so that they are made only once per result.
+    private struct Range {
+        let lo, hi: ISNCSCIPayload
+        func sensory(_ s: ISNCSCI.Side) -> (lo: String, hi: String) { (lo.directSensoryLevel(s), hi.directSensoryLevel(s)) }
+        func motor(_ s: ISNCSCI.Side) -> (lo: String, hi: String) { (lo.directMotorLevel(s), hi.directMotorLevel(s)) }
+        var nli: (lo: String, hi: String) { (lo.directNLI(), hi.directNLI()) }
+        static func certain(_ b: (lo: String, hi: String)) -> String? { b.lo == b.hi ? b.lo : nil }
     }
+    private var range: Range { Range(lo: extreme(high: false), hi: extreme(high: true)) }
 
     // MARK: Step 1 – sensory level
 
     /// Most caudal dermatome intact (2) for both LT and PP, with all dermatomes above intact. nil = ND.
-    public func sensoryLevel(_ side: ISNCSCI.Side) -> String? {
-        guard let b = bounds(side, { $0.directSensoryLevel($1) }), b.lo == b.hi else { return nil }
-        return b.lo
-    }
+    public func sensoryLevel(_ side: ISNCSCI.Side) -> String? { Range.certain(range.sensory(side)) }
 
-    private func directSensoryLevel(_ side: ISNCSCI.Side) -> String? {
+    /// The direct functions work on complete copies (see `extreme`): every score is present.
+    private func directSensoryLevel(_ side: ISNCSCI.Side) -> String {
         var last = "C1"
         for d in ISNCSCI.dermatomes {
-            guard let a = lt(side, d), let b = pp(side, d) else { return nil }
-            if a < 2 || b < 2 { return last }
+            if (lt(side, d) ?? 0) < 2 || (pp(side, d) ?? 0) < 2 { return last }
             last = d
         }
         return "INT"
@@ -230,18 +319,15 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
 
     /// Most caudal key muscle ≥ 3 with all key muscles above = 5. Where there is no myotome (C1–C4, T2–L1,
     /// S2–S5) the motor level follows the sensory level if testable motor function above is normal. nil = ND.
-    public func motorLevel(_ side: ISNCSCI.Side) -> String? {
-        guard let b = bounds(side, { $0.directMotorLevel($1) }), b.lo == b.hi else { return nil }
-        return b.lo
-    }
+    public func motorLevel(_ side: ISNCSCI.Side) -> String? { Range.certain(range.motor(side)) }
 
-    private func directMotorLevel(_ side: ISNCSCI.Side) -> String? {
-        guard let sl = directSensoryLevel(side) else { return nil }
+    private func directMotorLevel(_ side: ISNCSCI.Side) -> String {
+        let sl = directSensoryLevel(side)
         let slIndex = ISNCSCI.rank(sl)
         if slIndex < ISNCSCI.index("C4") { return sl }
         var candidate = "C4"
         for k in ISNCSCI.upperKeyMuscles {
-            guard let g = m(side, k) else { return nil }
+            let g = m(side, k) ?? 0
             if g < 3 { return candidate }
             candidate = k
             if g < 5 { return k }
@@ -250,7 +336,7 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
         if slIndex < ISNCSCI.index("L1") { return slIndex <= ISNCSCI.index("T1") ? "T1" : sl }
         candidate = "L1"
         for k in ISNCSCI.lowerKeyMuscles {
-            guard let g = m(side, k) else { return nil }
+            let g = m(side, k) ?? 0
             if g < 3 { return candidate }
             candidate = k
             if g < 5 { return k }
@@ -261,29 +347,34 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
 
     // MARK: Step 3 – NLI
 
-    private func directNLI() -> String? {
-        var ranks: [Int] = []
-        for s in ISNCSCI.Side.allCases {
-            guard let sl = directSensoryLevel(s), let ml = directMotorLevel(s) else { return nil }
-            ranks += [ISNCSCI.rank(sl), ISNCSCI.rank(ml)]
-        }
-        let r = ranks.min()!
+    private func directNLI() -> String {
+        let r = ISNCSCI.Side.allCases.flatMap { [ISNCSCI.rank(directSensoryLevel($0)), ISNCSCI.rank(directMotorLevel($0))] }.min()!
         return r >= ISNCSCI.levels.count ? "INT" : ISNCSCI.levels[r]
-    }
-
-    private var nliBounds: (lo: String, hi: String)? {
-        if let v = directNLI() { return (v, v) }
-        guard let lo = filled(normal: false).directNLI(), let hi = filled(normal: true).directNLI() else { return nil }
-        return (lo, hi)
     }
 
     // MARK: Steps 4–6 – completeness, AIS, ZPP
 
     public var result: ISNCSCI.Result {
+        var r = classified
+        guard !taggedScores.isEmpty else { return r }
+        // A result gets a "*" when the tagged scores changed it compared with the examined scores.
+        var examined = self
+        examined.nonSCI = [:]
+        let e = examined.classified
+        let sides = ISNCSCI.Side.allCases
+        let fields: [ISNCSCI.Field] = [.nli, .ais] + sides.flatMap { [.sensoryLevel($0), .motorLevel($0), .sensoryZPP($0), .motorZPP($0)] }
+        r.starred = Set(fields.filter { r.raw($0) != e.raw($0) })
+        if sides.contains(where: { r.starred.contains(.sensoryLevel($0)) || r.starred.contains(.motorLevel($0)) }) { r.starred.insert(.nli) }
+        return r
+    }
+
+    private var classified: ISNCSCI.Result {
         var r = ISNCSCI.Result()
+        let range = self.range, lo = range.lo, hi = range.hi
         for s in ISNCSCI.Side.allCases {
-            r.sensoryLevel[s] = sensoryLevel(s)
-            r.motorLevel[s] = motorLevel(s)
+            r.sensoryLevel[s] = Range.certain(range.sensory(s))
+            r.motorLevel[s] = Range.certain(range.motor(s))
+            // Sum scores always use the examined scores, also when tagged "*".
             let ue = ISNCSCI.upperKeyMuscles.map { m(s, $0) }
             if !ue.contains(where: { $0 == nil }) { r.uems[s] = ue.compactMap { $0 }.reduce(0, +) }
             let le = ISNCSCI.lowerKeyMuscles.map { m(s, $0) }
@@ -293,59 +384,61 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
             let pps = ISNCSCI.dermatomes.map { pp(s, $0) }
             if !pps.contains(where: { $0 == nil }) { r.pinPrick[s] = pps.compactMap { $0 }.reduce(0, +) }
         }
-        if let b = nliBounds, b.lo == b.hi { r.nli = b.lo }
+        r.nli = Range.certain(range.nli)
 
         // Step 4: complete = no VAC, no DAP and S4-5 LT and PP = 0 on both sides.
-        let sacral = ISNCSCI.Side.allCases.flatMap { [lt($0, "S4-5"), pp($0, "S4-5")] }
-        let sacralSensation: Bool? = sacral.contains(where: { ($0 ?? 0) > 0 }) ? true
-            : (sacral.contains(where: { $0 == nil }) ? nil : false)
+        func sacral(_ p: ISNCSCIPayload, _ s: ISNCSCI.Side) -> Bool { (p.lt(s, "S4-5") ?? 0) > 0 || (p.pp(s, "S4-5") ?? 0) > 0 }
+        let sacralSensation: Bool? = ISNCSCI.Side.allCases.contains { sacral(lo, $0) } ? true
+            : (ISNCSCI.Side.allCases.contains { sacral(hi, $0) } ? nil : false)
         if vac == true || dap == true || sacralSensation == true {
             r.complete = false
         } else if vac == false && dap == false && sacralSensation == false {
             r.complete = true
         }
 
-        r.ais = ais(complete: r.complete)
+        r.ais = ais(complete: r.complete, range)
 
         // Step 6: ZPP only when sacral function is absent (motor: no VAC; sensory: no DAP and no S4-5 sensation).
         for s in ISNCSCI.Side.allCases {
             if vac != true {
-                let b = vac == false ? bounds(s, { $0.directMotorLevel($1) }) : nil
+                let b = vac == false ? range.motor(s) : nil
                 if b?.lo != "INT" {
                     // A non-key muscle is the motor ZPP only when it determines AIS C, so never in a complete injury
                     // (Kirshblum 2021, case 4).
                     var extra: Int?
                     if r.complete == false, let nk = nonKeyIndex(s), let b, nk > ISNCSCI.rank(b.hi) + 3 { extra = nk }
-                    r.motorZPP[s] = zpp(b, levels: ISNCSCI.keyMuscles, extra: extra) { [m(s, $0)] }
+                    r.motorZPP[s] = zpp(b, levels: ISNCSCI.keyMuscles, extra: extra,
+                                         certain: { (lo.m(s, $0) ?? 0) > 0 }, possible: { (hi.m(s, $0) ?? 0) > 0 })
                 }
             }
-            let sideSacral = [lt(s, "S4-5"), pp(s, "S4-5")]
-            if dap != true, !sideSacral.contains(where: { ($0 ?? 0) > 0 }) {
-                let applicable = dap == false && !sideSacral.contains(where: { $0 == nil })
-                let b = applicable ? bounds(s, { $0.directSensoryLevel($1) }) : nil
-                r.sensoryZPP[s] = zpp(b, levels: ISNCSCI.dermatomes, extra: nil) { [lt(s, $0), pp(s, $0)] }
+            if dap != true, !sacral(lo, s) {
+                let b = dap == false && !sacral(hi, s) ? range.sensory(s) : nil
+                r.sensoryZPP[s] = zpp(b, levels: ISNCSCI.dermatomes, extra: nil,
+                                      certain: { (lo.lt(s, $0) ?? 0) > 0 || (lo.pp(s, $0) ?? 0) > 0 },
+                                      possible: { (hi.lt(s, $0) ?? 0) > 0 || (hi.pp(s, $0) ?? 0) > 0 })
             }
         }
         return r
     }
 
     /// Most caudal level with any function, not above the (motor or sensory) level.
-    /// "ND" if the level is unknown and could be below that function, or if a value further down was not tested.
-    private func zpp(_ b: (lo: String, hi: String)?, levels: [String], extra: Int?, values: (String) -> [Int?]) -> String {
+    /// "ND" if the level is unknown and could be below that function, or if an uncertain score further down could have function.
+    private func zpp(_ b: (lo: String, hi: String)?, levels: [String], extra: Int?,
+                     certain: (String) -> Bool, possible: (String) -> Bool) -> String {
         guard let b else { return "ND" }
-        var lowest = levels.filter { values($0).contains(where: { ($0 ?? 0) > 0 }) }.map(ISNCSCI.index).max() ?? 0
+        var lowest = levels.filter(certain).map(ISNCSCI.index).max() ?? 0
         if let extra { lowest = max(lowest, extra) }
         let hi = ISNCSCI.rank(b.hi)
         if b.lo != b.hi && lowest < hi { return "ND" }
         let end = max(lowest, hi)
-        if levels.contains(where: { ISNCSCI.index($0) > end && values($0).contains(where: { $0 == nil }) }) { return "ND" }
+        if levels.contains(where: { ISNCSCI.index($0) > end && possible($0) }) { return "ND" }
         return ISNCSCI.levels[end]
     }
 
-    private func ais(complete: Bool?) -> ISNCSCI.AIS? {
+    private func ais(complete: Bool?, _ range: Range) -> ISNCSCI.AIS? {
         guard let complete else { return nil }
         if complete { return .a }
-        guard let nli = nliBounds else { return nil }
+        let nli = range.nli
         if nli.lo == "INT" && nli.hi == "INT" { return vac == true ? .e : nil }
         if nli.hi == "INT" { return nil }
 
@@ -353,12 +446,12 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
         if vac != true {
             var definite = false, possible = false
             for s in ISNCSCI.Side.allCases {
-                guard let ml = bounds(s, { $0.directMotorLevel($1) }) else { return nil }
+                let ml = range.motor(s)
                 let lo = ISNCSCI.rank(ml.lo) + 3, hi = ISNCSCI.rank(ml.hi) + 3
                 for k in ISNCSCI.keyMuscles {
-                    let g = m(s, k), i = ISNCSCI.index(k)
-                    if i > hi && (g ?? 0) > 0 { definite = true }
-                    if i > lo && (g == nil || g! > 0) { possible = true }
+                    let i = ISNCSCI.index(k)
+                    if i > hi && (range.lo.m(s, k) ?? 0) > 0 { definite = true }
+                    if i > lo && (range.hi.m(s, k) ?? 0) > 0 { possible = true }
                 }
                 if let nk = nonKeyIndex(s) {
                     if nk > hi { definite = true }
@@ -378,11 +471,8 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
             for s in ISNCSCI.Side.allCases {
                 for k in ISNCSCI.keyMuscles where ISNCSCI.index(k) > n {
                     total += 1
-                    if let g = m(s, k) {
-                        if g >= 3 { low += 1; high += 1 }
-                    } else {
-                        high += 1
-                    }
+                    if (range.lo.m(s, k) ?? 0) >= 3 { low += 1 }
+                    if (range.hi.m(s, k) ?? 0) >= 3 { high += 1 }
                 }
             }
             if total == 0 { grades.insert(.d); continue }
@@ -394,8 +484,6 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
 
     public var summary: String {
         let r = result
-        let nli = r.nli ?? "ND"
-        let ais = r.ais?.rawValue ?? "ND"
-        return trf("ISNCSCI: NLI %@, AIS %@", nli, ais)
+        return trf("ISNCSCI: NLI %@, AIS %@", r.text(.nli), r.text(.ais))
     }
 }

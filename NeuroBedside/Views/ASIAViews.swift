@@ -201,6 +201,7 @@ struct ISNCSCIView: View {
             VStack(alignment: .leading, spacing: 18) {
                 ResultGrid(result: payload.result)
                     .bedsideCard()
+                if !payload.taggedScores.isEmpty { StarList(payload: payload) }
                 SectionHeader(title: "Lowest non-key muscle with motor function", systemImage: "questionmark.circle.fill")
                 ForEach(ISNCSCI.Side.allCases) { s in
                     HStack {
@@ -221,7 +222,7 @@ struct ISNCSCIView: View {
                     .bedsideCard()
                 }
                 Text("Only if AIS looks like B: non-key muscle function more than 3 levels below the motor level changes AIS B into C, and that level then becomes the motor ZPP (ISNCSCI 2019).").font(.caption).foregroundStyle(.secondary)
-                TextField("Notes (e.g. reason for NT, central cord or Brown-Séquard pattern)", text: $payload.notes, axis: .vertical)
+                TextField("Notes (e.g. reason for NT or *, central cord or Brown-Séquard pattern)", text: $payload.notes, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                 ExaminerInline()
                 Text("Neurogenic shock (bradycardia, hypotension) is different from spinal shock (loss of reflexes below the lesion). MAP targets after acute SCI are debated: guideline ranges go from 75–80 up to 90–95 mmHg for several days; IBCC considers about 75–85 mmHg reasonable.")
@@ -244,10 +245,10 @@ private struct ASIAStrip: View {
         Button(action: open) {
             VStack(spacing: 6) {
                 HStack(spacing: 6) {
-                    chip("AIS", r.ais?.rawValue ?? "ND", tint: r.ais.map(\.color))
-                    chip("NLI", r.nli ?? "ND", tint: r.nli == nil ? nil : .accentColor)
-                    chip("Sensory", pair(r.sensoryLevel), tint: nil)
-                    chip("Motor", pair(r.motorLevel), tint: nil)
+                    chip("AIS", r.text(.ais), tint: r.ais.map(\.color))
+                    chip("NLI", r.text(.nli), tint: r.nli == nil ? nil : .accentColor)
+                    chip("Sensory", "\(r.text(.sensoryLevel(.right))) · \(r.text(.sensoryLevel(.left)))", tint: nil)
+                    chip("Motor", "\(r.text(.motorLevel(.right))) · \(r.text(.motorLevel(.left)))", tint: nil)
                 }
                 ProgressView(value: Double(payload.enteredCount), total: Double(ISNCSCIPayload.totalCount))
                     .tint(payload.enteredCount == ISNCSCIPayload.totalCount ? .green : .accentColor)
@@ -259,7 +260,6 @@ private struct ASIAStrip: View {
         .buttonStyle(.plain)
         .animation(.snappy, value: payload)
     }
-    private func pair(_ d: [ISNCSCI.Side: String]) -> String { "\(d[.right] ?? "ND") · \(d[.left] ?? "ND")" }
     private func chip(_ title: LocalizedStringKey, _ value: String, tint: Color?) -> some View {
         VStack(spacing: 0) {
             Text(title).font(.caption2.weight(.semibold))
@@ -315,10 +315,10 @@ private struct LevelPanel: View {
                 Text(ISNCSCI.Side.left.title).tag([ISNCSCI.Side.left])
             }
             .pickerStyle(.segmented)
-            row("Light touch", "hand.point.up.left.fill", \.lightTouch, max: 2)
-            row("Pin prick", "pin.fill", \.pinPrick, max: 2)
+            row("Light touch", "hand.point.up.left.fill", .lightTouch)
+            row("Pin prick", "pin.fill", .pinPrick)
             if isKey {
-                row(LocalizedStringKey(ISNCSCI.muscleName(level)), "figure.strengthtraining.traditional", \.motor, max: 5)
+                row(LocalizedStringKey(ISNCSCI.muscleName(level)), "figure.strengthtraining.traditional", .motor)
             } else if level == "S4-5" {
                 VStack(alignment: .leading, spacing: 6) {
                     sacral("Voluntary anal contraction (VAC)", \.vac)
@@ -354,9 +354,12 @@ private struct LevelPanel: View {
         .accessibilityLabel(Text(label))
     }
 
-    private func row(_ title: LocalizedStringKey, _ icon: String, _ path: WritableKeyPath<ISNCSCIPayload, [String: Int]>, max: Int) -> some View {
-        let values = sides.map { payload[keyPath: path][ISNCSCIPayload.key($0, level)] }
-        let same = Set(values).count == 1
+    private func row(_ title: LocalizedStringKey, _ icon: String, _ score: ISNCSCI.Score) -> some View {
+        let max = score.top
+        let values = sides.map { payload.value(score, $0, level) }
+        let tags = sides.map { payload.tag(score, $0, level) }
+        let same = Set(values).count == 1 && Set(tags).count == 1
+        let star = tags[0] == nil ? "" : "*"
         let sensory = max == 2
         // Sensory rows: title on the left, big buttons on the right. Strength: title above, seven buttons.
         let layout = sensory ? AnyLayout(HStackLayout(spacing: 8)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 3))
@@ -366,26 +369,43 @@ private struct LevelPanel: View {
                 Label(title, systemImage: icon).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                 if !sensory { Spacer(minLength: 4) }
                 if same {
-                    if let v = values[0] { Text(max == 2 ? Self.sensoryWord(v) : Self.motorWord(v)).foregroundStyle(.secondary) }
+                    if let tag = tags[0] {
+                        Text(tag == .normal ? "* as normal" : "* not normal").fontWeight(.semibold).foregroundStyle(StarMark.color)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    } else if let v = values[0] {
+                        Text(max == 2 ? Self.sensoryWord(v) : Self.motorWord(v)).foregroundStyle(.secondary)
+                    }
                 } else {
-                    (Text("R") + Text(verbatim: " \(values[0].map(String.init) ?? "–") · ") + Text("L") + Text(verbatim: " \(values[1].map(String.init) ?? "–")"))
+                    (Text("R") + Text(verbatim: " \(values[0].map(String.init) ?? "–")\(star) · ") + Text("L") + Text(verbatim: " \(values[1].map(String.init) ?? "–")\(tags[1] == nil ? "" : "*")"))
                         .fontWeight(.bold).foregroundStyle(.orange)
                 }
             }
             .font(.caption)
             .frame(width: sensory ? 112 : nil, alignment: .leading)
-            HStack(spacing: 6) {
+            HStack(spacing: sensory ? 6 : 4) {
                 ForEach(Array(0...max), id: \.self) { v in
-                    valueButton(Text(verbatim: "\(v)"), on: same && values[0] == v,
-                                tint: max == 2 ? BodyMapView.sensoryColor(v) : BodyMapView.motorColor(v)) { set(path, v) }
+                    valueButton(Text(verbatim: same && values[0] == v ? "\(v)\(star)" : "\(v)"), on: same && values[0] == v,
+                                tint: max == 2 ? BodyMapView.sensoryColor(v) : BodyMapView.motorColor(v)) { set(score, v) }
                 }
-                valueButton(Text("NT"), on: same && values[0] == nil, tint: Color(.systemGray4)) { set(path, nil) }
+                valueButton(Text("NT") + Text(verbatim: same && values[0] == nil ? star : ""), on: same && values[0] == nil, tint: Color(.systemGray4)) { set(score, nil) }
+                Menu {
+                    StarMenu(tag: Set(tags).count == 1 ? tags[0] : nil, marked: tags.contains { $0 != nil }) { tag in
+                        edit { p in for s in sides { p.setTag(tag, score, s, level) } }
+                    }
+                } label: {
+                    Image(systemName: "asterisk").font(.headline).frame(width: 34, height: 38)
+                        .foregroundStyle(tags.contains { $0 != nil } ? Color.white : StarMark.color)
+                        .background(tags.contains { $0 != nil } ? StarMark.color : StarMark.color.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                }
+                .disabled(values.allSatisfy { $0 == max })
+                .opacity(values.allSatisfy { $0 == max } ? 0.35 : 1)
+                .accessibilityLabel(Text("Not due to the spinal cord injury (*)"))
             }
         }
     }
 
-    private func set(_ path: WritableKeyPath<ISNCSCIPayload, [String: Int]>, _ v: Int?) {
-        edit { p in for s in sides { p[keyPath: path][ISNCSCIPayload.key(s, level)] = v } }
+    private func set(_ score: ISNCSCI.Score, _ v: Int?) {
+        edit { p in for s in sides { p.set(v, score, s, level) } }
     }
 
     private func valueButton(_ label: Text, on: Bool, tint: Color?, action: @escaping () -> Void) -> some View {
@@ -437,9 +457,10 @@ private struct ASIATable: View {
         ("Sacral", ["S1", "S2", "S3", "S4-5"])
     ]
 
-    private func binding(_ dict: WritableKeyPath<ISNCSCIPayload, [String: Int]>, _ level: String) -> Binding<Int?> {
-        let k = ISNCSCIPayload.key(side, level)
-        return Binding(get: { payload[keyPath: dict][k] }, set: { payload[keyPath: dict][k] = $0 })
+    private func cell(_ score: ISNCSCI.Score, _ level: String) -> GradeCell {
+        GradeCell(value: Binding(get: { payload.value(score, side, level) }, set: { payload.set($0, score, side, level) }),
+                  tag: Binding(get: { payload.tag(score, side, level) }, set: { payload.setTag($0, score, side, level) }),
+                  maxValue: score.top)
     }
 
     var body: some View {
@@ -461,7 +482,7 @@ private struct ASIATable: View {
                     payload = empty
                 } label: { Label("Clear all", systemImage: "trash") }
             } header: { Text("Quick fill (both sides)") } footer: {
-                Text("Then correct single values. Empty = not tested (NT).")
+                Text("Then correct single values. Empty = not tested (NT).") + Text(verbatim: " ") + Text("* = not due to the spinal cord injury.")
             }
 
             Section {
@@ -492,12 +513,12 @@ private struct ASIATable: View {
                             }
                             .buttonStyle(.borderless).tint(.primary)
                             if ISNCSCI.keyMuscles.contains(level) {
-                                GradeCell(value: binding(\.motor, level), maxValue: 5).frame(width: 52)
+                                cell(.motor, level).frame(width: 52)
                             } else {
                                 Color.clear.frame(width: 52, height: 1)
                             }
-                            GradeCell(value: binding(\.lightTouch, level), maxValue: 2).frame(width: 46)
-                            GradeCell(value: binding(\.pinPrick, level), maxValue: 2).frame(width: 46)
+                            cell(.lightTouch, level).frame(width: 46)
+                            cell(.pinPrick, level).frame(width: 46)
                         }
                     }
                 }
@@ -529,6 +550,7 @@ private struct ASIATable: View {
 /// A tappable box showing a grade; tap opens a menu with the grades and NT. Same colours as the body map.
 private struct GradeCell: View {
     @Binding var value: Int?
+    @Binding var tag: ISNCSCI.NonSCI?
     let maxValue: Int
     private var tint: Color? { maxValue == 2 ? BodyMapView.sensoryColor(value) : BodyMapView.motorColor(value) }
     var body: some View {
@@ -537,12 +559,71 @@ private struct GradeCell: View {
                 Button { value = v } label: { Text(verbatim: "\(v)") }
             }
             Button { value = nil } label: { Text("NT") }
+            if value != maxValue { StarMenu(tag: tag, marked: tag != nil) { tag = $0 } }
         } label: {
-            Text(verbatim: value.map(String.init) ?? "–")
+            Text(verbatim: (value.map(String.init) ?? (tag == nil ? "–" : tr("NT"))) + (tag == nil ? "" : "*"))
                 .font(.headline).monospacedDigit()
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .foregroundStyle(OnFill(tint, otherwise: .secondary))
                 .background(tint ?? Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 8))
+                .overlay { if tag != nil { RoundedRectangle(cornerRadius: 8).stroke(StarMark.color, lineWidth: 2.5) } }
+        }
+    }
+}
+
+// MARK: - "*" mark
+
+enum StarMark { static let color = Color.indigo }
+
+/// The examiner must say how a "*" score is classified (ISNCSCI 2019).
+private struct StarMenu: View {
+    let tag: ISNCSCI.NonSCI?
+    let marked: Bool
+    let set: (ISNCSCI.NonSCI?) -> Void
+    var body: some View {
+        Section("Not due to the spinal cord injury (*)") {
+            Button { set(.normal) } label: { option("Count as normal", "Above the injury, or clearly unrelated", on: tag == .normal) }
+            Button { set(.notNormal) } label: { option("Count as not normal", "The injury also affects this level", on: tag == .notNormal) }
+            if marked { Button(role: .destructive) { set(nil) } label: { Label("Remove *", systemImage: "xmark") } }
+        }
+    }
+    @ViewBuilder private func option(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, on: Bool) -> some View {
+        if on { Image(systemName: "checkmark") }
+        Text(title)
+        Text(detail)
+    }
+}
+
+/// Result page: every "*" score and how it is counted; asks for the reason, which the standard requires.
+private struct StarList: View {
+    let payload: ISNCSCIPayload
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Scores marked *", systemImage: "asterisk.circle.fill").font(.headline).foregroundStyle(StarMark.color)
+            ForEach(payload.taggedScores) { s in
+                HStack {
+                    (Text(s.side == .right ? "R" : "L") + Text(verbatim: " \(s.level) ") + name(s.score)).font(.callout)
+                    Spacer()
+                    Text(verbatim: (s.value.map(String.init) ?? tr("NT")) + "*").font(.callout.bold()).monospacedDigit()
+                    Text(s.tag == .normal ? "as normal" : "not normal").font(.callout).foregroundStyle(.secondary)
+                        .lineLimit(1).frame(width: 118, alignment: .trailing)
+                }
+            }
+            if payload.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Label("Write the reason for * in the notes below.", systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout.weight(.semibold)).foregroundStyle(.orange)
+            }
+            Text("Results that changed because of * scores also carry a *. Sum scores use the examined values.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .bedsideCard()
+    }
+    private func name(_ s: ISNCSCI.Score) -> Text {
+        switch s {
+        case .motor: return Text("Motor")
+        case .lightTouch: return Text("LT")
+        case .pinPrick: return Text("PP")
         }
     }
 }
@@ -551,14 +632,14 @@ private struct GradeCell: View {
 
 private struct ResultGrid: View {
     let result: ISNCSCI.Result
-    private func v(_ s: String?) -> String { s ?? "ND" }
+    private func v(_ f: ISNCSCI.Field) -> String { result.text(f) }
     private func n(_ i: Int?) -> String { i.map(String.init) ?? "–" }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 16) {
-                TotalBadge(value: result.ais?.rawValue ?? "ND", caption: "AIS", color: result.ais?.color ?? .gray).frame(width: 130)
+                TotalBadge(value: v(.ais), caption: "AIS", color: result.ais?.color ?? .gray).frame(width: 130)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("NLI: \(v(result.nli))").font(.title2.bold())
+                    Text("NLI: \(v(.nli))").font(.title2.bold())
                     if let c = result.complete {
                         if c { Text("Complete").font(.headline) } else { Text("Incomplete").font(.headline) }
                     } else {
@@ -587,11 +668,11 @@ private struct ResultGrid: View {
                     Text("R").bold().frame(width: 56)
                     Text("L").bold().frame(width: 56)
                 }
-                row("Sensory level", v(result.sensoryLevel[.right]), v(result.sensoryLevel[.left]))
-                row("Motor level", v(result.motorLevel[.right]), v(result.motorLevel[.left]))
+                row("Sensory level", v(.sensoryLevel(.right)), v(.sensoryLevel(.left)))
+                row("Motor level", v(.motorLevel(.right)), v(.motorLevel(.left)))
                 if !result.sensoryZPP.isEmpty || !result.motorZPP.isEmpty {
-                    row("Sensory ZPP", result.sensoryZPP[.right] ?? "NA", result.sensoryZPP[.left] ?? "NA")
-                    row("Motor ZPP", result.motorZPP[.right] ?? "NA", result.motorZPP[.left] ?? "NA")
+                    row("Sensory ZPP", v(.sensoryZPP(.right)), v(.sensoryZPP(.left)))
+                    row("Motor ZPP", v(.motorZPP(.right)), v(.motorZPP(.left)))
                 }
                 row("UEMS (25)", n(result.uems[.right]), n(result.uems[.left]))
                 row("LEMS (25)", n(result.lems[.right]), n(result.lems[.left]))
@@ -701,6 +782,10 @@ struct ASIATipsSheet: View {
             grade(2, BodyMapView.sensoryColor(2), "2 = normal")
             grade(1, BodyMapView.sensoryColor(1), "1 = altered (decreased, impaired or increased)")
             grade(0, BodyMapView.sensoryColor(0), "0 = absent")
+            Text("Not due to the spinal cord injury (*)").font(.headline).padding(.top, 8)
+            badge("*", StarMark.color, Text("Mark 0*–4*, 0*, 1* or NT* when another problem explains the score, e.g. fracture, nerve palsy, amputation, pain."))
+            Text("Above the level of injury count it as normal. At or below it, where the injury also has an effect, count it as not normal: every grade from the examined one to just below normal is then considered. Always write the reason in the notes.")
+                .font(.callout)
             Text("ASIA Impairment Scale").font(.headline).padding(.top, 8)
             ForEach(ISNCSCI.AIS.allCases, id: \.self) { a in badge(a.rawValue, a.color, Text(a.meaning)) }
             ReferenceLine(ids: ["rupp2021", "isncsciItalian"])

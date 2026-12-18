@@ -531,8 +531,8 @@ final class ISNCSCITests: XCTestCase {
 /// Rick Hansen Institute ISNCSCI validation cases (82 cases: InStep, ASIA special article, NT cases, original cases).
 /// The file is not redistributed with the app: put it in resources/isncsci-test-cases/ (git-ignored), from
 /// https://github.com/thbland/core/blob/master/spec/domain/isncsci-validation-tests.ts. Without it the test is skipped.
-/// "*" and "!" values (impairment not due to SCI) are entered as normal, as the classification does; the app has no such
-/// notation, so sums are not compared in those 8 cases.
+/// 8 cases use the older notation: "0!" = impairment not due to SCI, counted as normal (the app's "*", counted as normal);
+/// "5*" = assumed normal, no longer recommended in 2019, entered as 5. Sums use the examined score.
 /// The cases predate ISNCSCI 2019, so ZPP is compared only for AIS A (unchanged rule).
 final class ISNCSCIReferenceCasesTests: XCTestCase {
     private static var fixture: URL {
@@ -562,26 +562,21 @@ final class ISNCSCIReferenceCasesTests: XCTestCase {
         XCTAssertEqual(cases.count, 82)
 
         func level(_ s: String) -> String { s.replacingOccurrences(of: "S4_5", with: "S4-5") }
-        var checked = 0
+        var checked = 0, tagged = 0
         for c in cases {
-            let values = c.compactMap { k, v -> String? in
-                guard let s = v as? String, let f = k.first, "ctls".contains(f), k.dropFirst().first?.isNumber == true else { return nil }
-                return s
-            }
-            let flagged = values.contains(where: { $0.contains("*") || $0.contains("!") })
-            func score(_ key: String, _ normal: Int) -> Int? {
-                guard let v = c[key] as? String else { return nil }
-                return v.contains("*") || v.contains("!") ? normal : Int(v)
-            }
             var p = ISNCSCIPayload()
+            func enter(_ score: ISNCSCI.Score, _ side: ISNCSCI.Side, _ d: String, _ key: String) {
+                guard let v = c[key] as? String else { return }
+                p.set(Int(v.trimmingCharacters(in: CharacterSet(charactersIn: "*!"))), score, side, d)
+                if v.hasSuffix("!") { p.setTag(.normal, score, side, d); tagged += 1 }
+            }
             for d in ISNCSCI.dermatomes {
                 let base = d.lowercased().replacingOccurrences(of: "-", with: "_")
                 for side in ISNCSCI.Side.allCases {
                     let name = side == .right ? "Right" : "Left"
-                    let k = ISNCSCIPayload.key(side, d)
-                    p.lightTouch[k] = score("\(base)\(name)Touch", 2)
-                    p.pinPrick[k] = score("\(base)\(name)Prick", 2)
-                    p.motor[k] = score("\(base)\(name)Motor", 5)
+                    enter(.lightTouch, side, d, "\(base)\(name)Touch")
+                    enter(.pinPrick, side, d, "\(base)\(name)Prick")
+                    enter(.motor, side, d, "\(base)\(name)Motor")
                 }
             }
             func yn(_ s: Any?) -> Bool? { (s as? String) == "Yes" ? true : ((s as? String) == "No" ? false : nil) }
@@ -616,7 +611,7 @@ final class ISNCSCIReferenceCasesTests: XCTestCase {
                                 (r.lems[.right], "rightLowerMotorTotal"), (r.lems[.left], "leftLowerMotorTotal"),
                                 (r.lightTouch[.right], "rightTouchTotal"), (r.lightTouch[.left], "leftTouchTotal"),
                                 (r.pinPrick[.right], "rightPrickTotal"), (r.pinPrick[.left], "leftPrickTotal")] {
-                if let mine, !flagged { XCTAssertEqual(String(mine), t[key] as? String, "\(id) \(key)") }
+                if let mine { XCTAssertEqual(String(mine), (t[key] as? String)?.replacingOccurrences(of: "!", with: ""), "\(id) \(key)") }
             }
             if r.ais == .a {
                 check("right sensory ZPP", r.sensoryZPP[.right], "rightSensoryZpp")
@@ -630,6 +625,7 @@ final class ISNCSCIReferenceCasesTests: XCTestCase {
             checked += 1
         }
         XCTAssertEqual(checked, 82)
+        XCTAssertEqual(tagged, 275)
     }
 }
 

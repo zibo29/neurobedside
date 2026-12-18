@@ -412,7 +412,7 @@
 "Neurogenic shock (bradycardia, hypotension) is different from spinal shock (loss of reflexes below the lesion). MAP targets after acute SCI are debated: guideline ranges go from 75–80 up to 90–95 mmHg for several days; IBCC considers about 75–85 mmHg reasonable." = "Lo shock neurogeno (bradicardia, ipotensione) è diverso dallo shock spinale (perdita dei riflessi sotto la lesione). I target di PAM dopo lesione midollare acuta sono dibattuti: gli intervalli delle linee guida vanno da 75–80 fino a 90–95 mmHg per alcuni giorni; IBCC ritiene ragionevoli circa 75–85 mmHg.";
 "Non-key muscles can change AIS B into C (ISNCSCI 2019)." = "I muscoli non chiave possono cambiare AIS B in C (ISNCSCI 2019).";
 "Normal down to…" = "Normale fino a…";
-"Notes (e.g. reason for NT, central cord or Brown-Séquard pattern)" = "Note (es. motivo di NV, sindrome centromidollare o di Brown-Séquard)";
+"Notes (e.g. reason for NT or *, central cord or Brown-Séquard pattern)" = "Note (es. motivo di NV o *, sindrome centromidollare o di Brown-Séquard)";
 "Observation period" = "Periodo di osservazione";
 "Observation ≥ 6 h, adults and children. The collegio medico checks all criteria at least twice, at the start and at the end. Neonates: only if born after 38 weeks and after 1 week of life. CNS-depressant drugs or uncertain aetiology (prerequisites answered 'Not met') require a flow study." = "Osservazione ≥ 6 h, adulti e bambini. Il collegio medico rileva i criteri almeno due volte, all'inizio e alla fine. Neonati: solo se nati dopo la 38ª settimana e dopo 1 settimana di vita. Farmaci depressori del SNC o eziologia incerta (prerequisito con risposta 'No') richiedono un'indagine di flusso.";
 "Only if AIS looks like B" = "Solo se l'AIS sembra B";
@@ -490,3 +490,21 @@
 "%lld values not tested (NT)" = "%lld valori non valutati (NV)";
 "Go back" = "Indietro";
 "ND = cannot be determined yet: some values are missing." = "ND = non ancora determinabile: mancano alcuni valori.";
+
+/* ASIA * mark (0.1.2 build 8) */
+"Not due to the spinal cord injury (*)" = "Non legato alla lesione midollare (*)";
+"Count as normal" = "Considera normale";
+"Above the injury, or clearly unrelated" = "Sopra la lesione, o chiaramente non correlato";
+"Count as not normal" = "Considera non normale";
+"The injury also affects this level" = "La lesione interessa anche questo livello";
+"Remove *" = "Togli *";
+"* as normal" = "* come normale";
+"* not normal" = "* non normale";
+"as normal" = "come normale";
+"not normal" = "non normale";
+"* = not due to the spinal cord injury." = "* = non legato alla lesione midollare.";
+"Scores marked *" = "Punteggi con *";
+"Write the reason for * in the notes below." = "Scrivi il motivo di * nelle note qui sotto.";
+"Results that changed because of * scores also carry a *. Sum scores use the examined values." = "Anche i risultati cambiati dai punteggi con * riportano *. I punteggi totali usano i valori esaminati.";
+"Mark 0*–4*, 0*, 1* or NT* when another problem explains the score, e.g. fracture, nerve palsy, amputation, pain." = "Segna 0*–4*, 0*, 1* o NV* quando un altro problema spiega il punteggio, es. frattura, paralisi di un nervo, amputazione, dolore.";
+"Above the level of injury count it as normal. At or below it, where the injury also has an effect, count it as not normal: every grade from the examined one to just below normal is then considered. Always write the reason in the notes." = "Sopra il livello di lesione consideralo normale. Al livello o sotto, dove anche la lesione ha un effetto, consideralo non normale: vengono allora valutati tutti i gradi da quello esaminato fino a quello appena sotto il normale. Scrivi sempre il motivo nelle note.";

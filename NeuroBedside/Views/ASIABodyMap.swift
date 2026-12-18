@@ -112,6 +112,16 @@ struct BodyMapView: View {
 
     // MARK: Drawing
 
+    private func isTagged(_ side: ISNCSCI.Side, _ l: String) -> Bool {
+        ISNCSCI.Score.allCases.contains { payload.tag($0, side, l) != nil }
+    }
+    private func drawStar(_ ctx: GraphicsContext, at c: CGPoint) {
+        let box = CGRect(x: c.x - 6, y: c.y - 6, width: 12, height: 12)
+        ctx.fill(Path(ellipseIn: box.insetBy(dx: -1, dy: -1)), with: .color(Color(.systemBackground)))
+        ctx.fill(Path(ellipseIn: box), with: .color(StarMark.color))
+        ctx.draw(Text(verbatim: "*").font(.system(size: 13, weight: .heavy)).foregroundStyle(Color.white), at: CGPoint(x: c.x, y: c.y + 2))
+    }
+
     private func draw(_ ctx: inout GraphicsContext) {
         let skin = GraphicsContext.Shading.color(Color(.systemGray5))
         let mid = BodyMapLayout.midX
@@ -176,6 +186,7 @@ struct BodyMapView: View {
                 if l == level && sides.contains(side) {
                     clipped.stroke(Path(r.insetBy(dx: 1, dy: 1)), with: .color(.accentColor), lineWidth: 2.5)
                 }
+                if isTagged(side, l) { drawStar(ctx, at: CGPoint(x: left ? mid - 24 : mid + 24, y: y + h / 2)) }
             }
             // Number plate on the midline, readable on every colour.
             let plate = CGRect(x: mid - 12, y: y + 1.5, width: 24, height: h - 3)
@@ -203,5 +214,6 @@ struct BodyMapView: View {
             ctx.stroke(circle(r), with: .color(Color(.systemGray)), lineWidth: 0.8)
         }
         ctx.draw(Text(verbatim: l).font(.system(size: l.count > 2 ? 7.5 : 9.5, weight: .heavy)).foregroundStyle(color == nil ? Color.primary : Color.black), at: c)
+        if isTagged(side, l) { drawStar(ctx, at: CGPoint(x: c.x + (c.x < BodyMapLayout.midX ? -10 : 10), y: c.y - 10)) }
     }
 }

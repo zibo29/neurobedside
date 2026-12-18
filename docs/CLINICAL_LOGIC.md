@@ -102,8 +102,15 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   key muscles plus an optional per-side flag for non-key muscles; C vs D: ≥ half of key muscles below the single NLI ≥ 3);
   6 ZPP only with absent VAC (motor) or absent DAP and S4-5 sensation (sensory). Any NT that could change a result → ND.
 - E is shown only when everything is normal and VAC present; the worksheet notes E applies only at follow-up of a documented SCI.
-- Not implemented: the "*" (non-SCI condition) notation; record it in Notes. **[INFERENCE: app algorithm; unit-tested on
-  constructed cases and, from 0.1.2 (7), on published cases: see "ISNCSCI validation against reference cases"]**
+- "*" (0.1.2 build 8): a motor, LT or PP score that is abnormal or NT for a reason other than the SCI can be tagged
+  (0*–4*, 0*, 1*, NT*; a normal score cannot; VAC, DAP and non-key muscles have no tag in the standard). The examiner must
+  choose how it is classified (Rupp 2021; Kirshblum 2021): "count as normal" = replaced by 5 or 2, e.g. above the level of
+  injury; "count as not normal" = any grade from the examined one to just below normal, e.g. 3* = 3 or 4, 0* sensory = 0
+  or 1; the app then states a result only if it is the same for all of them, otherwise ND.
+  Sum scores always use the examined score. A level, NLI, AIS or ZPP gets a "*" when the tagged scores changed it; the NLI
+  also when any level has one. The result page lists the tagged scores and asks for the reason in the notes.
+  **[INFERENCE: NT* "not normal" is taken as any grade below normal; the standard does not say how to handle it. No "*" on
+  sum scores: the standard does not mention it.]** Quick fills leave tagged scores as they are.
 
 - 0.1.2 (5): data entry starts from a body pictogram (own simplified drawing, positions approximate; the written
   landmark is the reference). Fill = worse of LT and PP, ring = strength; paler fill = only one of the two entered.
@@ -135,20 +142,21 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - Reference: Rick Hansen Institute ISNCSCI algorithm validation set (82 cases: InStep module, ASIA special article,
   NT cases, original cases), file spec/domain/isncsci-validation-tests.ts of github.com/thbland/core (RHI TypeScript
   algorithm, 2018). Not redistributed: kept in resources/isncsci-test-cases/ (git-ignored); the unit test skips without it.
-- 74 of 82 cases are checked (8 use the "*"/"!" non-SCI notation, not supported). Compared: sensory and motor levels,
+- Build 6 checked 74 of 82 cases (8 use the "*"/"!" non-SCI notation, added in build 8). Compared: sensory and motor levels,
   NLI, AIS, subscores, and ZPP for AIS A (the set predates 2019, when the ZPP rule changed for incomplete injuries).
 - First run (Python port of the app logic): 10 differences in 7 cases. Fixed in build 6: (1) NT values that cannot
   change a result no longer make it ND (both extreme fillings of NT are computed; levels and NLI are monotonic);
   (2) AIS C vs D is decided when every possible NLI gives the same grade; (3) the lowest non-key muscle with motor
   function is recorded as a level (was yes/no) and extends the motor ZPP. After the fixes: 74/74 agree (Python port);
   Swift run on the Mac pending.
-- 0.1.2 (7), Swift run on the Mac: all 82 cases agree ("*"/"!" values entered as normal, sums not compared there), with
+- 0.1.2 (7, 8), Swift run on the Mac: all 82 cases agree, with
   two intended differences. Case 47 (VAC and DAP not tested): reference E, app ND until VAC is tested. Cases 77–79: the
   2011 software extends the motor ZPP to a non-key muscle in complete injuries; the 2019 rule does not.
 - The five official example cases for 2019 (Kirshblum 2021, key `kirshblum2021`) also agree; they are in
-  ISNCSCI2019CasesTests. Cases 1 and 5 need values counted as normal for a non-SCI reason ("*"): the app has no such tag,
-  so the examiner must enter the normal value and explain it in the notes (the sum scores then include it).
+  ISNCSCI2019CasesTests. Cases 1 and 5 use "*": D* / ND* and T6*, as published (build 8).
+- "*" notation of the RHI file: "0!" is the 2019 "*" counted as normal (275 tagged values in 6 cases, sums compared too);
+  "5*" (2 cases, and one value of case 80) means assumed normal; no longer recommended in 2019, entered as 5.
 - Non-key muscle as motor ZPP: only when it determines AIS C (corrected in build 7).
-- Untested values: 1500 random forms, every possible value tried; what the app states is true for all of them. This found
+- Untested and "*" (not normal) values: 1500 random forms, every possible value tried; what the app states is true for all of them. This found
   and fixed two cases where build 6 was too certain (AIS B, motor ZPP "NA") when the motor level could be intact.
 - Where NT makes a value truly undeterminable the reference gives a list of possible values; the app shows ND.

@@ -39,8 +39,12 @@ final class ISNCSCI2019CasesTests: XCTestCase {
         XCTAssertEqual(p.result.nli, "C5")
         XCTAssertEqual(p.result.uems[.left]! + p.result.lems[.left]!, 43)
         XCTAssertEqual(p.result.ais, .c)          // without the clinical assumption
-        p.motor["L.L5"] = 5
-        XCTAssertEqual(p.result.ais, .d)          // as classified by the committee
+        p.setTag(.normal, .motor, .left, "L5")    // as classified by the committee: AIS D*, sum still 43
+        XCTAssertEqual(p.result.text(.ais), "D*")
+        XCTAssertEqual(p.result.text(.nli), "C5")
+        XCTAssertEqual(p.result.uems[.left]! + p.result.lems[.left]!, 43)
+        p.setTag(.notNormal, .motor, .left, "L5") // any grade 1–4 possible: AIS ND*
+        XCTAssertEqual(p.result.text(.ais), "ND*")
     }
     /// K2: thoracic level; the motor ZPP does not follow the sensory ZPP.
     func testCommitteeCase2() {
@@ -84,11 +88,28 @@ final class ISNCSCI2019CasesTests: XCTestCase {
         XCTAssertNil(p.result.nli)
         XCTAssertNil(p.result.lightTouch[.right])
         XCTAssertEqual(p.result.ais, .a)
-        for l in ["C6", "C7", "C8"] { p.lightTouch["R.\(l)"] = 2; p.pinPrick["R.\(l)"] = 2 }
-        for l in ["C6", "C8", "T1"] { p.motor["R.\(l)"] = 5 }
-        XCTAssertEqual(Array(answers(p.result)[0...4]), ["T6", "T6", "T6", "T6", "T6"])
+        for l in ["C6", "C7", "C8"] { p.setTag(.normal, .lightTouch, .right, l); p.setTag(.normal, .pinPrick, .right, l) }
+        for l in ["C6", "C8", "T1"] { p.setTag(.normal, .motor, .right, l) }
+        let fields: [ISNCSCI.Field] = [.sensoryLevel(.right), .motorLevel(.right), .sensoryLevel(.left), .motorLevel(.left), .nli, .ais]
+        XCTAssertEqual(fields.map { p.result.text($0) }, ["T6*", "T6*", "T6", "T6", "T6*", "A"])
+        XCTAssertNil(p.result.lightTouch[.right])   // still not tested: no sum
+        XCTAssertEqual(p.taggedScores.count, 9)
     }
-    /// Random forms with 1–3 untested values: whatever the app states must hold for every value those boxes could have.
+    /// Tags: not on normal scores, dropped when the score becomes normal, kept by the quick fills, saved and reopened.
+    func testTagRules() throws {
+        var p = ISNCSCIPayload()
+        p.set(1, .motor, .left, "L5"); p.setTag(.normal, .motor, .left, "L5")
+        p.setTag(.notNormal, .pinPrick, .right, "C6")                       // NT*
+        p.fillNormal(through: "S4-5"); p.fillAbsent(below: "C4")
+        XCTAssertEqual(p.m(.left, "L5"), 1)
+        XCTAssertNil(p.pp(.right, "C6"))
+        XCTAssertEqual(p.taggedScores.map(\.id), ["PP.R.C6", "M.L.L5"])
+        XCTAssertEqual(try JSONDecoder().decode(ISNCSCIPayload.self, from: JSONEncoder().encode(p)), p)
+        p.set(5, .motor, .left, "L5"); p.setTag(.normal, .motor, .left, "C5")
+        XCTAssertEqual(p.taggedScores.map(\.id), ["PP.R.C6"])
+        XCTAssertEqual(try JSONDecoder().decode(ISNCSCIPayload.self, from: Data(#"{"motor":{"R.C5":4},"notes":"x"}"#.utf8)).motor, ["R.C5": 4])
+    }
+    /// Random forms with 1–3 untested or "*" (not normal) values: whatever the app states must hold for every value those boxes could have.
     func testStatedResultsHoldForEveryPossibleValue() {
         struct LCG: RandomNumberGenerator {
             var s: UInt64
@@ -111,10 +132,22 @@ final class ISNCSCI2019CasesTests: XCTestCase {
                 }
             }
             let nt = (0..<Int.random(in: 1...3, using: &g)).map { _ in boxes.randomElement(using: &g)! }
-            for b in nt { p[keyPath: b.path][b.key] = nil }
+            // Each box is untested, NT* or an examined grade*, the last two "not normal": grades from the examined one to below normal.
+            var possible: [ClosedRange<Int>] = []
+            for (n, b) in nt.enumerated() {
+                let first = !nt[..<n].contains { $0.path == b.path && $0.key == b.key }
+                guard first else { possible.append(possible[nt.firstIndex { $0.path == b.path && $0.key == b.key }!]); continue }
+                let kind = Int.random(in: 0...2, using: &g)
+                let v = kind == 2 ? Int.random(in: 0..<b.top, using: &g) : nil
+                p[keyPath: b.path][b.key] = v
+                let score: ISNCSCI.Score = b.path == \.motor ? .motor : (b.path == \.lightTouch ? .lightTouch : .pinPrick)
+                if kind > 0 { p.nonSCI["\(score.rawValue).\(b.key)"] = .notNormal }
+                possible.append((v ?? 0)...(kind == 0 ? b.top : b.top - 1))
+            }
             let got = answers(p.result)
             var full = [p]
-            for b in nt { full = full.flatMap { q in (0...b.top).map { v in var c = q; c[keyPath: b.path][b.key] = v; return c } } }
+            full[0].nonSCI = [:]
+            for (b, values) in zip(nt, possible) { full = full.flatMap { q in values.map { v in var c = q; c[keyPath: b.path][b.key] = v; return c } } }
             let all = full.map { answers($0.result) }
             for i in got.indices where got[i] != "ND" {
                 stated += 1
