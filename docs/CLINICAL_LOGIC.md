@@ -105,6 +105,12 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - Not implemented: the "*" (non-SCI condition) notation; record it in Notes. **[INFERENCE: app algorithm; unit-tested on
   constructed cases, not yet on the published ISNCSCI test cases — to do before release]**
 
+- 0.1.2 (5): data entry starts from a body pictogram (own simplified drawing, positions approximate; the written
+  landmark is the reference). Fill = worse of LT and PP, ring = strength; paler fill = only one of the two entered.
+  The table and the result are separate pages. "Normal down to" / "Empty below = 0" apply to the side(s) selected.
+- Scoring unchanged. Extra test: the worked example of the Catalyst University video (C6, AIS A, ZPP R C7/T1, L C6/C8);
+  it is an educational example, not one of the published ISNCSCI test cases.
+
 ## Brain death checklist (0.1.2)
 - Region selector: International (Greer 2023 via IBCC 2025) or Italy (DM 11/04/2008). Adults; the app never declares death.
 - International: prerequisites (cause, T ≥ 36 °C, SBP ≥ 100/MAP ≥ 75, labs, drugs ≥ 5 half-lives, no NMB, ≥ 24 h after

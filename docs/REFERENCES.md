@@ -84,5 +84,11 @@ Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form,
 | dm2008 | DM Salute 11 aprile 2008, GU n. 136, 12/06/2008 | verified (text) |
 | law578 | Legge 29 dicembre 1993, n. 578 | partially verified |
 
+Educational videos about ASIA/ISNCSCI (key `asiaVideos`): three transcripts supplied by the project owner
+(resources/asia-videos, not committed) – Catalyst University, "Classifying Spinal Cord Injuries using ASIA Scoring";
+"Common Errors Made During the ISNCSCI Examination"; OT Minute, "What is the ASIA Scale". **NOT VERIFIED**, secondary.
+Used only for the practical tips, rewritten in our own words, never for scoring. Where they differ from ISNCSCI 2019
+(ZPP only in complete injuries; AIS C vs D counted on a total of 10 muscles) the app follows ISNCSCI 2019.
+
 Licensing: the ISNCSCI worksheet is CC BY-NC-ND 4.0. The app uses its terms and rules but not its layout or drawings;
 ask ASIA before any commercial or public release. Source PDFs stay in the git-ignored resources/articles.

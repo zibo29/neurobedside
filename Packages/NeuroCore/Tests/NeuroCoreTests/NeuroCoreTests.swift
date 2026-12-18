@@ -430,6 +430,39 @@ final class ISNCSCITests: XCTestCase {
         XCTAssertEqual(r.ais, .a)
         XCTAssertEqual(r.motorZPP[.right], "C6")
     }
+    /// Worked example 1 of the Catalyst University video (muscles above C7 set to 5, as the app needs them).
+    func testWorkedExampleC6Complete() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "C6")
+        p.pinPrick["R.C7"] = 2
+        for s in ISNCSCI.Side.allCases {
+            p.motor[ISNCSCIPayload.key(s, "C7")] = 5
+            p.motor[ISNCSCIPayload.key(s, "C8")] = 3
+        }
+        p.motor["R.T1"] = 3
+        p.motor["L.T1"] = 0
+        p.fillAbsent(below: "C6")
+        p.vac = false; p.dap = false
+        let r = p.result
+        XCTAssertEqual(r.sensoryLevel, [.right: "C6", .left: "C6"])
+        XCTAssertEqual(r.motorLevel, [.right: "C8", .left: "C8"])
+        XCTAssertEqual(r.nli, "C6")
+        XCTAssertEqual(r.ais, .a)
+        XCTAssertEqual(r.sensoryZPP, [.right: "C7", .left: "C6"])
+        XCTAssertEqual(r.motorZPP, [.right: "T1", .left: "C8"])
+        XCTAssertEqual(p.enteredCount, ISNCSCIPayload.totalCount)
+    }
+    func testQuickFillOneSideOnly() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "T4", sides: [.left])
+        p.fillAbsent(below: "T4", sides: [.left])
+        XCTAssertEqual(p.sensoryLevel(.left), "T4")
+        XCTAssertNil(p.sensoryLevel(.right))
+        XCTAssertEqual(p.enteredCount, 66)
+    }
+    func testEveryLevelHasATip() {
+        for l in ISNCSCI.dermatomes { XCTAssertFalse(ISNCSCITips.tip(for: l).isEmpty) }
+    }
     func testMotorLevelFollowsSensoryInThoracicRegion() {
         var p = ISNCSCIPayload()
         p.fillNormal(through: "T8")

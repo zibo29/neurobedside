@@ -25,12 +25,13 @@ struct HelpGuideContent: View {
 /// The bedside help content: materials, how to elicit, what counts, pitfalls, references.
 struct HelpGuideBody: View {
     let guide: HelpGuide
+    var howTitle: LocalizedStringKey = "How to elicit"
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !guide.materials.isEmpty {
                 block("You need", icon: "bag", lines: guide.materials, numbered: false)
             }
-            block("How to elicit", icon: "hand.point.up.left", lines: guide.howToElicit, numbered: true)
+            block(howTitle, icon: "hand.point.up.left", lines: guide.howToElicit, numbered: true)
             block("What counts", icon: "checkmark.seal", lines: guide.whatCounts, numbered: false)
             if !guide.pitfalls.isEmpty {
                 block("Pitfalls", icon: "exclamationmark.triangle", lines: guide.pitfalls, numbered: false)

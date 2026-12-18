@@ -446,7 +446,7 @@ private struct ROSCTimeline: View {
     }
 }
 
-private struct SectionHeader: View {
+struct SectionHeader: View {
     let title: LocalizedStringKey
     let systemImage: String
     var tint: Color = .accentColor

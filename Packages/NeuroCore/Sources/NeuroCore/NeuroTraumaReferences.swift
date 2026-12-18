@@ -49,5 +49,11 @@ public enum NeuroTraumaReferences {
         status: .verified,
         note: "Web page read on 18 Dec 2026 (link given by Dave): key muscles, neurogenic vs spinal shock, MAP targets. Secondary source.")
 
-    public static let all = [frontera2006, greer2023, greer2020, ibccBrainDeath, dm2008, law578, rupp2021, isncsciItalian, ibccSCI]
+    public static let asiaVideos = Reference(
+        id: "asiaVideos",
+        citation: "Educational videos (transcripts supplied by the project owner): Catalyst University, \"Classifying Spinal Cord Injuries using ASIA Scoring\"; \"Common Errors Made During the ISNCSCI Examination\"; OT Minute, \"What is the ASIA Scale\".",
+        status: .notVerified,
+        note: "Secondary sources, used only for practical tips, never for scoring. Where they differ from ISNCSCI 2019 (ZPP, AIS C vs D), the app follows ISNCSCI 2019.")
+
+    public static let all = [frontera2006, greer2023, greer2020, ibccBrainDeath, dm2008, law578, rupp2021, isncsciItalian, ibccSCI, asiaVideos]
 }

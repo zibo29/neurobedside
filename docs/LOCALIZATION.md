@@ -38,4 +38,5 @@ word-for-word with its validated Italian version (and permission obtained where 
 - ISNCSCI/ASIA: Italian terms (muscoli chiave, TL/PS, CAV/PAP, LNL, ZPP, PMAS/PMAI, NV) follow the Italian ISNCSCI
   worksheet (resources/articles/ISNCSCI-Versione-Italiana-Final.pdf). Dermatome landmarks: working translation.
 - Brain death, Italy: reflex names and thresholds follow the wording of DM 11 aprile 2008. Other text: working translation.
+- ASIA tips and body map (0.1.2 build 5): working translation, to be reviewed by a native clinician.
 - Modified Fisher: working translation (ESA = emorragia subaracnoidea, EIV = emorragia intraventricolare).

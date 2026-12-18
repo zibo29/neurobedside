@@ -126,10 +126,10 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
     public func lt(_ side: ISNCSCI.Side, _ level: String) -> Int? { lightTouch[Self.key(side, level)] }
     public func pp(_ side: ISNCSCI.Side, _ level: String) -> Int? { pinPrick[Self.key(side, level)] }
 
-    /// Quick fill: everything down to `level` normal (motor 5, sensation 2), both sides. Lower values are kept.
-    public mutating func fillNormal(through level: String) {
+    /// Quick fill: everything down to `level` normal (motor 5, sensation 2), on the given sides. Lower values are kept.
+    public mutating func fillNormal(through level: String, sides: [ISNCSCI.Side] = ISNCSCI.Side.allCases) {
         let last = ISNCSCI.index(level)
-        for side in ISNCSCI.Side.allCases {
+        for side in sides {
             for d in ISNCSCI.dermatomes where ISNCSCI.index(d) <= last {
                 lightTouch[Self.key(side, d)] = 2
                 pinPrick[Self.key(side, d)] = 2
@@ -140,9 +140,9 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
         }
     }
     /// Quick fill: every empty value below `level` set to absent (motor 0, sensation 0).
-    public mutating func fillAbsent(below level: String) {
+    public mutating func fillAbsent(below level: String, sides: [ISNCSCI.Side] = ISNCSCI.Side.allCases) {
         let first = ISNCSCI.index(level)
-        for side in ISNCSCI.Side.allCases {
+        for side in sides {
             for d in ISNCSCI.dermatomes where ISNCSCI.index(d) > first {
                 if lightTouch[Self.key(side, d)] == nil { lightTouch[Self.key(side, d)] = 0 }
                 if pinPrick[Self.key(side, d)] == nil { pinPrick[Self.key(side, d)] = 0 }
@@ -152,6 +152,10 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
             }
         }
     }
+
+    /// Values entered so far, out of `totalCount` (20 muscles, 112 sensory points, VAC, DAP).
+    public var enteredCount: Int { motor.count + lightTouch.count + pinPrick.count + (vac == nil ? 0 : 1) + (dap == nil ? 0 : 1) }
+    public static let totalCount = 2 * (ISNCSCI.keyMuscles.count + 2 * ISNCSCI.dermatomes.count) + 2
 
     // MARK: Step 1 – sensory level
 
