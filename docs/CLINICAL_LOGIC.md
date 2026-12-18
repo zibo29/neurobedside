@@ -85,3 +85,34 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   none (CT) stay available. A sign ticked earlier and then out of window (hours lowered) is not counted. **[FACT, Fig. 5 times; app rule = INFERENCE]**
 - Otherwise indeterminate: observe and re-evaluate (repeat CT if the first showed no HIBI).
 - The app keeps the guideline statement that WLST decisions are separate from prognostication.
+
+## Modified Fisher scale (0.1.2)
+- Two taps: SAH none / thin-focal / thick (thick = completely fills ≥ 1 cistern or fissure) and IVH in both lateral
+  ventricles yes/no. 0 none; 1 thin, no IVH; 2 thin + IVH; 3 thick, no IVH; 4 thick + IVH. IVH without SAH: not graded.
+- Shown risk: crude OR for symptomatic vasospasm vs grades 0–1 (2: 1.6, 3: 1.6, 4: 2.2) from the Frontera 2006 abstract.
+  Grade wording **partially verified** (abstract + Radiopaedia); no percentages shown (not verified).
+
+## ASIA / ISNCSCI (0.1.2)
+- Data: 10 key muscles (0–5) and 28 key sensory points (LT, PP 0–2) per side, VAC, DAP; empty = NT. Quick fill
+  "normal down to…" and "empty boxes below… = 0".
+- Steps as on the ISNCSCI 2019 worksheet (Italian version): 1 sensory level = most caudal dermatome intact for LT and PP
+  with all above intact; 2 motor level = most caudal key muscle ≥ 3 with those above 5, sensory level used in C1–C4,
+  T2–L1, S2–S5 when motor function above is normal; 3 NLI = most rostral of the four; 4 complete = VAC no, DAP no,
+  S4-5 LT and PP 0 both sides; 5 AIS A–E (B vs C: motor function > 3 levels below the motor level on either side,
+  key muscles plus an optional per-side flag for non-key muscles; C vs D: ≥ half of key muscles below the single NLI ≥ 3);
+  6 ZPP only with absent VAC (motor) or absent DAP and S4-5 sensation (sensory). Any NT that could change a result → ND.
+- E is shown only when everything is normal and VAC present; the worksheet notes E applies only at follow-up of a documented SCI.
+- Not implemented: the "*" (non-SCI condition) notation; record it in Notes. **[INFERENCE: app algorithm; unit-tested on
+  constructed cases, not yet on the published ISNCSCI test cases — to do before release]**
+
+## Brain death checklist (0.1.2)
+- Region selector: International (Greer 2023 via IBCC 2025) or Italy (DM 11/04/2008). Adults; the app never declares death.
+- International: prerequisites (cause, T ≥ 36 °C, SBP ≥ 100/MAP ≥ 75, labs, drugs ≥ 5 half-lives, no NMB, ≥ 24 h after
+  arrest/rewarming), coma + 7 brainstem tests, apnea test PaCO2 ≥ 60 and pH ≤ 7.30 (+ ≥ 20 above baseline in chronic
+  hypercapnia), ancillary test when the exam or apnea test cannot be completed. **[partially verified via IBCC]**
+- Italy (decree text checked): reflexes listed in art. 3b (fotomotore, corneale, trigemino, facciale, oculo-vestibolare,
+  faringeo, carenale); apnea PaCO2 ≥ 60 mmHg and pH ≤ 7.40; EEG silence at start and end; observation ≥ 6 h; anoxic
+  injury: start ≥ 24 h after the insult unless absent flow; flow study required for age < 1 year, CNS-depressant drugs,
+  uncertain aetiology, EEG/reflexes not usable. Collegio composition from L. 578/1993 (partially verified).
+- Status: incomplete → prerequisites not met → criteria NOT met (any reflex, breathing, EEG activity or flow present)
+  → instrumental test required → all entered criteria met.

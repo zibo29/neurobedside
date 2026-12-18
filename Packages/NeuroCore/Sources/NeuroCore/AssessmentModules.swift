@@ -11,6 +11,9 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
     case ichScore
     case sedationDelirium
     case postAnoxic
+    case modifiedFisher
+    case isncsci
+    case brainDeath
     /// Transcranial colour-coded duplex/Doppler. Reserved, not implemented yet.
     case tccd
 }
@@ -18,6 +21,7 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
 public enum ModuleSection: String, Sendable, CaseIterable {
     case consciousness = "Consciousness"
     case pathology = "Pathology scores"
+    case brainDeath = "Brain death"
     case future = "Coming later"
     public var title: String { tr(rawValue) }
 }
@@ -27,7 +31,8 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
     public var section: ModuleSection {
         switch id {
         case .gcs, .four, .crsrFast, .sedationDelirium: return .consciousness
-        case .nihss, .ichScore, .postAnoxic: return .pathology
+        case .nihss, .ichScore, .modifiedFisher, .isncsci, .postAnoxic: return .pathology
+        case .brainDeath: return .brainDeath
         case .tccd: return .future
         }
     }
@@ -46,7 +51,10 @@ public enum ModuleRegistry {
         .init(id: .sedationDelirium, title: "RASS + CAM-ICU", subtitle: tr("Sedation and delirium – confounder check"), isAvailable: true, payloadVersion: 1, referenceIDs: ["sessler2002", "ely2001", "camIcuItalian"]),
         .init(id: .nihss, title: "NIHSS", subtitle: tr("NIH Stroke Scale, 0–42"), isAvailable: true, payloadVersion: 1, referenceIDs: ["brott1989", "nihssItalian"]),
         .init(id: .ichScore, title: "ICH score", subtitle: tr("Intracerebral haemorrhage grading, 0–6"), isAvailable: true, payloadVersion: 1, referenceIDs: ["hemphill2001"]),
+        .init(id: .modifiedFisher, title: tr("Modified Fisher scale"), subtitle: tr("SAH on CT, grade 0–4 (vasospasm risk)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["frontera2006"]),
+        .init(id: .isncsci, title: tr("ASIA / ISNCSCI"), subtitle: tr("Spinal cord injury: levels and AIS A–E"), isAvailable: true, payloadVersion: 1, referenceIDs: ["rupp2021", "isncsciItalian"]),
         .init(id: .postAnoxic, title: tr("Post-anoxic coma"), subtitle: tr("ERC-ESICM 2025 prognostication checklist"), isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
+        .init(id: .brainDeath, title: tr("Brain death criteria"), subtitle: tr("International or Italy (DM 11/04/2008)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["greer2023", "dm2008"]),
         .init(id: .tccd, title: "TCCD", subtitle: tr("Transcranial colour-coded Doppler – coming later"), isAvailable: false, payloadVersion: 0, referenceIDs: [])
     ]
 }

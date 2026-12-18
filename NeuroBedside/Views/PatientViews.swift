@@ -148,6 +148,9 @@ struct PatientDetailView: View {
         case .ichScore: ICHScoreView(patient: patient)
         case .sedationDelirium: SedationDeliriumView(patient: patient)
         case .postAnoxic: PostAnoxicView(patient: patient)
+        case .modifiedFisher: ModifiedFisherView(patient: patient)
+        case .isncsci: ISNCSCIView(patient: patient)
+        case .brainDeath: BrainDeathView(patient: patient)
         case .tccd: TCCDPlaceholderView()
         }
     }

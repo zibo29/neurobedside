@@ -309,3 +309,125 @@ final class UIFeedbackTests: XCTestCase {
         XCTAssertEqual(CAMICU.thinkingQuestions.count, 4)
     }
 }
+
+final class ModifiedFisherTests: XCTestCase {
+    func testGrades() {
+        XCTAssertEqual(ModifiedFisher.grade(sah: ModifiedFisher.SAH.none, ivh: false), 0)
+        XCTAssertEqual(ModifiedFisher.grade(sah: .thin, ivh: false), 1)
+        XCTAssertEqual(ModifiedFisher.grade(sah: .thin, ivh: true), 2)
+        XCTAssertEqual(ModifiedFisher.grade(sah: .thick, ivh: false), 3)
+        XCTAssertEqual(ModifiedFisher.grade(sah: .thick, ivh: true), 4)
+        XCTAssertNil(ModifiedFisher.grade(sah: ModifiedFisher.SAH.none, ivh: true))
+        XCTAssertNil(ModifiedFisher.grade(sah: .thick, ivh: nil))
+    }
+}
+
+final class BrainDeathTests: XCTestCase {
+    private func complete(_ region: BrainDeath.Region) -> BrainDeathPayload {
+        var p = BrainDeathPayload(protocolChoice: region)
+        for c in BrainDeath.prerequisites(region) + BrainDeath.reflexes(region) { p.answers[c.id] = true }
+        p.breathingObserved = false
+        p.baselinePaCO2 = 40
+        p.finalPaCO2 = 65
+        p.finalPH = 7.25
+        if region == .italy { p.eegSilenceStart = true; p.eegSilenceEnd = true; p.observationHours = 6 }
+        return p
+    }
+    func testInternationalMet() {
+        XCTAssertEqual(complete(.international).status, .criteriaMet)
+    }
+    func testApneaThresholdsDifferByRegion() {
+        var p = complete(.international)
+        p.finalPH = 7.35                       // ≤ 7.40 is enough in Italy, not internationally
+        XCTAssertNotEqual(p.status, .criteriaMet)
+        var i = complete(.italy)
+        i.finalPH = 7.35
+        XCTAssertEqual(i.status, .criteriaMet)
+        p.finalPH = 7.25; p.chronicHypercapnia = true; p.baselinePaCO2 = 50   // rise 15 < 20
+        XCTAssertNotEqual(p.status, .criteriaMet)
+    }
+    func testReflexPresentIsNotMet() {
+        var p = complete(.italy)
+        p.answers["rx.cough"] = false
+        if case .notMet = p.status {} else { XCTFail("expected notMet") }
+    }
+    func testItalyObservationAndFlowTriggers() {
+        var p = complete(.italy)
+        p.observationHours = 5
+        if case .incomplete = p.status {} else { XCTFail("expected incomplete") }
+        p.observationHours = 6
+        p.ageUnderOneYear = true
+        if case .needsInstrumental = p.status {} else { XCTFail("expected flow study") }
+        p.flowStudyAbsent = true
+        XCTAssertEqual(p.status, .criteriaMet)
+        p.ageUnderOneYear = false
+        p.answers["pre.drugs"] = false        // drugs present → flow study, not a stop
+        p.flowStudyAbsent = nil
+        if case .needsInstrumental = p.status {} else { XCTFail("expected flow study for drugs") }
+    }
+}
+
+final class ISNCSCITests: XCTestCase {
+    func testAllNormalIsIntactE() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "S4-5")
+        p.vac = true; p.dap = true
+        let r = p.result
+        XCTAssertEqual(r.nli, "INT")
+        XCTAssertEqual(r.ais, .e)
+        XCTAssertEqual(r.uems[.right], 25)
+        XCTAssertEqual(r.lightTouch[.left], 56)
+    }
+    func testCompleteC6() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "C5")
+        for s in ISNCSCI.Side.allCases {
+            p.motor[ISNCSCIPayload.key(s, "C6")] = 3
+            p.lightTouch[ISNCSCIPayload.key(s, "C6")] = 2
+            p.pinPrick[ISNCSCIPayload.key(s, "C6")] = 2
+        }
+        p.fillAbsent(below: "C6")
+        p.vac = false; p.dap = false
+        let r = p.result
+        XCTAssertEqual(r.sensoryLevel[.right], "C6")
+        XCTAssertEqual(r.motorLevel[.left], "C6")
+        XCTAssertEqual(r.nli, "C6")
+        XCTAssertEqual(r.complete, true)
+        XCTAssertEqual(r.ais, .a)
+        XCTAssertEqual(r.motorZPP[.right], "C6")
+    }
+    func testMotorLevelFollowsSensoryInThoracicRegion() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "T8")
+        p.fillAbsent(below: "T8")
+        p.lightTouch[ISNCSCIPayload.key(.right, "S4-5")] = 1   // sacral sparing: sensory incomplete
+        p.vac = false; p.dap = false
+        let r = p.result
+        XCTAssertEqual(r.motorLevel[.right], "T8")
+        XCTAssertEqual(r.nli, "T8")
+        XCTAssertEqual(r.complete, false)
+        XCTAssertEqual(r.ais, .b)
+    }
+    func testMotorIncompleteCvsD() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "T12")
+        p.fillAbsent(below: "T12")
+        p.vac = true; p.dap = true
+        for s in ISNCSCI.Side.allCases {
+            p.lightTouch[ISNCSCIPayload.key(s, "S4-5")] = 1
+            p.pinPrick[ISNCSCIPayload.key(s, "S4-5")] = 1
+        }
+        // 10 key muscles below T12: 4 with grade ≥ 3 → C
+        for k in ["L2", "L3"] { for s in ISNCSCI.Side.allCases { p.motor[ISNCSCIPayload.key(s, k)] = 3 } }
+        XCTAssertEqual(p.result.ais, .c)
+        // 5 of 10 → D (half or more)
+        p.motor[ISNCSCIPayload.key(.right, "L4")] = 4
+        XCTAssertEqual(p.result.ais, .d)
+    }
+    func testUntestedGivesND() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "C4")
+        XCTAssertNil(p.result.nli)
+        XCTAssertNil(p.result.ais)
+    }
+}

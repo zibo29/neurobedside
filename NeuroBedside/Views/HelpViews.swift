@@ -100,6 +100,7 @@ struct AboutView: View {
         refs += PathologyReferences.all
         refs += SedationReferences.all
         refs += PostAnoxicReferences.all
+        refs += NeuroTraumaReferences.all
         return refs
     }
     @Environment(\.dismiss) private var dismiss

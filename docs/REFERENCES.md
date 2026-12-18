@@ -69,3 +69,20 @@ Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form,
   are not used in the app until checked against Bodien 2023.
 - App interpretation (not stated as a rule in the manual): a localisation seen during the AFP counts like one
   correct trial towards the ≥ 2/4 criterion.
+
+## Added in 0.1.2 (modified Fisher, ISNCSCI/ASIA, brain death)
+
+| Key | Citation | Status |
+|---|---|---|
+| frontera2006 | Frontera JA, Claassen J, Schmidt JM, et al. Neurosurgery. 2006;59(1):21-27. PMID 16823296 | partially verified (abstract) |
+| rupp2021 | Rupp R, et al. ISNCSCI revised 2019. Top Spinal Cord Inj Rehabil. 2021;27(2):1-22. doi:10.46292/sci2702-1 | partially verified |
+| isncsciItalian | ISNCSCI worksheet, versione italiana (ASIA/ISCoS), CC BY-NC-ND 4.0 — resources/articles | verified (form) |
+| ibccSCI | Farkas J. Spinal cord injury. IBCC, updated 22 Mar 2026. https://emcrit.org/ibcc/sci/ | verified (read) |
+| greer2023 | Greer DM, Kirschen MP, Lewis A, et al. Neurology. 2023;101(24):1112-1132. PMID 37821233 | partially verified |
+| greer2020 | Greer DM, Shemie SD, Lewis A, et al. JAMA. 2020;324(11):1078-1097. PMID 32761206 | partially verified |
+| ibccBrainDeath | Farkas J. Brain death. IBCC, updated 5 Jan 2025. https://emcrit.org/ibcc/brain-death/ | verified (read) |
+| dm2008 | DM Salute 11 aprile 2008, GU n. 136, 12/06/2008 | verified (text) |
+| law578 | Legge 29 dicembre 1993, n. 578 | partially verified |
+
+Licensing: the ISNCSCI worksheet is CC BY-NC-ND 4.0. The app uses its terms and rules but not its layout or drawings;
+ask ASIA before any commercial or public release. Source PDFs stay in the git-ignored resources/articles.
