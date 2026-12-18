@@ -500,7 +500,7 @@ final class ISNCSCITests: XCTestCase {
         p.vac = false
         XCTAssertEqual(p.result.ais, .b)
         p.motor[ISNCSCIPayload.key(.right, "L4")] = nil
-        p.nonKeyBelow = ["R": false, "L": false]
+        p.nonKeyLevel = ["R": "none", "L": "none"]
         XCTAssertNil(p.result.ais)
     }
     func testZPPNotDeterminableWhenUntested() {
@@ -525,5 +525,113 @@ final class ISNCSCITests: XCTestCase {
         p.fillNormal(through: "C4")
         XCTAssertNil(p.result.nli)
         XCTAssertNil(p.result.ais)
+    }
+}
+
+/// Rick Hansen Institute ISNCSCI validation cases (82 cases: InStep, ASIA special article, NT cases, original cases).
+/// The file is not redistributed with the app: put it in resources/isncsci-test-cases/ (git-ignored), from
+/// https://github.com/thbland/core/blob/master/spec/domain/isncsci-validation-tests.ts. Without it the test is skipped.
+/// Cases with "*" or "!" values (impairment not due to SCI) are skipped: the app does not support that notation.
+/// The cases predate ISNCSCI 2019, so ZPP is compared only for AIS A (unchanged rule).
+final class ISNCSCIReferenceCasesTests: XCTestCase {
+    private static var fixture: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("resources/isncsci-test-cases/isncsci-validation-tests.ts")
+    }
+
+    func testRHIValidationCases() throws {
+        guard let text = try? String(contentsOf: Self.fixture, encoding: .utf8) else {
+            throw XCTSkip("RHI test cases not found at \(Self.fixture.path)")
+        }
+        guard let marker = text.range(of: "isncsciValidationTests = "),
+              let start = text[marker.upperBound...].firstIndex(of: "["),
+              let end = text.lastIndex(of: "]") else { return XCTFail("unexpected file format") }
+        let data = Data(text[start...end].utf8)
+        let cases = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
+        XCTAssertEqual(cases.count, 82)
+
+        func level(_ s: String) -> String { s.replacingOccurrences(of: "S4_5", with: "S4-5") }
+        var checked = 0
+        for c in cases {
+            let values = c.compactMap { k, v -> String? in
+                guard let s = v as? String, let f = k.first, "ctls".contains(f), k.dropFirst().first?.isNumber == true else { return nil }
+                return s
+            }
+            if values.contains(where: { $0.contains("*") || $0.contains("!") }) { continue }
+            var p = ISNCSCIPayload()
+            for d in ISNCSCI.dermatomes {
+                let base = d.lowercased().replacingOccurrences(of: "-", with: "_")
+                for side in ISNCSCI.Side.allCases {
+                    let name = side == .right ? "Right" : "Left"
+                    let k = ISNCSCIPayload.key(side, d)
+                    if let v = c["\(base)\(name)Touch"] as? String, let n = Int(v) { p.lightTouch[k] = n }
+                    if let v = c["\(base)\(name)Prick"] as? String, let n = Int(v) { p.pinPrick[k] = n }
+                    if let v = c["\(base)\(name)Motor"] as? String, let n = Int(v) { p.motor[k] = n }
+                }
+            }
+            func yn(_ s: Any?) -> Bool? { (s as? String) == "Yes" ? true : ((s as? String) == "No" ? false : nil) }
+            p.vac = yn(c["analContraction"]); p.dap = yn(c["analSensation"])
+            for (side, key) in [("R", "right"), ("L", "left")] {
+                if let nk = c["\(key)LowestNonKeyMuscleWithMotorFunction"] as? String, !nk.isEmpty, nk != "0" {
+                    p.nonKeyLevel[side] = level(nk)
+                }
+            }
+            let t = try XCTUnwrap(c["totals"] as? [String: Any])
+            let r = p.result
+            let id = "case \(c["id"] ?? "?") (\(c["group"] ?? ""))"
+            // Expected: one value, or a comma list of possible values when NT makes it undeterminable (app: nil/ND).
+            func check(_ name: String, _ mine: String?, _ key: String) {
+                let expected = (t[key] as? String ?? "").split(separator: ",").map { level(String($0)) }
+                if expected.count > 1 {
+                    XCTAssertTrue(mine == nil || mine == "ND", "\(id) \(name): app \(mine ?? "nil"), expected one of \(expected)")
+                } else if let e = expected.first {
+                    let ok = mine == e || (mine == "INT" && (e == "INT" || e == "S4-5"))
+                    XCTAssertTrue(ok, "\(id) \(name): app \(mine ?? "nil"), expected \(e)")
+                }
+            }
+            check("right sensory", r.sensoryLevel[.right], "rightSensory")
+            check("left sensory", r.sensoryLevel[.left], "leftSensory")
+            check("right motor", r.motorLevel[.right], "rightMotor")
+            check("left motor", r.motorLevel[.left], "leftMotor")
+            check("NLI", r.nli, "neurologicalLevelOfInjury")
+            check("AIS", r.ais?.rawValue, "asiaImpairmentScale")
+            for (mine, key) in [(r.uems[.right], "rightUpperMotorTotal"), (r.uems[.left], "leftUpperMotorTotal"),
+                                (r.lems[.right], "rightLowerMotorTotal"), (r.lems[.left], "leftLowerMotorTotal"),
+                                (r.lightTouch[.right], "rightTouchTotal"), (r.lightTouch[.left], "leftTouchTotal"),
+                                (r.pinPrick[.right], "rightPrickTotal"), (r.pinPrick[.left], "leftPrickTotal")] {
+                if let mine { XCTAssertEqual(String(mine), t[key] as? String, "\(id) \(key)") }
+            }
+            if r.ais == .a {
+                check("right sensory ZPP", r.sensoryZPP[.right], "rightSensoryZpp")
+                check("left sensory ZPP", r.sensoryZPP[.left], "leftSensoryZpp")
+                check("right motor ZPP", r.motorZPP[.right], "rightMotorZpp")
+                check("left motor ZPP", r.motorZPP[.left], "leftMotorZpp")
+            }
+            checked += 1
+        }
+        XCTAssertEqual(checked, 74)
+    }
+}
+
+final class ISNCSCINonKeyTests: XCTestCase {
+    /// Complete C4 injury with a non-key muscle working at C8: the motor ZPP reaches C8.
+    func testNonKeyMuscleExtendsMotorZPP() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "C4"); p.fillAbsent(below: "C4")
+        p.vac = false; p.dap = false
+        XCTAssertEqual(p.result.motorZPP[.right], "C4")
+        p.nonKeyLevel["R"] = "C8"
+        XCTAssertEqual(p.result.motorZPP[.right], "C8")
+        XCTAssertEqual(p.result.ais, .a)
+    }
+    /// NT below a certain motor level does not hide it (C5 = 5, C6 = 3 → motor C6 even if lower values are NT).
+    func testMotorLevelCertainDespiteLowerNT() {
+        var p = ISNCSCIPayload()
+        p.fillNormal(through: "S4-5")
+        for s in ISNCSCI.Side.allCases { p.motor[ISNCSCIPayload.key(s, "C6")] = 3; p.motor[ISNCSCIPayload.key(s, "L3")] = nil }
+        p.lightTouch[ISNCSCIPayload.key(.right, "L3")] = nil
+        XCTAssertEqual(p.result.motorLevel[.right], "C6")
+        XCTAssertEqual(p.result.nli, "C6")
     }
 }

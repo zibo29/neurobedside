@@ -131,21 +131,39 @@ struct ISNCSCIView: View {
 
     // MARK: Result page
 
+    @ViewBuilder private func nonKeyLabel(_ value: String?) -> some View {
+        switch value {
+        case .none: Text("Not assessed")
+        case .some("none"): Text("None")
+        case .some(let l): Text(verbatim: l)
+        }
+    }
+
     private var resultPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ResultGrid(result: payload.result)
                     .bedsideCard()
-                SectionHeader(title: "Only if AIS looks like B", systemImage: "questionmark.circle.fill")
+                SectionHeader(title: "Lowest non-key muscle with motor function", systemImage: "questionmark.circle.fill")
                 ForEach(ISNCSCI.Side.allCases) { s in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("\(s.title): non-key muscle function more than 3 levels below the motor level?").font(.callout.weight(.semibold))
-                        YesNoButtons(value: Binding(get: { payload.nonKeyBelow[s.rawValue] },
-                                                    set: { v in edit { $0.nonKeyBelow[s.rawValue] = v } }))
+                    HStack {
+                        Text(s.title).font(.callout.weight(.semibold))
+                        Spacer()
+                        Menu {
+                            Button { edit { $0.nonKeyLevel[s.rawValue] = nil } } label: { Text("Not assessed") }
+                            Button { edit { $0.nonKeyLevel[s.rawValue] = "none" } } label: { Text("None") }
+                            ForEach(ISNCSCI.nonKeyLevels, id: \.self) { l in
+                                Button { edit { $0.nonKeyLevel[s.rawValue] = l } } label: { Text(verbatim: l) }
+                            }
+                        } label: {
+                            nonKeyLabel(payload.nonKeyLevel[s.rawValue])
+                                .font(.headline).frame(minWidth: 110, minHeight: 40)
+                                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+                        }
                     }
                     .bedsideCard()
                 }
-                Text("Non-key muscles can change AIS B into C (ISNCSCI 2019).").font(.caption).foregroundStyle(.secondary)
+                Text("Only if AIS looks like B, or for the motor ZPP: non-key muscle function more than 3 levels below the motor level changes AIS B into C (ISNCSCI 2019).").font(.caption).foregroundStyle(.secondary)
                 TextField("Notes (e.g. reason for NT, central cord or Brown-Séquard pattern)", text: $payload.notes, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                 ExaminerInline()
@@ -156,7 +174,7 @@ struct ISNCSCIView: View {
             }
             .padding()
         }
-        .sensoryFeedback(.selection, trigger: payload.nonKeyBelow)
+        .sensoryFeedback(.selection, trigger: payload.nonKeyLevel)
     }
 }
 

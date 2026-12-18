@@ -477,3 +477,7 @@
 "Still to answer: %lld" = "Ancora da compilare: %lld";
 "The CT pictures are simplified drawings, not real scans." = "Le immagini TC sono disegni semplificati, non esami reali.";
 "NLI" = "LNL";
+"Lowest non-key muscle with motor function" = "Muscolo non chiave più caudale con funzione motoria";
+"Not assessed" = "Non valutato";
+"None" = "Nessuno";
+"Only if AIS looks like B, or for the motor ZPP: non-key muscle function more than 3 levels below the motor level changes AIS B into C (ISNCSCI 2019)." = "Solo se l'AIS sembra B, o per la ZPP motoria: una funzione di muscoli non chiave più di 3 livelli sotto il livello motorio cambia l'AIS da B a C (ISNCSCI 2019).";

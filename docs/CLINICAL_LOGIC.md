@@ -128,3 +128,16 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   verified on the full decree text including Allegato 1, which covers only the EEG technique).
 - 0.1.2 (4): coma / unconsciousness cannot be marked "Not testable"; it must always be assessed (DM 2008 art. 3, 1a).
   Reflex titles are neutral ("Corneal reflex": Absent / Present) and coma is answered Yes / No, to avoid double negatives.
+
+### ISNCSCI validation against reference cases (0.1.2 build 6)
+- Reference: Rick Hansen Institute ISNCSCI algorithm validation set (82 cases: InStep module, ASIA special article,
+  NT cases, original cases), file spec/domain/isncsci-validation-tests.ts of github.com/thbland/core (RHI TypeScript
+  algorithm, 2018). Not redistributed: kept in resources/isncsci-test-cases/ (git-ignored); the unit test skips without it.
+- 74 of 82 cases are checked (8 use the "*"/"!" non-SCI notation, not supported). Compared: sensory and motor levels,
+  NLI, AIS, subscores, and ZPP for AIS A (the set predates 2019, when the ZPP rule changed for incomplete injuries).
+- First run (Python port of the app logic): 10 differences in 7 cases. Fixed in build 6: (1) NT values that cannot
+  change a result no longer make it ND (both extreme fillings of NT are computed; levels and NLI are monotonic);
+  (2) AIS C vs D is decided when every possible NLI gives the same grade; (3) the lowest non-key muscle with motor
+  function is recorded as a level (was yes/no) and extends the motor ZPP. After the fixes: 74/74 agree (Python port);
+  Swift run on the Mac pending.
+- Where NT makes a value truly undeterminable the reference gives a list of possible values; the app shows ND.
