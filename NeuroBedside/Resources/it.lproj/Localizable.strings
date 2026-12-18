@@ -480,4 +480,13 @@
 "Lowest non-key muscle with motor function" = "Muscolo non chiave più caudale con funzione motoria";
 "Not assessed" = "Non valutato";
 "None" = "Nessuno";
-"Only if AIS looks like B, or for the motor ZPP: non-key muscle function more than 3 levels below the motor level changes AIS B into C (ISNCSCI 2019)." = "Solo se l'AIS sembra B, o per la ZPP motoria: una funzione di muscoli non chiave più di 3 livelli sotto il livello motorio cambia l'AIS da B a C (ISNCSCI 2019).";
+"Only if AIS looks like B: non-key muscle function more than 3 levels below the motor level changes AIS B into C, and that level then becomes the motor ZPP (ISNCSCI 2019)." = "Solo se l'AIS sembra B: una funzione di muscoli non chiave più di 3 livelli sotto il livello motorio cambia l'AIS da B a C, e quel livello diventa la ZPP motoria (ISNCSCI 2019).";
+
+/* ASIA next step (0.1.2 build 7) */
+"Next: sacral exam" = "Avanti: esame sacrale";
+"Next: result" = "Avanti: risultato";
+"Save and finish" = "Salva e termina";
+"Sacral exam not complete · %lld values not tested" = "Esame sacrale incompleto · %lld valori non valutati";
+"%lld values not tested (NT)" = "%lld valori non valutati (NV)";
+"Go back" = "Indietro";
+"ND = cannot be determined yet: some values are missing." = "ND = non ancora determinabile: mancano alcuni valori.";

@@ -93,3 +93,4 @@ Used only for the practical tips, rewritten in our own words, never for scoring.
 Licensing: the ISNCSCI worksheet is CC BY-NC-ND 4.0. The app uses its terms and rules but not its layout or drawings;
 ask ASIA before any commercial or public release. Source PDFs stay in the git-ignored resources/articles.
 | rhiCases | Rick Hansen Institute. ISNCSCI algorithm validation test cases (thbland/core, spec/domain/isncsci-validation-tests.ts, 2018) | used for testing only, not redistributed |
+| kirshblum2021 | Kirshblum S, Schmidt Read M, Rupp R. Classification challenges of the 2019 revised ISNCSCI. Spinal Cord. 2022;60(1):11-17. doi:10.1038/s41393-021-00648-y (CC BY 4.0) | verified (text and figures; supplement not read) |

@@ -103,12 +103,14 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   6 ZPP only with absent VAC (motor) or absent DAP and S4-5 sensation (sensory). Any NT that could change a result → ND.
 - E is shown only when everything is normal and VAC present; the worksheet notes E applies only at follow-up of a documented SCI.
 - Not implemented: the "*" (non-SCI condition) notation; record it in Notes. **[INFERENCE: app algorithm; unit-tested on
-  constructed cases, not yet on the published ISNCSCI test cases — to do before release]**
+  constructed cases and, from 0.1.2 (7), on published cases: see "ISNCSCI validation against reference cases"]**
 
 - 0.1.2 (5): data entry starts from a body pictogram (own simplified drawing, positions approximate; the written
   landmark is the reference). Fill = worse of LT and PP, ring = strength; paler fill = only one of the two entered.
   The table and the result are separate pages. "Normal down to" / "Empty below = 0" apply to the side(s) selected.
-- Scoring unchanged. Extra test: the worked example of the Catalyst University video (C6, AIS A, ZPP R C7/T1, L C6/C8);
+- 0.1.2 (7): step bar at the bottom: body → sacral exam (S4-5, VAC, DAP) → result → "Save and finish". The result page
+  says how many values are missing; saving an incomplete exam stays possible.
+- Scoring unchanged in (5). Extra test: the worked example of the Catalyst University video (C6, AIS A, ZPP R C7/T1, L C6/C8);
   it is an educational example, not one of the published ISNCSCI test cases.
 
 ## Brain death checklist (0.1.2)
@@ -140,4 +142,13 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   (2) AIS C vs D is decided when every possible NLI gives the same grade; (3) the lowest non-key muscle with motor
   function is recorded as a level (was yes/no) and extends the motor ZPP. After the fixes: 74/74 agree (Python port);
   Swift run on the Mac pending.
+- 0.1.2 (7), Swift run on the Mac: all 82 cases agree ("*"/"!" values entered as normal, sums not compared there), with
+  two intended differences. Case 47 (VAC and DAP not tested): reference E, app ND until VAC is tested. Cases 77–79: the
+  2011 software extends the motor ZPP to a non-key muscle in complete injuries; the 2019 rule does not.
+- The five official example cases for 2019 (Kirshblum 2021, key `kirshblum2021`) also agree; they are in
+  ISNCSCI2019CasesTests. Cases 1 and 5 need values counted as normal for a non-SCI reason ("*"): the app has no such tag,
+  so the examiner must enter the normal value and explain it in the notes (the sum scores then include it).
+- Non-key muscle as motor ZPP: only when it determines AIS C (corrected in build 7).
+- Untested values: 1500 random forms, every possible value tried; what the app states is true for all of them. This found
+  and fixed two cases where build 6 was too certain (AIS B, motor ZPP "NA") when the motor level could be intact.
 - Where NT makes a value truly undeterminable the reference gives a list of possible values; the app shows ND.

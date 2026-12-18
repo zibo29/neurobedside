@@ -120,7 +120,7 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
     public var vac: Bool?
     public var dap: Bool?
     /// Lowest non-key muscle with motor function, per side ("R"/"L"): a level, or "none". Missing = not assessed.
-    /// Used for AIS B vs C and for the motor ZPP (ISNCSCI 2019 worksheet).
+    /// Used for AIS B vs C, and for the motor ZPP when it determines AIS C (ISNCSCI 2019).
     public var nonKeyLevel: [String: String] = [:]
     public var notes = ""
     public init() {}
@@ -311,8 +311,12 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
         for s in ISNCSCI.Side.allCases {
             if vac != true {
                 let b = vac == false ? bounds(s, { $0.directMotorLevel($1) }) : nil
-                if b?.hi != "INT" {
-                    r.motorZPP[s] = zpp(b, levels: ISNCSCI.keyMuscles, extra: nonKeyIndex(s)) { [m(s, $0)] }
+                if b?.lo != "INT" {
+                    // A non-key muscle is the motor ZPP only when it determines AIS C, so never in a complete injury
+                    // (Kirshblum 2021, case 4).
+                    var extra: Int?
+                    if r.complete == false, let nk = nonKeyIndex(s), let b, nk > ISNCSCI.rank(b.hi) + 3 { extra = nk }
+                    r.motorZPP[s] = zpp(b, levels: ISNCSCI.keyMuscles, extra: extra) { [m(s, $0)] }
                 }
             }
             let sideSacral = [lt(s, "S4-5"), pp(s, "S4-5")]
@@ -350,7 +354,6 @@ public struct ISNCSCIPayload: Codable, Sendable, Equatable {
             var definite = false, possible = false
             for s in ISNCSCI.Side.allCases {
                 guard let ml = bounds(s, { $0.directMotorLevel($1) }) else { return nil }
-                if ml.hi == "INT" { continue }
                 let lo = ISNCSCI.rank(ml.lo) + 3, hi = ISNCSCI.rank(ml.hi) + 3
                 for k in ISNCSCI.keyMuscles {
                     let g = m(s, k), i = ISNCSCI.index(k)

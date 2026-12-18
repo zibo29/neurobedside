@@ -42,13 +42,14 @@ struct ISNCSCIView: View {
                 Text("Result").tag(Page.result)
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal).padding(.vertical, 6)
+            .padding(.horizontal).padding(.vertical, 4)
             switch page {
             case .body: bodyPage
             case .table: ASIATable(payload: Binding(get: { payload }, set: { new in edit { $0 = new } }))
             case .result: resultPage
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { stepBar }
         .oledBackground()
         .navigationTitle("ASIA / ISNCSCI")
         .navigationBarTitleDisplayMode(.inline)
@@ -70,6 +71,62 @@ struct ISNCSCIView: View {
         dismiss()
     }
 
+    // MARK: Next step
+
+    /// The exam in order: body → sacral exam (VAC, DAP) → result → save.
+    private var isSacral: Bool { page == .body && level == "S4-5" }
+    private var missingText: Text? {
+        let missing = ISNCSCIPayload.totalCount - payload.enteredCount
+        guard page == .result, missing > 0 else { return nil }
+        if payload.vac == nil || payload.dap == nil { return Text("Sacral exam not complete · \(missing) values not tested") }
+        return Text("\(missing) values not tested (NT)")
+    }
+
+    private var stepBar: some View {
+        VStack(spacing: 4) {
+            if let missingText {
+                Label { missingText } icon: { Image(systemName: "exclamationmark.circle.fill") }
+                    .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+            }
+            HStack(spacing: 8) {
+                if page == .result || isSacral {
+                    Button(action: back) {
+                        Label("Go back", systemImage: "chevron.left").font(.headline)
+                            .frame(minWidth: 110, minHeight: 48)
+                            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: Bedside.corner))
+                    }
+                    .buttonStyle(.plain)
+                }
+                Button(action: next) {
+                    Label(nextTitle, systemImage: page == .result ? "checkmark.circle.fill" : "arrow.right.circle.fill")
+                        .font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .foregroundStyle(OnFill(page == .result ? .green : .accentColor))
+                        .background(page == .result ? Color.green : Color.accentColor, in: RoundedRectangle(cornerRadius: Bedside.corner))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal).padding(.vertical, 4)
+        .background(BarSurface())
+        .sensoryFeedback(.selection, trigger: page)
+    }
+    private var nextTitle: LocalizedStringKey {
+        if page == .result { return "Save and finish" }
+        return page == .table || isSacral ? "Next: result" : "Next: sacral exam"
+    }
+    private func next() {
+        if page == .result { save(); return }
+        withAnimation {
+            if page == .table || isSacral { page = .result } else { sides = ISNCSCI.Side.allCases; level = "S4-5" }
+        }
+    }
+    private func back() {
+        withAnimation {
+            if page == .result { page = .body; level = "S4-5" } else { level = "S3" }
+        }
+    }
+
     // MARK: Body page
 
     private var bodyPage: some View {
@@ -77,7 +134,7 @@ struct ISNCSCIView: View {
             ScrollView {
                 VStack(spacing: 8) {
                     BodyMapView(payload: payload, level: $level, sides: $sides, showBack: $showBack)
-                        .frame(minHeight: 262, maxHeight: .infinity)
+                        .frame(minHeight: 226, maxHeight: .infinity)
                         .overlay(alignment: .topLeading) { mapCorner }
                         .overlay(alignment: .topTrailing) { faceSwitch }
                         .overlay(alignment: .bottom) { sideLetters }
@@ -163,11 +220,10 @@ struct ISNCSCIView: View {
                     }
                     .bedsideCard()
                 }
-                Text("Only if AIS looks like B, or for the motor ZPP: non-key muscle function more than 3 levels below the motor level changes AIS B into C (ISNCSCI 2019).").font(.caption).foregroundStyle(.secondary)
+                Text("Only if AIS looks like B: non-key muscle function more than 3 levels below the motor level changes AIS B into C, and that level then becomes the motor ZPP (ISNCSCI 2019).").font(.caption).foregroundStyle(.secondary)
                 TextField("Notes (e.g. reason for NT, central cord or Brown-Séquard pattern)", text: $payload.notes, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                 ExaminerInline()
-                PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill", action: save)
                 Text("Neurogenic shock (bradycardia, hypotension) is different from spinal shock (loss of reflexes below the lesion). MAP targets after acute SCI are debated: guideline ranges go from 75–80 up to 90–95 mmHg for several days; IBCC considers about 75–85 mmHg reasonable.")
                     .font(.caption).foregroundStyle(.secondary)
                 ReferenceLine(ids: ["rupp2021", "isncsciItalian", "ibccSCI"])
@@ -211,7 +267,7 @@ private struct ASIAStrip: View {
         }
         .lineLimit(1).minimumScaleFactor(0.6)
         .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity, minHeight: 46)
+        .frame(maxWidth: .infinity, minHeight: 42)
         .foregroundStyle(OnFill(tint))
         .background(tint ?? Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
     }
@@ -242,7 +298,7 @@ private struct LevelPanel: View {
     private var isKey: Bool { ISNCSCI.keyMuscles.contains(level) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
                 step(-1, "chevron.left", "Previous level")
                 VStack(spacing: 0) {
@@ -281,7 +337,7 @@ private struct LevelPanel: View {
                 }
             }
         }
-        .padding(12)
+        .padding(.horizontal, 12).padding(.vertical, 8)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
         .sensoryFeedback(.selection, trigger: payload)
         .animation(.snappy, value: level)
@@ -336,7 +392,7 @@ private struct LevelPanel: View {
         let tint = tint ?? .gray
         return Button(action: action) {
             label.font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 38)
                 .foregroundStyle(on && tint != Color(.systemGray4) ? OnFill(tint) : OnFill(nil))
                 .background(on ? tint : tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
         }
@@ -354,7 +410,7 @@ private struct LevelPanel: View {
     private func fillButton(_ title: LocalizedStringKey, _ icon: String, _ tint: Color, _ change: @escaping (inout ISNCSCIPayload) -> Void) -> some View {
         Button { edit(change) } label: {
             Label(title, systemImage: icon).font(.caption.weight(.bold)).lineLimit(2).minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 44).padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, minHeight: 38).padding(.horizontal, 4)
                 .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(tint.opacity(0.7), lineWidth: 1.5))
         }
