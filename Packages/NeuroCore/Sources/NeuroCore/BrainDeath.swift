@@ -57,6 +57,9 @@ public enum BrainDeath {
                   systemImage: "clock.fill")
         ]
         if p == .italy {
+            let note = tr("International reference value: DM 2008 sets no number.")
+            list[1] = Check(id: "pre.temp", title: list[1].title, detail: list[1].detail + " " + note, systemImage: list[1].systemImage)
+            list[2] = Check(id: "pre.bp", title: list[2].title, detail: list[2].detail + " " + note, systemImage: list[2].systemImage)
             list[6] = Check(id: "pre.timing", title: tr("Enough time since the injury"),
                             detail: tr("Anoxic injury: observation cannot start before 24 h from the insult, unless absent cerebral blood flow is documented (DM 2008, art. 4)."),
                             systemImage: "clock.fill")
@@ -134,6 +137,8 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
     public var eegSilenceEnd: Bool?
     public var eegNotUsable = false
     public var observationHours: Double?
+    /// Reflexes that cannot be tested (e.g. eye or ear injury): they require a flow study / ancillary test.
+    public var notTestable: Set<String> = []
     public var notes = ""
 
     public init(protocolChoice: BrainDeath.Region = .international) { self.protocolChoice = protocolChoice }
@@ -152,6 +157,9 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
     public var instrumentalReasons: [String] {
         var r: [String] = []
         if apneaNotPossible { r.append(tr("Apnea test not possible or aborted")) }
+        for c in BrainDeath.reflexes(protocolChoice) where notTestable.contains(c.id) {
+            r.append(trf("Not testable: %@", c.title))
+        }
         switch protocolChoice {
         case .international:
             if examIncomplete { r.append(tr("Part of the exam cannot be done or a confounder cannot be removed")) }
@@ -184,6 +192,7 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
             }
         }
         for c in rx {
+            if notTestable.contains(c.id) { continue }
             switch answers[c.id] {
             case .none: missing.append(c.title)
             case .some(false): present.append(c.title)

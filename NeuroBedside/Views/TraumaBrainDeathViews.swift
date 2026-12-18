@@ -35,6 +35,8 @@ private struct CheckRow: View {
     let yes: LocalizedStringKey
     let no: LocalizedStringKey
     @Binding var value: Bool?
+    /// Reflexes only: "Not testable" (nil = option not offered).
+    var notTestable: Binding<Bool>? = nil
     @State private var showDetail = false
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -46,7 +48,22 @@ private struct CheckRow: View {
                     .buttonStyle(.borderless).accessibilityLabel(Text("Details"))
             }
             if showDetail { Text(check.detail).font(.caption).foregroundStyle(.secondary) }
-            YesNoButtons(value: $value, yes: yes, no: no)
+            if let notTestable, notTestable.wrappedValue {
+                Button { notTestable.wrappedValue = false } label: {
+                    Label("Not testable → instrumental test required", systemImage: "questionmark.circle.fill")
+                        .font(.callout.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 40)
+                        .foregroundStyle(OnFill(.orange)).background(Color.orange, in: RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.borderless)
+            } else {
+                YesNoButtons(value: $value, yes: yes, no: no)
+                if let notTestable {
+                    Button { notTestable.wrappedValue = true; value = nil } label: {
+                        Label("Not testable", systemImage: "questionmark.circle").font(.caption)
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
         }
         .padding(.vertical, 2)
     }
@@ -187,7 +204,9 @@ struct BrainDeathView: View {
 
             Section {
                 ForEach(BrainDeath.reflexes(region)) { c in
-                    CheckRow(check: c, yes: "Absent", no: "Present", value: answer(c.id))
+                    CheckRow(check: c, yes: "Absent", no: "Present", value: answer(c.id),
+                             notTestable: Binding(get: { payload.notTestable.contains(c.id) },
+                                                  set: { if $0 { payload.notTestable.insert(c.id) } else { payload.notTestable.remove(c.id) } }))
                 }
             } header: { Text("2. Coma and brainstem reflexes") }
 

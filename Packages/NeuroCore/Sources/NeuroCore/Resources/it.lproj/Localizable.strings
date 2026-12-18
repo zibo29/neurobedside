@@ -654,3 +654,5 @@
 "Motor incomplete: at least half of key muscles below the NLI have grade ≥ 3" = "Motoria incompleta: almeno metà dei muscoli chiave sotto il LNL ha forza ≥ 3";
 "Normal (only for a person with a previously documented SCI)" = "Normale (solo in chi ha una lesione midollare documentata in precedenza)";
 "ISNCSCI: NLI %@, AIS %@" = "ISNCSCI: LNL %@, AIS %@";
+"Not testable: %@" = "Non valutabile: %@";
+"International reference value: DM 2008 sets no number." = "Valore di riferimento internazionale: il DM 2008 non indica un valore numerico.";

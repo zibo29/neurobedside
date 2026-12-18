@@ -353,6 +353,16 @@ final class BrainDeathTests: XCTestCase {
             if case .notMet = p.status {} else { XCTFail("expected notMet") }
         }
     }
+    func testNotTestableReflexNeedsInstrumentalTest() {
+        for region in BrainDeath.Region.allCases {
+            var p = complete(region)
+            p.answers["rx.corneal"] = nil
+            p.notTestable = ["rx.corneal"]
+            if case .needsInstrumental = p.status {} else { XCTFail("expected instrumental test") }
+            p.flowStudyAbsent = true
+            XCTAssertEqual(p.status, .criteriaMet)
+        }
+    }
     func testReflexPresentIsNotMet() {
         var p = complete(.italy)
         p.answers["rx.cough"] = false

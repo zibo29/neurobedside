@@ -116,3 +116,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   uncertain aetiology, EEG/reflexes not usable. Collegio composition from L. 578/1993 (partially verified).
 - Status: incomplete → prerequisites not met → criteria NOT met (any reflex, breathing, EEG activity or flow present)
   → instrumental test required → all entered criteria met.
+- 0.1.2 (3), Dave's choice: a brainstem reflex can be marked "Not testable" (e.g. eye or ear injury); it is then not
+  counted as missing but requires a flow study / ancillary test (DM 2008 art. 2 c. 2 and Allegato 1; AAN 2023 via IBCC).
+  Italy: temperature ≥ 36 °C and SBP/MAP thresholds are shown as international reference values (DM 2008 sets no numbers;
+  this absence is NOT VERIFIED against the full decree annex).
