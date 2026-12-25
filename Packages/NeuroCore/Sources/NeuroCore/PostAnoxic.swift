@@ -29,6 +29,8 @@ public enum PostAnoxic {
             }
         }
         public func isAvailable(hoursSinceROSC h: Int) -> Bool { h >= earliestHours }
+        /// Opposite finding of the same test: the two cannot be recorded together.
+        public var opposite: Favourable? { Favourable.allCases.first { $0.opposite == self } }
         public var detail: String {
             switch self {
             case .noPupillaryAndCornealReflexes: return tr("Use a pupillometer, when available, to decide that the pupillary light reflex is absent.")
@@ -55,6 +57,15 @@ public enum PostAnoxic {
         /// Earliest time after ROSC at which the sign counts (Fig. 5); "within 72 h" signs return 0.
         public var earliestHours: Int { self == .noDiffusionChangesMRI ? 48 : 0 }
         public func isAvailable(hoursSinceROSC h: Int) -> Bool { h >= earliestHours }
+        /// Opposite finding of the same test: the two cannot be recorded together.
+        public var opposite: Unfavourable? {
+            switch self {
+            case .gcsMotor4or5: return nil
+            case .continuousNormalVoltageEEG: return .suppressedEEG
+            case .lowNSE: return .highNSE
+            case .noDiffusionChangesMRI: return .diffuseAnoxicInjuryImaging
+            }
+        }
     }
 
     /// Major confounders listed in the Fig. 5 notes.
@@ -95,8 +106,34 @@ public struct PostAnoxicPayload: Codable, Sendable, Equatable {
         return s
     }
 
+    /// M6 (obeys commands) rules out "unconscious", whatever was tapped before.
+    public var isUnconscious: Bool { unconscious && gcsMotor != 6 }
+
+    /// The recorded finding that rules this one out, if any.
+    public func exclusion(of s: PostAnoxic.Unfavourable) -> PostAnoxic.Favourable? {
+        s.opposite.flatMap { countedFavourable.contains($0) ? $0 : nil }
+    }
+    public func exclusion(of s: PostAnoxic.Favourable) -> PostAnoxic.Unfavourable? {
+        s.opposite.flatMap { countedUnfavourable.contains($0) ? $0 : nil }
+    }
+
+    /// Records or removes a sign. Nothing happens if the opposite finding is already recorded; an opposite
+    /// left over from outside its time window is dropped, so the two can never count together later.
+    public mutating func set(_ s: PostAnoxic.Unfavourable, _ on: Bool) {
+        guard on else { unfavourable.remove(s); return }
+        guard exclusion(of: s) == nil else { return }
+        if let o = s.opposite { favourable.remove(o) }
+        unfavourable.insert(s)
+    }
+    public mutating func set(_ s: PostAnoxic.Favourable, _ on: Bool) {
+        guard on else { favourable.remove(s); return }
+        guard exclusion(of: s) == nil else { return }
+        if let o = s.opposite { unfavourable.remove(o) }
+        favourable.insert(s)
+    }
+
     /// Entry criteria (Fig. 5): unconscious, GCS motor ≤ 5 at ≥ 72 h, confounders excluded.
-    public var eligible: Bool { unconscious && gcsMotor <= 5 && hoursSinceROSC >= 72 && confoundersExcluded }
+    public var eligible: Bool { isUnconscious && gcsMotor <= 5 && hoursSinceROSC >= 72 && confoundersExcluded }
 
     public var outcome: PostAnoxic.Outcome {
         guard eligible else { return .notEligible }

@@ -2,7 +2,7 @@
 
 Offline iOS bedside guide for neurological evaluation in the ICU, for staff without neuro-ICU training.
 Scales: **CRS-R FAST** (main focus), **GCS** (2014 structured approach, GCS-P) and **FOUR score**,
-with step-by-step "how to elicit / what counts / pitfalls" guides and a suggested disorder-of-consciousness
+with step-by-step "how to elicit / scoring criteria / pitfalls" guides and a suggested disorder-of-consciousness
 category (coma, VS/UWS, MCS−, MCS+, eMCS; CMD recorded only from fMRI/EEG).
 
 > Educational guide, not a CE-marked medical device: investigational use only, not for clinical decision-making. See [docs/REGULATORY.md](docs/REGULATORY.md).

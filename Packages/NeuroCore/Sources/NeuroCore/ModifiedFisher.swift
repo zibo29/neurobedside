@@ -3,8 +3,9 @@ import Foundation
 // MARK: - Modified Fisher scale (SAH)
 
 /// Modified Fisher scale (Frontera 2006): CT grade 0–4 from the thickness of cisternal subarachnoid blood
-/// and intraventricular haemorrhage in both lateral ventricles. Predicts symptomatic vasospasm / DCI risk.
-/// Grade definitions: partially verified (abstract + secondary sources); see PathologyReferences.frontera2006.
+/// and intraventricular haemorrhage in ANY ventricle. Predicts symptomatic vasospasm / DCI risk.
+/// Frontera 2006 gives no measurement for thin vs thick (Melinosky 2021). The 1 mm limit is that of the original Fisher
+/// scale (1980), chosen after tester feedback; "both lateral ventricles" and "cistern completely filled" are Claassen 2001.
 public enum ModifiedFisher {
     public enum SAH: String, Codable, CaseIterable, Sendable, Identifiable {
         case none, thin, thick
@@ -12,15 +13,15 @@ public enum ModifiedFisher {
         public var label: String {
             switch self {
             case .none: return tr("No SAH")
-            case .thin: return tr("Thin or focal SAH")
-            case .thick: return tr("Thick SAH")
+            case .thin: return tr("Thin SAH (< 1 mm)")
+            case .thick: return tr("Thick SAH (≥ 1 mm)")
             }
         }
         public var detail: String {
             switch self {
             case .none: return tr("No subarachnoid blood on CT.")
-            case .thin: return tr("Focal or diffuse thin layer; no cistern or fissure completely filled.")
-            case .thick: return tr("Completely fills at least one cistern or fissure.")
+            case .thin: return tr("Thin layer of blood, focal or diffuse.")
+            case .thick: return tr("Thick layer or clot, e.g. a cistern or fissure completely filled.")
             }
         }
     }
@@ -41,10 +42,10 @@ public enum ModifiedFisher {
     public static func description(_ grade: Int) -> String {
         switch grade {
         case 0: return tr("No SAH, no IVH")
-        case 1: return tr("Thin or focal SAH, no IVH")
-        case 2: return tr("Thin or focal SAH with IVH")
-        case 3: return tr("Thick SAH, no IVH")
-        default: return tr("Thick SAH with IVH")
+        case 1: return tr("SAH < 1 mm, no IVH")
+        case 2: return tr("SAH < 1 mm with IVH")
+        case 3: return tr("SAH ≥ 1 mm, no IVH")
+        default: return tr("SAH ≥ 1 mm with IVH")
         }
     }
 

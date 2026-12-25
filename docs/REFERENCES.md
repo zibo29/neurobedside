@@ -74,7 +74,10 @@ Already in resources/articles (2026-12-09): Bodien 2023 + CRSR-FAST manual/form,
 
 | Key | Citation | Status |
 |---|---|---|
-| frontera2006 | Frontera JA, Claassen J, Schmidt JM, et al. Neurosurgery. 2006;59(1):21-27. PMID 16823296 | partially verified (abstract) |
+| frontera2006 | Frontera JA, Claassen J, Schmidt JM, et al. Neurosurgery. 2006;59(1):21-27. PMID 16823296. doi:10.1227/01.neu.0000243277.86222.6c | partially verified (abstract) |
+| melinosky2021 | Melinosky C, Kincaid H, Claassen J, et al. Neurocrit Care. 2021;35(1):72-78. doi:10.1007/s12028-020-01142-8 | verified (Table 1 and discussion) |
+| claassen2001 | Claassen J, Bernardini GL, Kreiter K, et al. Stroke. 2001;32(9):2012-2020. PMID 11546890. doi:10.1161/hs0901.095677 | partially verified (abstract) |
+| fisher1980 | Fisher CM, Kistler JP, Davis JM. Neurosurgery. 1980;6(1):1-9. doi:10.1227/00006123-198001000-00001 | partially verified (via melinosky2021) |
 | rupp2021 | Rupp R, et al. ISNCSCI revised 2019. Top Spinal Cord Inj Rehabil. 2021;27(2):1-22. doi:10.46292/sci2702-1 | partially verified |
 | isncsciItalian | ISNCSCI worksheet, versione italiana (ASIA/ISCoS), CC BY-NC-ND 4.0 — resources/articles | verified (form) |
 | ibccSCI | Farkas J. Spinal cord injury. IBCC, updated 22 Mar 2026. https://emcrit.org/ibcc/sci/ | verified (read) |

@@ -174,6 +174,7 @@ struct InfoButton: View {
     var howTitle: LocalizedStringKey = "How to elicit"
     var howIcon = "hand.point.up.left"
     var numbered = true
+    var criteriaTitle: LocalizedStringKey = "Scoring criteria"
     var label: LocalizedStringKey = "How to test"
     @State private var show = false
     var body: some View {
@@ -181,7 +182,7 @@ struct InfoButton: View {
             Image(systemName: "info.circle").font(.title2)
         }
         .accessibilityLabel(Text(label))
-        .sheet(isPresented: $show) { HelpGuideSheet(title: title, guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered) }
+        .sheet(isPresented: $show) { HelpGuideSheet(title: title, guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered, criteriaTitle: criteriaTitle) }
     }
 }
 

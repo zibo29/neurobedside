@@ -124,12 +124,46 @@ final class SedationPostAnoxicTests: XCTestCase {
         XCTAssertEqual(p.outcome, .indeterminate)
         p.unfavourable = [.bilateralAbsentN20, .highNSE]
         XCTAssertEqual(p.outcome, .poorVeryLikely)
-        p.unfavourable = [.highNSE]; p.favourable = [.lowNSE]
+        p.unfavourable = [.bilateralAbsentN20]; p.favourable = [.lowNSE]
         XCTAssertEqual(p.outcome, .goodLikely)
         p.hoursSinceROSC = 48
         XCTAssertEqual(p.outcome, .notEligible)
         p.hoursSinceROSC = 96; p.gcsMotor = 6
         XCTAssertEqual(p.outcome, .notEligible)
+    }
+    func testPostAnoxicM6ExcludesUnconscious() {
+        var p = PostAnoxicPayload()
+        XCTAssertTrue(p.isUnconscious)
+        p.gcsMotor = 6
+        XCTAssertFalse(p.isUnconscious)
+        p.gcsMotor = 3                               // a mistaken M6 leaves no trace
+        XCTAssertTrue(p.isUnconscious)
+    }
+    func testPostAnoxicOppositeFindingsExcludeEachOther() {
+        XCTAssertEqual(PostAnoxic.Unfavourable.diffuseAnoxicInjuryImaging.opposite, .noDiffusionChangesMRI)
+        XCTAssertNil(PostAnoxic.Unfavourable.bilateralAbsentN20.opposite)
+        for f in PostAnoxic.Favourable.allCases {
+            guard let u = f.opposite else { continue }
+            XCTAssertEqual(u.opposite, f)
+            var p = PostAnoxicPayload()              // 72 h: every window is open
+            p.set(u, true)
+            XCTAssertEqual(p.exclusion(of: f), u)
+            p.set(f, true)
+            XCTAssertEqual(p.countedFavourable, [])
+            p.set(u, false)
+            XCTAssertNil(p.exclusion(of: f))
+            p.set(f, true)
+            XCTAssertEqual(p.exclusion(of: u), f)
+            p.set(u, true)
+            XCTAssertEqual(p.countedUnfavourable, [])
+        }
+        var p = PostAnoxicPayload()                  // MRI ticked, then hours lowered: the old tick must not come back
+        p.set(.noDiffusionChangesMRI, true)
+        p.hoursSinceROSC = 24
+        p.set(.diffuseAnoxicInjuryImaging, true)
+        p.hoursSinceROSC = 72
+        XCTAssertEqual(p.countedUnfavourable, [.diffuseAnoxicInjuryImaging])
+        XCTAssertEqual(p.countedFavourable, [])
     }
     func testPostAnoxicTimeWindows() {
         typealias U = PostAnoxic.Unfavourable
@@ -352,32 +386,32 @@ final class BrainDeathTests: XCTestCase {
             p.ecmo = .vv                           // one arterial sample is enough
             XCTAssertEqual(p.status, .criteriaMet)
             p.ecmo = .va
-            XCTAssertNil(p.apneaTargetReached)
+            XCTAssertNil(p.apneaTestValid)
             XCTAssertEqual(p.status, .incomplete([tr("Apnea test: post-oxygenator PaCO2 and pH")]))
             p.postOxyPaCO2 = 62
-            XCTAssertNil(p.apneaTargetReached)     // pH still missing
+            XCTAssertNil(p.apneaTestValid)     // pH still missing
             p.postOxyPH = 7.28
             XCTAssertEqual(p.status, .criteriaMet)
             p.postOxyPaCO2 = 54                    // arterial above 60, circuit below: not valid (Ihle 2020)
-            XCTAssertEqual(p.apneaTargetReached, false)
+            XCTAssertEqual(p.apneaTestValid, false)
             XCTAssertNotEqual(p.status, .criteriaMet)
             p.postOxyPaCO2 = 62; p.postOxyPH = 7.45
-            XCTAssertEqual(p.apneaTargetReached, false)
+            XCTAssertEqual(p.apneaTestValid, false)
             p.postOxyPH = 7.28; p.finalPaCO2 = 50  // circuit above, arterial below
-            XCTAssertEqual(p.apneaTargetReached, false)
+            XCTAssertEqual(p.apneaTestValid, false)
             p.finalPaCO2 = nil
             XCTAssertEqual(p.status, .incomplete([tr("Apnea test: final PaCO2 and pH")]))
             p.postOxyPaCO2 = 50                    // one sample below target is already enough
-            XCTAssertEqual(p.apneaTargetReached, false)
+            XCTAssertEqual(p.apneaTestValid, false)
             p.finalPaCO2 = 65; p.ecmo = nil        // ECMO off: second sample ignored
             XCTAssertEqual(p.status, .criteriaMet)
         }
         var h = complete(.international)           // chronic hypercapnia: +20 in both samples
         h.ecmo = .va; h.chronicHypercapnia = true; h.baselinePaCO2 = 50
         h.finalPaCO2 = 72; h.postOxyPaCO2 = 66; h.postOxyPH = 7.2
-        XCTAssertEqual(h.apneaTargetReached, false)
+        XCTAssertEqual(h.apneaTestValid, false)
         h.postOxyPaCO2 = 70
-        XCTAssertEqual(h.apneaTargetReached, true)
+        XCTAssertEqual(h.apneaTestValid, true)
     }
     func testBrainDeathRecordsFromBeforeECMOStillOpen() throws {
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(complete(.italy))) as? [String: Any])
@@ -426,6 +460,17 @@ final class BrainDeathTests: XCTestCase {
             for c in BrainDeath.reflexes(region) where c.id != "rx.coma" {
                 XCTAssertFalse(c.title.hasPrefix("No "), c.title)
             }
+        }
+    }
+    func testPrerequisiteTitlesAreNeutral() {
+        for region in BrainDeath.Region.allCases {
+            for c in BrainDeath.prerequisites(region) {
+                XCTAssertFalse(c.title.hasPrefix("No "), c.title)
+            }
+            var p = complete(region)
+            p.answers["pre.nmb"] = false             // stored meaning unchanged: false = blockade present
+            let title = BrainDeath.prerequisites(region).first { $0.id == "pre.nmb" }!.title
+            XCTAssertEqual(p.status, .notReady([trf("Present: %@", title)]))
         }
     }
     func testReflexPresentIsNotMet() {

@@ -83,14 +83,22 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - Time windows in the app: a sign can be ticked only once its earliest time is reached (reflexes 72 h; N20 and EEG 24 h;
   NSE 48 h; favourable MRI 48 h). Signs with only an upper limit (status myoclonus ≤72 h, normal EEG/low NSE ≤72 h) or
   none (CT) stay available. A sign ticked earlier and then out of window (hours lowered) is not counted. **[FACT, Fig. 5 times; app rule = INFERENCE]**
+- 0.1.2 (10), tester notes: findings that contradict each other cannot be recorded together. M6 switches "Unconscious" off and
+  locks it. Opposite results of the same test lock each other: diffuse HIBI on CT/MRI ↔ no diffusion changes on MRI (asked by
+  the testers); suppressed EEG ↔ continuous normal-voltage EEG and NSE > 60 ↔ NSE ≤ 17 (same principle, added by the developer).
+  The first one recorded wins until it is removed. **[app rule = INFERENCE, not in Fig. 5]** If a test changes over time, record
+  the result that applies now.
 - Otherwise indeterminate: observe and re-evaluate (repeat CT if the first showed no HIBI).
 - The app keeps the guideline statement that WLST decisions are separate from prognostication.
 
 ## Modified Fisher scale (0.1.2)
-- Two taps: SAH none / thin-focal / thick (thick = completely fills ≥ 1 cistern or fissure) and IVH in both lateral
-  ventricles yes/no. 0 none; 1 thin, no IVH; 2 thin + IVH; 3 thick, no IVH; 4 thick + IVH. IVH without SAH: not graded.
+- Two taps: SAH none / thin (< 1 mm) / thick (≥ 1 mm) and IVH in **any** ventricle yes/no. 0 none; 1 thin, no IVH; 2 thin + IVH; 3 thick, no IVH; 4 thick + IVH. IVH without SAH: not graded.
 - Shown risk: crude OR for symptomatic vasospasm vs grades 0–1 (2: 1.6, 3: 1.6, 4: 2.2) from the Frontera 2006 abstract.
-  Grade wording **partially verified** (abstract + Radiopaedia); no percentages shown (not verified).
+  No percentages shown (not verified).
+- 0.1.2 (10): 1 mm limit added on tester request. Frontera 2006 gives no measurement for thin vs thick; 1 mm is the limit of the
+  original Fisher scale (1980), and "cistern or fissure completely filled" is Claassen 2001 (source: Melinosky 2021, Table 1).
+- 0.1.2 (10), correction: up to build 9 the app asked for blood in **both lateral** ventricles. That is Claassen 2001;
+  in the modified Fisher scale IVH in **any** ventricle counts (Melinosky 2021). Grades 2 and 4 can differ from earlier builds.
 
 ## ASIA / ISNCSCI (0.1.2)
 - Data: 10 key muscles (0–5) and 28 key sensory points (LT, PP 0–2) per side, VAC, DAP; empty = NT. Quick fill
@@ -139,12 +147,16 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   Reflex titles are neutral ("Corneal reflex": Absent / Present) and coma is answered Yes / No, to avoid double negatives.
 
 - 0.1.2 (9): apnea test on ECMO (Greer 2023 recommendation 26, read in full; Ihle 2020; Sady 2020; Saritas Nakip 2022).
-  V-V: arterial sample only. V-A: distal arterial AND post-oxygenator PaCO2 and pH must both reach the region's targets;
-  one sample below target = not reached, one missing = incomplete. In chronic hypercapnia both must also be ≥ 20 above baseline.
+  V-V: arterial sample only. V-A: distal arterial AND post-oxygenator PaCO2 and pH must both be within the region's limits;
+  one sample outside = test not valid, one missing = incomplete. In chronic hypercapnia both must also be ≥ 20 above baseline.
   Applied to Italy too, although DM 2008 does not mention ECMO (needs clinician review).
 - 0.1.2 (9): "i" on "Absent cerebral blood flow documented?". International from Greer 2023 recommendations 27–33
   (scan, 4-vessel angiography, TCD in adults; not CTA, MRA, EEG, evoked potentials). Italy: DM 2008 names no test and refers to
   the CNT guidelines, whose text was not found; the methods come from two theses (secondary, **to be confirmed**).
+- 0.1.2 (10), tester notes: no prerequisite is worded as a negation. "Severe metabolic disturbance", "CNS-depressant drug" and
+  "Residual neuromuscular blockade" are answered Absent / Present (stored value unchanged: true = criterion satisfied).
+  The apnea test is "valid" or "not valid yet" instead of "target reached / not reached". A valid test is not a positive one:
+  breathing effort is a separate question.
 - OPEN: Greer 2023 full text asks for pH **<** 7.30 and a PaCO2 rise ≥ 20 mmHg over baseline in **every** patient; the app (from IBCC)
   uses pH ≤ 7.30 and the +20 rule only in chronic hypercapnia. Not changed: waiting for the project owner's decision.
 

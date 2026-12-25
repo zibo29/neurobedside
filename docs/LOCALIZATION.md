@@ -40,4 +40,7 @@ word-for-word with its validated Italian version (and permission obtained where 
 - Brain death, Italy: reflex names and thresholds follow the wording of DM 11 aprile 2008. Other text: working translation
   (including the ECMO steps and the flow-study guide added in build 9: clinician review needed).
 - ASIA tips, body map and step buttons and "*" mark (0.1.2 builds 5–8): working translation, to be reviewed by a native clinician.
+- 0.1.2 build 10: Italian revised after tester feedback ("Cosa conta" → "Criteri di valutazione", "Errori da evitare" →
+  "Attenzione", "Come evocare" → "Esecuzione"; brain death, ECMO, flow study, post-anoxic and ASIA tips rewritten in clinical
+  register). Still a working translation: clinician review needed.
 - Modified Fisher: working translation (ESA = emorragia subaracnoidea, EIV = emorragia intraventricolare).

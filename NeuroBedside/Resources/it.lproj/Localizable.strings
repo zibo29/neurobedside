@@ -61,7 +61,7 @@
 "MCS− sign" = "Segno MCS−";
 "MCS+ sign" = "Segno MCS+";
 "eMCS sign" = "Segno eMCS";
-"How to test" = "Come valutare";
+"How to test" = "Come eseguire il test";
 "References (%lld)" = "Bibliografia (%lld)";
 "Security" = "Sicurezza";
 "Lock with Face ID / passcode" = "Blocca con Face ID / codice";
@@ -105,7 +105,7 @@
 "ICH score %lld / 6" = "ICH score %lld / 6";
 "30-day mortality in the derivation cohort (n = 152): %lld%%" = "Mortalità a 30 giorni nella coorte di derivazione (n = 152): %lld%%";
 "Score 6: no mortality figure reported in the derivation cohort." = "Punteggio 6: nessun dato di mortalità riportato nella coorte di derivazione.";
-"A grading and communication tool, not a decision rule. Do not use it alone to limit or withdraw care: early care limitations can make poor prognosis self-fulfilling (AHA/ASA 2022)." = "Strumento di stadiazione e comunicazione, non una regola decisionale. Non usarlo da solo per limitare o sospendere le cure: limitazioni precoci possono rendere la prognosi sfavorevole una profezia che si autoavvera (AHA/ASA 2022).";
+"A grading and communication tool, not a decision rule. Do not use it alone to limit or withdraw care: early care limitations can make poor prognosis self-fulfilling (AHA/ASA 2022)." = "Serve a stratificare la gravità e a comunicarla, non a decidere. Non usarlo da solo per limitare o sospendere le cure: una limitazione precoce può determinare essa stessa l'esito sfavorevole (AHA/ASA 2022).";
 "ICH score" = "ICH score";
 "No patients" = "Nessun paziente";
 "Add a patient with a pseudonymous label to start an assessment." = "Aggiungi un paziente con un'etichetta pseudonima per iniziare una valutazione.";
@@ -142,7 +142,7 @@
 "Present (RASS ≠ 0)" = "Presente (RASS ≠ 0)";
 "Absent (RASS 0) – test Feature 4" = "Assente (RASS 0) – valutare il punto 4";
 "Feature 4 – Disorganised thinking (> 1 error)" = "Punto 4 – Pensiero disorganizzato (> 1 errore)";
-"Checklist reproducing the ERC-ESICM 2025 algorithm for patients comatose after cardiac arrest. It predicts neurological outcome only and does not account for extracerebral factors. It is not a decision rule for withdrawal of treatment." = "Checklist che riproduce l'algoritmo ERC-ESICM 2025 per i pazienti in coma dopo arresto cardiaco. Predice solo l'esito neurologico e non considera i fattori extracerebrali. Non è una regola decisionale per la sospensione dei trattamenti.";
+"Checklist reproducing the ERC-ESICM 2025 algorithm for patients comatose after cardiac arrest. It predicts neurological outcome only and does not account for extracerebral factors. It is not a decision rule for withdrawal of treatment." = "Checklist basata sull'algoritmo ERC-ESICM 2025 per il paziente in coma dopo arresto cardiaco. Riguarda solo l'esito neurologico e non tiene conto dei fattori extracerebrali. Non è un criterio per decidere la sospensione dei trattamenti.";
 "Entry criteria" = "Criteri di inclusione";
 "Hours since ROSC: %lld" = "Ore dal ROSC: %lld";
 "Unconscious" = "Incosciente";
@@ -158,9 +158,9 @@
 "Command 1 (e.g. look up)" = "Comando 1 (es. guardi in alto)";
 "Command 2 (e.g. open mouth)" = "Comando 2 (es. apra la bocca)";
 "You need" = "Occorrente";
-"How to elicit" = "Come evocare";
-"What counts" = "Cosa conta";
-"Pitfalls" = "Errori da evitare";
+"How to elicit" = "Esecuzione";
+"Scoring criteria" = "Criteri di valutazione";
+"Pitfalls" = "Attenzione";
 "verified" = "verificata";
 "partially verified" = "parzialmente verificata";
 "NOT VERIFIED" = "NON VERIFICATA";
@@ -288,11 +288,11 @@
 
 /* Post-anoxic: visual layout */
 "OK" = "OK";
-"Major confounders" = "Principali confondenti";
+"Major confounders" = "Principali fattori confondenti";
 "About this checklist" = "Informazioni sulla checklist";
 "GCS motor" = "GCS motoria";
-"M ≤ 5 = comatose for this algorithm · M6 obeys commands" = "M ≤ 5 = coma per questo algoritmo · M6 esegue comandi";
-"Confounders excluded" = "Confondenti esclusi";
+"M ≤ 5 = comatose for this algorithm · M6 obeys commands" = "M ≤ 5 = coma per questo algoritmo · M6 = esegue i comandi";
+"Confounders excluded" = "Fattori confondenti esclusi";
 "Unfavourable signs" = "Segni sfavorevoli";
 "Favourable signs" = "Segni favorevoli";
 "2 or more → poor outcome very likely" = "2 o più → esito sfavorevole molto probabile";
@@ -304,12 +304,12 @@
 "6 hours less" = "6 ore in meno";
 "6 hours more" = "6 ore in più";
 "From %lld h" = "Da %lld h";
-"No pupillary + corneal reflexes" = "Assenza di riflessi pupillari + corneali";
+"No pupillary + corneal reflexes" = "Riflessi fotomotore e corneale assenti";
 "Bilateral absent N20 (SSEP)" = "N20 assente bilateralmente (PESS)";
 "EEG suppression / burst-suppression" = "EEG soppresso / burst-suppression";
 "NSE > 60 µg/L" = "NSE > 60 µg/L";
 "Status myoclonus" = "Stato mioclonico";
-"Diffuse HIBI on CT / MRI" = "Danno ipossico-ischemico diffuso a TC / RM";
+"Diffuse HIBI on CT / MRI" = "Danno ipossico-ischemico diffuso (TC / RM)";
 "≥ 72 h" = "≥ 72 h";
 "≥ 24 h" = "≥ 24 h";
 "48 h and/or 72 h" = "48 h e/o 72 h";
@@ -318,8 +318,8 @@
 "GCS-M 4 or 5" = "GCS-M 4 o 5";
 "Continuous normal-voltage EEG" = "EEG continuo a voltaggio normale";
 "NSE ≤ 17 µg/L" = "NSE ≤ 17 µg/L";
-"No diffusion changes on MRI" = "Nessuna alterazione in diffusione alla RM";
-"Set by GCS motor" = "Impostato dalla GCS motoria";
+"No diffusion changes on MRI" = "RM senza alterazioni in diffusione";
+"Set by GCS motor" = "Automatico dalla GCS motoria";
 "2–7 days" = "2–7 giorni";
 "Add patient" = "Aggiungi paziente";
 
@@ -344,17 +344,17 @@
 "5 = normal" = "5 = normale";
 "ASIA Impairment Scale" = "Scala di compromissione ASIA (AIS)";
 "Absent cerebral blood flow documented?" = "Assenza di flusso ematico encefalico documentata?";
-"Adults. A checklist to support the protocol: it does not determine or certify death." = "Adulti. Una checklist a supporto del protocollo: non accerta né certifica la morte.";
-"All criteria entered are met for this protocol" = "Tutti i criteri inseriti sono soddisfatti per questo protocollo";
-"Ancillary test" = "Test strumentale";
-"Ancillary test required" = "Test strumentale necessario";
+"Adults. A checklist to support the protocol: it does not determine or certify death." = "Adulti. Checklist di supporto al protocollo: non accerta né certifica la morte.";
+"All criteria entered are met for this protocol" = "Tutti i criteri inseriti sono soddisfatti secondo questo protocollo";
+"Ancillary test" = "Indagine strumentale";
+"Ancillary test required" = "Indagine strumentale necessaria";
 "Anestesista-rianimatore" = "Anestesista-rianimatore";
 "Answer both questions to see the grade." = "Rispondi alle due domande per vedere il grado.";
 "Any breathing effort during the test?" = "Atti respiratori durante il test?";
 "Apnea test not possible or aborted" = "Test di apnea non eseguibile o interrotto";
 "Baseline PaCO2" = "PaCO2 basale";
 "Before and during the test" = "Prima e durante il test";
-"Blood in both lateral ventricles (IVH)?" = "Sangue in entrambi i ventricoli laterali (EIV)?";
+"Blood in any ventricle (IVH)?" = "Sangue in almeno un ventricolo (EIV)?";
 "Brain death" = "Morte encefalica";
 "Cerebral blood flow study" = "Indagine di flusso ematico encefalico";
 "Cerebral blood flow study required" = "Indagine di flusso ematico encefalico necessaria";
@@ -369,11 +369,11 @@
 "Complete" = "Completa";
 "Incomplete" = "Incompleta";
 "Complete / incomplete: ND" = "Completa / incompleta: ND";
-"Composition from L. 578/1993 art. 2: partially verified." = "Composizione da L. 578/1993 art. 2: verificata solo in parte.";
+"Composition from L. 578/1993 art. 2: partially verified." = "Composizione secondo L. 578/1993, art. 2: verificata solo in parte.";
 "Criteria NOT met" = "Criteri NON soddisfatti";
 "Deep anal pressure (DAP)" = "Pressione anale profonda (PAP)";
 "Determination and certification remain with the responsible physicians (in Italy, the collegio medico), following local law and protocol." = "Accertamento e certificazione restano ai medici responsabili (in Italia, il collegio medico), secondo la legge e i protocolli locali.";
-"EEG not usable (artefacts) or reflexes not testable" = "EEG non utilizzabile (artefatti) o riflessi non valutabili";
+"EEG not usable (artefacts) or reflexes not testable" = "EEG non interpretabile (artefatti) o riflessi non valutabili";
 "EEG silence at the end of observation" = "Silenzio elettrico alla fine dell'osservazione";
 "EEG silence at the start of observation" = "Silenzio elettrico all'inizio dell'osservazione";
 "Empty boxes below… = 0" = "Caselle vuote sotto… = 0";
@@ -381,9 +381,9 @@
 "Final pH" = "pH finale";
 "Grades" = "Gradi";
 "ISNCSCI grades" = "Punteggi ISNCSCI";
-"IVH without SAH is not covered by the modified Fisher scale." = "EIV senza ESA non è prevista dalla scala di Fisher modificata.";
-"International: PaCO2 ≥ 60 mmHg and pH ≤ 7.30; with chronic hypercapnia also ≥ 20 mmHg above baseline." = "Internazionale: PaCO2 ≥ 60 mmHg e pH ≤ 7,30; con ipercapnia cronica anche ≥ 20 mmHg sopra il basale.";
-"Italy: PaCO2 ≥ 60 mmHg and pH ≤ 7.40 off the ventilator (DM 2008, art. 3)." = "Italia: PaCO2 ≥ 60 mmHg e pH ≤ 7,40 in assenza di ventilazione artificiale (DM 2008, art. 3).";
+"IVH without SAH is not covered by the modified Fisher scale." = "L'EIV senza ESA non è contemplata dalla scala di Fisher modificata.";
+"Valid test, international: PaCO2 ≥ 60 mmHg and pH ≤ 7.30; with chronic hypercapnia also ≥ 20 mmHg above baseline." = "Test valido, criteri internazionali: PaCO2 ≥ 60 mmHg e pH ≤ 7,30; in caso di ipercapnia cronica anche aumento ≥ 20 mmHg rispetto al basale.";
+"Valid test in Italy: PaCO2 ≥ 60 mmHg and pH ≤ 7.40 off the ventilator (DM 2008, art. 3)." = "Test valido in Italia: PaCO2 ≥ 60 mmHg e pH ≤ 7,40 in assenza di ventilazione artificiale (DM 2008, art. 3).";
 "L" = "S";
 "R" = "D";
 "LEMS (25)" = "PMAI (25)";
@@ -413,9 +413,9 @@
 "Normal down to…" = "Normale fino a…";
 "Notes (e.g. reason for NT or *, central cord or Brown-Séquard pattern)" = "Note (es. motivo di NV o *, sindrome centromidollare o di Brown-Séquard)";
 "Observation period" = "Periodo di osservazione";
-"Observation ≥ 6 h, adults and children. The collegio medico checks all criteria at least twice, at the start and at the end. Neonates: only if born after 38 weeks and after 1 week of life. CNS-depressant drugs or uncertain aetiology (prerequisites answered 'Not met') require a flow study." = "Osservazione ≥ 6 h, adulti e bambini. Il collegio medico rileva i criteri almeno due volte, all'inizio e alla fine. Neonati: solo se nati dopo la 38ª settimana e dopo 1 settimana di vita. Farmaci depressori del SNC o eziologia incerta (prerequisito con risposta 'No') richiedono un'indagine di flusso.";
+"Observation ≥ 6 h, adults and children. The collegio medico checks all criteria at least twice, at the start and at the end. Neonates: only if born after 38 weeks and after 1 week of life. A CNS-depressant drug or an uncertain aetiology requires a flow study." = "Osservazione ≥ 6 h, adulti e bambini. Il collegio medico rileva i criteri almeno due volte, all'inizio e alla fine. Neonati: solo se nati dopo la 38ª settimana e dopo 1 settimana di vita. In presenza di farmaci depressori del SNC o di eziologia incerta è necessaria un'indagine di flusso.";
 "Only if AIS looks like B" = "Solo se l'AIS sembra B";
-"Part of the exam cannot be done, or a confounder cannot be removed" = "Parte dell'esame non eseguibile, o un confondente non eliminabile";
+"Part of the exam cannot be done, or a confounder cannot be removed" = "Esame clinico non completabile o fattore confondente non eliminabile";
 "Prerequisites not met: correct or wait" = "Prerequisiti non soddisfatti: correggere o attendere";
 "Protocol" = "Protocollo";
 "Quick fill (both sides)" = "Compilazione rapida (entrambi i lati)";
@@ -427,10 +427,10 @@
 "Subarachnoid blood on the first CT" = "Sangue subaracnoideo alla prima TC";
 "Symptomatic vasospasm: crude OR %.1f vs grades 0–1" = "Vasospasmo sintomatico: OR grezzo %.1f rispetto ai gradi 0–1";
 "Tap a level to see its key sensory point." = "Tocca un livello per vedere il suo punto sensitivo chiave.";
-"Target not reached" = "Obiettivo non raggiunto";
-"Target reached" = "Obiettivo raggiunto";
+"Test not valid yet" = "Test non ancora valido";
+"Valid test" = "Test valido";
 "Then correct single values. Empty = not tested (NT)." = "Poi correggi i singoli valori. Vuoto = non valutato (NV).";
-"Thick = completely filling at least one cistern or fissure. IVH = blood in both lateral ventricles." = "Spessa = riempie completamente almeno una cisterna o scissura. EIV = sangue in entrambi i ventricoli laterali.";
+"Frontera 2006 gives no measurement for thin and thick SAH. The 1 mm limit comes from the original Fisher scale (1980); Claassen 2001 calls SAH thick when it completely fills a cistern or fissure. IVH = blood in any ventricle, even only one." = "Frontera 2006 non definisce una misura per distinguere ESA sottile e spessa. Il limite di 1 mm deriva dalla scala di Fisher originale (1980); per Claassen 2001 l'ESA è spessa se riempie completamente una cisterna o una scissura. EIV = sangue in un ventricolo qualsiasi, anche uno solo.";
 "Thoracic" = "Toracico";
 "Voluntary anal contraction (VAC)" = "Contrazione anale volontaria (CAV)";
 "Not testable → instrumental test required" = "Non valutabile → indagine strumentale necessaria";
@@ -509,12 +509,17 @@
 "Above the level of injury count it as normal. At or below it, where the injury also has an effect, count it as not normal: every grade from the examined one to just below normal is then considered. Always write the reason in the notes." = "Sopra il livello di lesione consideralo normale. Al livello o sotto, dove anche la lesione ha un effetto, consideralo non normale: vengono allora valutati tutti i gradi da quello esaminato fino a quello appena sotto il normale. Scrivi sempre il motivo nelle note.";
 
 /* 0.1.2 build 9: apnea test on ECMO, absent flow guide */
-"Accepted tests" = "Esami accettati";
+"Accepted tests" = "Esami ammessi";
 "Ancillary tests: radionuclide perfusion scan or 4-vessel angiography; transcranial Doppler in adults only (AAN 2023)." = "Indagini strumentali: scintigrafia perfusionale o angiografia dei 4 vasi; Doppler transcranico solo negli adulti (AAN 2023).";
-"Apnea test on ECMO: steps" = "Test di apnea in ECMO: passaggi";
-"DM 2008 does not mention ECMO: these steps come from AAN 2023 and small studies. PaCO2 and pH targets stay those of the decree." = "Il DM 2008 non parla di ECMO: questi passaggi vengono da AAN 2023 e da piccoli studi. I valori di PaCO2 e pH restano quelli del decreto.";
-"Evidence: one guideline, a review and small case series. Follow your ECMO centre's protocol." = "Prove: una linea guida, una revisione e piccole serie di casi. Segui il protocollo del tuo centro ECMO.";
+"Apnea test on ECMO: steps" = "Test di apnea in ECMO: procedura";
+"DM 2008 does not mention ECMO: these steps come from AAN 2023 and small studies. The PaCO2 and pH limits stay those of the decree." = "Il DM 2008 non tratta l'ECMO: la procedura è tratta da AAN 2023 e da piccoli studi. I limiti di PaCO2 e pH restano quelli del decreto.";
+"Evidence: one guideline, a review and small case series. Follow your ECMO centre's protocol." = "Evidenze limitate: una linea guida, una revisione e piccole casistiche. Attenersi al protocollo del proprio centro ECMO.";
 "Patient on ECMO?" = "Paziente in ECMO?";
 "Post-oxygenator PaCO2" = "PaCO2 post-ossigenatore";
 "Post-oxygenator pH" = "pH post-ossigenatore";
 "Second sample: post-oxygenator" = "Secondo prelievo: post-ossigenatore";
+
+/* 0.1.2 build 10: tester notes */
+"Findings of absent flow" = "Reperti di assenza di flusso";
+"Not compatible with:" = "Incompatibile con:";
+"Not compatible with M6" = "Incompatibile con M6";

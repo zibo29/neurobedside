@@ -272,7 +272,9 @@ struct PostAnoxicView: View {
                 // Entry criteria: three taps.
                 SectionHeader(title: "Entry criteria", systemImage: "door.left.hand.open")
                 HStack(spacing: 10) {
-                    EntryTile(title: "Unconscious", systemImage: "moon.zzz.fill", on: $payload.unconscious)
+                    EntryTile(title: "Unconscious", systemImage: "moon.zzz.fill",
+                              lockedNote: payload.gcsMotor == 6 ? "Not compatible with M6" : nil,
+                              on: Binding(get: { payload.isUnconscious }, set: { payload.unconscious = $0 }))
                     EntryTile(title: "Confounders excluded", systemImage: "checkmark.shield.fill", on: $payload.confoundersExcluded)
                         .overlay(alignment: .topTrailing) {
                             Button { showConfounders = true } label: { Image(systemName: "info.circle") }
@@ -309,8 +311,9 @@ struct PostAnoxicView: View {
                         SignCard(title: s.shortTitle, systemImage: s.systemImage, window: s.window, fullText: s.label, detail: s.detail,
                                  tint: .red, available: s.isAvailable(hoursSinceROSC: payload.hoursSinceROSC),
                                  earliestHours: s.earliestHours,
+                                 excludedBy: payload.exclusion(of: s)?.shortTitle,
                                  on: Binding(get: { payload.unfavourable.contains(s) },
-                                             set: { if $0 { payload.unfavourable.insert(s) } else { payload.unfavourable.remove(s) } }))
+                                             set: { payload.set(s, $0) }))
                     }
                 }
 
@@ -327,8 +330,9 @@ struct PostAnoxicView: View {
                                  tint: .green, available: s.isAvailable(hoursSinceROSC: payload.hoursSinceROSC),
                                  earliestHours: s.earliestHours,
                                  automatic: s == .gcsMotor4or5,
+                                 excludedBy: payload.exclusion(of: s)?.shortTitle,
                                  on: Binding(get: { payload.countedFavourable.contains(s) },
-                                             set: { if $0 { payload.favourable.insert(s) } else { payload.favourable.remove(s) } }))
+                                             set: { payload.set(s, $0) }))
                     }
                 }
 
@@ -470,23 +474,28 @@ private struct CountBadge: View {
 private struct EntryTile: View {
     let title: LocalizedStringKey
     let systemImage: String
+    /// Why the tile cannot be switched on (nil = free).
+    var lockedNote: LocalizedStringKey? = nil
     @Binding var on: Bool
     var body: some View {
         Button { on.toggle() } label: {
             VStack(spacing: 6) {
-                Image(systemName: on ? systemImage : "circle.dashed").font(.title2)
+                Image(systemName: lockedNote != nil ? "lock.fill" : (on ? systemImage : "circle.dashed")).font(.title2)
                 Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
+                if let lockedNote { Text(lockedNote).font(.caption).multilineTextAlignment(.center) }
             }
             .frame(maxWidth: .infinity, minHeight: 84)
             .foregroundStyle(on ? AnyShapeStyle(OnFill(.accentColor)) : AnyShapeStyle(.primary))
             .background(on ? Color.accentColor : Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: Bedside.corner))
         }
         .buttonStyle(.plain)
+        .disabled(lockedNote != nil)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
-/// One sign as a tappable card: icon, short title, time window; greyed with a clock before its window opens.
+/// One sign as a tappable card: icon, short title, time window; greyed with a clock before its window opens,
+/// or with a lock when the opposite finding is already recorded.
 private struct SignCard: View {
     let title: LocalizedStringKey
     let systemImage: String
@@ -497,25 +506,34 @@ private struct SignCard: View {
     let available: Bool
     let earliestHours: Int
     var automatic = false   // set by another control, not by tapping the card
+    var excludedBy: LocalizedStringKey? = nil   // short title of the opposite finding already recorded
     @Binding var on: Bool
     @State private var showInfo = false
 
     private var selected: Bool { available && on }
+    private var free: Bool { available && (excludedBy == nil || on) }
 
     var body: some View {
-        Button { if available && !automatic { on.toggle() } } label: {
+        Button { if free && !automatic { on.toggle() } } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Image(systemName: available ? systemImage : "clock.fill").font(.title2)
                         .foregroundStyle(OnFill(selected ? tint : nil, otherwise: available ? .primary : .orange))
                     Spacer()
-                    Image(systemName: selected ? "checkmark.circle.fill" : (available ? "circle" : "lock.fill")).font(.title3)
+                    Image(systemName: selected ? "checkmark.circle.fill" : (free ? "circle" : "lock.fill")).font(.title3)
                 }
                 Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.leading)
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Group {
-                    if available {
+                    if available, !free, let excludedBy {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Not compatible with:").font(.caption)
+                            Text(excludedBy).font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(Color.primary).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    } else if available {
                         Text(window).font(.caption.weight(.semibold)).opacity(0.85)
                     } else {
                         Text("From \(earliestHours) h").font(.callout.weight(.bold)).foregroundStyle(Color.primary)
@@ -525,10 +543,10 @@ private struct SignCard: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
-            .foregroundStyle(selected ? AnyShapeStyle(OnFill(tint)) : AnyShapeStyle(available ? Color.primary : Color.secondary))
-            .background(selected ? tint : (available ? tint.opacity(0.12) : Color(.tertiarySystemFill)),
+            .foregroundStyle(selected ? AnyShapeStyle(OnFill(tint)) : AnyShapeStyle(free ? Color.primary : Color.secondary))
+            .background(selected ? tint : (free ? tint.opacity(0.12) : Color(.tertiarySystemFill)),
                         in: RoundedRectangle(cornerRadius: Bedside.corner))
-            .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(tint.opacity(available && !selected ? 0.5 : 0), lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(tint.opacity(free && !selected ? 0.5 : 0), lineWidth: 1.5))
         }
         .buttonStyle(.plain)
         .overlay(alignment: .bottomTrailing) {

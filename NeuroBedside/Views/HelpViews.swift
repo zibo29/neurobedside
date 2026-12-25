@@ -7,10 +7,11 @@ struct HelpGuideSheet: View {
     var howTitle: LocalizedStringKey = "How to elicit"
     var howIcon = "hand.point.up.left"
     var numbered = true
+    var criteriaTitle: LocalizedStringKey = "Scoring criteria"
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            HelpGuideContent(guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered)
+            HelpGuideContent(guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered, criteriaTitle: criteriaTitle)
                 .navigationTitle(title)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { dismiss() } } }
         }
@@ -23,24 +24,26 @@ struct HelpGuideContent: View {
     var howTitle: LocalizedStringKey = "How to elicit"
     var howIcon = "hand.point.up.left"
     var numbered = true
+    var criteriaTitle: LocalizedStringKey = "Scoring criteria"
     var body: some View {
-        ScrollView { HelpGuideBody(guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered).padding() }.oledBackground()
+        ScrollView { HelpGuideBody(guide: guide, howTitle: howTitle, howIcon: howIcon, numbered: numbered, criteriaTitle: criteriaTitle).padding() }.oledBackground()
     }
 }
 
-/// The bedside help content: materials, how to elicit, what counts, pitfalls, references.
+/// The bedside help content: materials, how to elicit, scoring criteria, pitfalls, references.
 struct HelpGuideBody: View {
     let guide: HelpGuide
     var howTitle: LocalizedStringKey = "How to elicit"
     var howIcon = "hand.point.up.left"
     var numbered = true
+    var criteriaTitle: LocalizedStringKey = "Scoring criteria"
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !guide.materials.isEmpty {
                 block("You need", icon: "bag", lines: guide.materials, numbered: false)
             }
             block(howTitle, icon: howIcon, lines: guide.howToElicit, numbered: numbered)
-            block("What counts", icon: "checkmark.seal", lines: guide.whatCounts, numbered: false)
+            block(criteriaTitle, icon: "checkmark.seal", lines: guide.whatCounts, numbered: false)
             if !guide.pitfalls.isEmpty {
                 block("Pitfalls", icon: "exclamationmark.triangle", lines: guide.pitfalls, numbered: false)
             }

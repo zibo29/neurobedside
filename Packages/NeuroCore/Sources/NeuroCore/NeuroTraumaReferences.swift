@@ -5,8 +5,27 @@ public enum NeuroTraumaReferences {
     public static let frontera2006 = Reference(
         id: "frontera2006",
         citation: "Frontera JA, Claassen J, Schmidt JM, et al. Prediction of symptomatic vasospasm after subarachnoid hemorrhage: the modified Fisher scale. Neurosurgery. 2006;59(1):21-27.",
+        doi: "10.1227/01.neu.0000243277.86222.6c",
         status: .partiallyVerified,
-        note: "PubMed 16823296 abstract: scale based on thick cisternal SAH and bilateral IVH; crude OR for symptomatic vasospasm vs grade 0–1: 1.6 (grade 2), 1.6 (grade 3), 2.2 (grade 4). Exact grade wording from secondary sources (Radiopaedia); full text not re-checked. DOI not verified, so not shown.")
+        note: "PubMed 16823296 abstract: scale based on cisternal blood and IVH; crude OR for symptomatic vasospasm vs grade 0–1: 1.6 (grade 2), 1.6 (grade 3), 2.2 (grade 4). No measurement of thin or thick SAH, and IVH in any ventricle, according to Melinosky 2021; full text not read.")
+    public static let melinosky2021 = Reference(
+        id: "melinosky2021",
+        citation: "Melinosky C, Kincaid H, Claassen J, Parikh G, Badjatia N, Morris NA. The modified Fisher scale lacks interrater reliability. Neurocrit Care. 2021;35(1):72-78.",
+        doi: "10.1007/s12028-020-01142-8",
+        status: .verified,
+        note: "Table 1 compares the scales: Fisher 1980 uses 1 mm; Claassen 2001 uses a completely filled cistern and IVH in both lateral ventricles; Frontera 2006 gives no measurement and counts IVH in any ventricle. Agreement between raters was only moderate (W = 0.586).")
+    public static let claassen2001 = Reference(
+        id: "claassen2001",
+        citation: "Claassen J, Bernardini GL, Kreiter K, et al. Effect of cisternal and ventricular blood on risk of delayed cerebral ischemia after subarachnoid hemorrhage: the Fisher scale revisited. Stroke. 2001;32(9):2012-2020.",
+        doi: "10.1161/hs0901.095677",
+        status: .partiallyVerified,
+        note: "Abstract read. A related but different scale: thick = clot completely filling any cistern or fissure; IVH in both lateral ventricles.")
+    public static let fisher1980 = Reference(
+        id: "fisher1980",
+        citation: "Fisher CM, Kistler JP, Davis JM. Relation of cerebral vasospasm to subarachnoid hemorrhage visualized by computerized tomographic scanning. Neurosurgery. 1980;6(1):1-9.",
+        doi: "10.1227/00006123-198001000-00001",
+        status: .partiallyVerified,
+        note: "Original scale; source of the 1 mm limit, checked through Melinosky 2021. Full text not read.")
     public static let greer2023 = Reference(
         id: "greer2023",
         citation: "Greer DM, Kirschen MP, Lewis A, et al. Pediatric and adult brain death/death by neurologic criteria determination: consensus guideline (AAN/AAP/CNS/SCCM). Neurology. 2023;101(24):1112-1132.",
@@ -83,5 +102,5 @@ public enum NeuroTraumaReferences {
         status: .notVerified,
         note: "Secondary sources, used only for practical tips, never for scoring. Where they differ from ISNCSCI 2019 (ZPP, AIS C vs D), the app follows ISNCSCI 2019.")
 
-    public static let all = [frontera2006, greer2023, greer2020, ibccBrainDeath, ihle2020, sady2020, saritasNakip2022, marzana2022, pro2012, dm2008, law578, rupp2021, isncsciItalian, ibccSCI, asiaVideos]
+    public static let all = [frontera2006, melinosky2021, claassen2001, fisher1980, greer2023, greer2020, ibccBrainDeath, ihle2020, sady2020, saritasNakip2022, marzana2022, pro2012, dm2008, law578, rupp2021, isncsciItalian, ibccSCI, asiaVideos]
 }

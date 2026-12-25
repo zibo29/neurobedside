@@ -153,7 +153,7 @@ private struct CheckCard: View {
 // MARK: - Modified Fisher
 
 /// Our own schematic axial CT slice (not a real scan), blood in red.
-/// `.cisterns`: suprasellar star, Sylvian and interhemispheric fissures. `.ventricles`: both lateral ventricles.
+/// `.cisterns`: suprasellar star, Sylvian and interhemispheric fissures. `.ventricles`: both lateral ventricles, with blood in one of them (any ventricle counts).
 private struct CTSlice: View {
     enum Level { case cisterns(ModifiedFisher.SAH), ventricles(blood: Bool) }
     let level: Level
@@ -200,7 +200,7 @@ private struct CTSlice: View {
                 p.addQuadCurve(to: CGPoint(x: 30 + m * 4, y: 29), control: CGPoint(x: 30 + m * 3, y: 21))
                 p.addQuadCurve(to: CGPoint(x: 30 + m * 12, y: 43), control: CGPoint(x: 30 + m * 5, y: 38))
             }
-            ctx.stroke(v, with: .color(blood ? .red : .black), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+            ctx.stroke(v, with: .color(blood && m < 0 ? .red : .black), style: StrokeStyle(lineWidth: 5, lineCap: .round))
         }
     }
 }
@@ -233,7 +233,7 @@ struct ModifiedFisherView: View {
             VStack(alignment: .leading, spacing: 18) {
                 SectionHeader(title: "Subarachnoid blood on the first CT", systemImage: "1.circle.fill")
                 VStack(spacing: 10) { ForEach(ModifiedFisher.SAH.allCases) { sahTile($0) } }
-                SectionHeader(title: "Blood in both lateral ventricles (IVH)?", systemImage: "2.circle.fill")
+                SectionHeader(title: "Blood in any ventricle (IVH)?", systemImage: "2.circle.fill")
                 HStack(spacing: 10) {
                     ivhTile(false, "No", .green)
                     ivhTile(true, "Yes", .red)
@@ -249,7 +249,7 @@ struct ModifiedFisherView: View {
                     dismiss()
                 }
                 .disabled(payload.grade == nil)
-                ReferenceLine(ids: ["frontera2006"])
+                ReferenceLine(ids: ["frontera2006", "melinosky2021", "claassen2001", "fisher1980"])
             }
             .padding()
         }
@@ -354,9 +354,9 @@ struct ModifiedFisherView: View {
                     }
                 }
                 Section {
-                    Text("Thick = completely filling at least one cistern or fissure. IVH = blood in both lateral ventricles.")
+                    Text("Frontera 2006 gives no measurement for thin and thick SAH. The 1 mm limit comes from the original Fisher scale (1980); Claassen 2001 calls SAH thick when it completely fills a cistern or fissure. IVH = blood in any ventricle, even only one.")
                     Text("The CT pictures are simplified drawings, not real scans.").font(.caption).foregroundStyle(.secondary)
-                    ReferenceLine(ids: ["frontera2006"])
+                    ReferenceLine(ids: ["frontera2006", "melinosky2021", "claassen2001", "fisher1980"])
                 }
             }
             .navigationTitle("Modified Fisher grades")
@@ -467,7 +467,7 @@ struct BrainDeathView: View {
     private var apneaProgress: Progress {
         if payload.apneaNotPossible { return Progress(done: 1, total: 1, ok: true) }
         var p = Progress()
-        p.add(payload.apneaTargetReached)
+        p.add(payload.apneaTestValid)
         p.add(payload.breathingObserved, good: false)
         return p
     }
@@ -554,7 +554,7 @@ struct BrainDeathView: View {
         VStack(alignment: .leading, spacing: 10) {
             header("1. Prerequisites", "checklist", prerequisitesProgress)
             ForEach(BrainDeath.prerequisites(region)) { c in
-                CheckCard(check: c, yes: "Met", no: "Not met", value: answer(c.id))
+                CheckCard(check: c, yes: c.mustBeAbsent ? "Absent" : "Met", no: c.mustBeAbsent ? "Present" : "Not met", value: answer(c.id))
             }
         }
     }
@@ -605,22 +605,22 @@ struct BrainDeathView: View {
                     if [payload.finalPH, payload.ecmo?.needsPostOxygenatorSample == true ? payload.postOxyPH : nil].contains(where: { $0.map { $0 < 6.5 || $0 > 8 } ?? false }) {
                         Label("Check the pH value (expected 6.8–7.6).", systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange)
                     }
-                    if let ok = payload.apneaTargetReached {
-                        Label(ok ? "Target reached" : "Target not reached", systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    if let ok = payload.apneaTestValid {
+                        Label(ok ? "Valid test" : "Test not valid yet", systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill")
                             .font(.callout.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(OnFill(ok ? .green : .orange))
                             .background(ok ? Color.green : Color.orange, in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
-                .bedsideCard(tint: payload.apneaTargetReached.map { $0 ? .green : .orange })
+                .bedsideCard(tint: payload.apneaTestValid.map { $0 ? .green : .orange })
                 QuestionCard(title: "Any breathing effort during the test?", systemImage: "wind", value: $payload.breathingObserved, yesIsGood: false)
             }
             Group {
                 if region == .italy {
-                    Text("Italy: PaCO2 ≥ 60 mmHg and pH ≤ 7.40 off the ventilator (DM 2008, art. 3).")
+                    Text("Valid test in Italy: PaCO2 ≥ 60 mmHg and pH ≤ 7.40 off the ventilator (DM 2008, art. 3).")
                 } else {
-                    Text("International: PaCO2 ≥ 60 mmHg and pH ≤ 7.30; with chronic hypercapnia also ≥ 20 mmHg above baseline.")
+                    Text("Valid test, international: PaCO2 ≥ 60 mmHg and pH ≤ 7.30; with chronic hypercapnia also ≥ 20 mmHg above baseline.")
                 }
             }
             .font(.caption).foregroundStyle(.secondary)
@@ -647,7 +647,7 @@ struct BrainDeathView: View {
                             .font(.callout)
                         }
                         if region == .italy {
-                            Text("DM 2008 does not mention ECMO: these steps come from AAN 2023 and small studies. PaCO2 and pH targets stay those of the decree.")
+                            Text("DM 2008 does not mention ECMO: these steps come from AAN 2023 and small studies. The PaCO2 and pH limits stay those of the decree.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Label("Evidence: one guideline, a review and small case series. Follow your ECMO centre's protocol.", systemImage: "exclamationmark.triangle.fill")
@@ -682,7 +682,7 @@ struct BrainDeathView: View {
             NumberBoxRow(label: "Observation period", unit: "h", value: $payload.observationHours, field: .hours, focus: $focus)
                 .bedsideCard(tint: payload.observationHours.map { $0 >= 6 ? .green : .orange })
             FlagTile(title: "Child under 1 year", systemImage: "figure.child", on: $payload.ageUnderOneYear)
-            Text("Observation ≥ 6 h, adults and children. The collegio medico checks all criteria at least twice, at the start and at the end. Neonates: only if born after 38 weeks and after 1 week of life. CNS-depressant drugs or uncertain aetiology (prerequisites answered 'Not met') require a flow study.")
+            Text("Observation ≥ 6 h, adults and children. The collegio medico checks all criteria at least twice, at the start and at the end. Neonates: only if born after 38 weeks and after 1 week of life. A CNS-depressant drug or an uncertain aetiology requires a flow study.")
                 .font(.caption).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 10) {
                 Label("Collegio medico (L. 578/1993)", systemImage: "person.3.fill").font(.headline)
@@ -708,7 +708,8 @@ struct BrainDeathView: View {
                 }
                 QuestionCard(title: "Absent cerebral blood flow documented?", systemImage: "drop.fill", value: $payload.flowStudyAbsent,
                              info: InfoButton(title: tr("Absent flow"), guide: BrainDeath.flowStudyGuide(region),
-                                              howTitle: "Accepted tests", howIcon: "waveform.path.ecg", numbered: false, label: "Details"))
+                                              howTitle: "Accepted tests", howIcon: "waveform.path.ecg", numbered: false,
+                                              criteriaTitle: "Findings of absent flow", label: "Details"))
             }
         }
     }
