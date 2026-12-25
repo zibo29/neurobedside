@@ -176,7 +176,7 @@ public enum BrainDeath {
                 ],
                 pitfalls: [
                     report,
-                    tr("DM 2008 does not list the tests: it refers to the national guidelines (Consulta tecnica, CNT), which we have not been able to consult. This list comes from two Italian university theses: check it against your centre's protocol."),
+                    tr("DM 2008 does not list the tests: it refers to the national guidelines (Consulta tecnica, CNT). This list comes from two Italian university theses, not from those guidelines: check it against your centre's protocol."),
                     tr("Do the test when the patient is not hypotensive: low pressure can stop the flow temporarily."),
                     tr("Doppler with no signal counts only if an open bone window was shown before."),
                     tr("Craniectomy, ventricular drain or open fontanelle: flow may persist even with a flat EEG."),

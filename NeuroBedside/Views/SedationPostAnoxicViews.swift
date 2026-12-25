@@ -481,7 +481,7 @@ private struct EntryTile: View {
         Button { on.toggle() } label: {
             VStack(spacing: 6) {
                 Image(systemName: lockedNote != nil ? "lock.fill" : (on ? systemImage : "circle.dashed")).font(.title2)
-                Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2)
+                Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.center).lineLimit(3)
                 if let lockedNote { Text(lockedNote).font(.caption).multilineTextAlignment(.center) }
             }
             .frame(maxWidth: .infinity, minHeight: 84)
@@ -523,7 +523,7 @@ private struct SignCard: View {
                     Image(systemName: selected ? "checkmark.circle.fill" : (free ? "circle" : "lock.fill")).font(.title3)
                 }
                 Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.leading)
-                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(6).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Group {
                     if available, !free, let excludedBy {

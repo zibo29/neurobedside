@@ -526,7 +526,7 @@
 "No subarachnoid blood on CT." = "Assenza di sangue subaracnoideo alla TC.";
 "Thin layer of blood, focal or diffuse." = "Strato sottile di sangue, focale o diffuso.";
 "Thick layer or clot, e.g. a cistern or fissure completely filled." = "Strato spesso o coagulo, ad es. una cisterna o scissura completamente occupata.";
-"No SAH, no IVH" = "Assenza di ESA ed EIV";
+"No SAH, no IVH" = "Assenza di ESA e di EIV";
 "SAH < 1 mm, no IVH" = "ESA < 1 mm, senza EIV";
 "SAH < 1 mm with IVH" = "ESA < 1 mm, con EIV";
 "SAH ≥ 1 mm, no IVH" = "ESA ≥ 1 mm, senza EIV";
@@ -729,7 +729,7 @@
 "CT angiography." = "Angio-TC.";
 "Transcranial Doppler: oscillating flow or short systolic spikes, in two exams at least 30 min apart." = "Doppler transcranico: flusso oscillante o spike sistolici isolati in due esami a distanza di almeno 30 min.";
 "CT angiography: intracranial arteries do not fill, while the external carotids do." = "Angio-TC: mancata opacizzazione delle arterie intracraniche, con carotidi esterne opacizzate.";
-"DM 2008 does not list the tests: it refers to the national guidelines (Consulta tecnica, CNT), which we have not been able to consult. This list comes from two Italian university theses: check it against your centre's protocol." = "Il DM 2008 non elenca gli esami e rinvia alle linee guida nazionali (Consulta tecnica, CNT), che non abbiamo potuto consultare. L'elenco è tratto da due tesi universitarie: verificarlo con il protocollo del proprio centro.";
+"DM 2008 does not list the tests: it refers to the national guidelines (Consulta tecnica, CNT). This list comes from two Italian university theses, not from those guidelines: check it against your centre's protocol." = "Il DM 2008 non elenca gli esami e rinvia alle linee guida nazionali (Consulta tecnica, CNT). L'elenco è tratto da due tesi universitarie e non da tali linee guida: verificarlo con il protocollo del proprio centro.";
 "Do the test when the patient is not hypotensive: low pressure can stop the flow temporarily." = "Evitare l'esame durante ipotensione: può causare un arresto transitorio del flusso.";
 "Doppler with no signal counts only if an open bone window was shown before." = "L'assenza di segnale Doppler è valida solo se in precedenza era stata documentata una finestra acustica adeguata.";
 "Craniectomy, ventricular drain or open fontanelle: flow may persist even with a flat EEG." = "Craniectomia, derivazione ventricolare o fontanella aperta: il flusso può persistere nonostante un EEG isoelettrico.";
