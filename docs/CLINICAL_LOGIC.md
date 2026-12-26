@@ -238,3 +238,9 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 ### Patient page (0.1.2 build 20)
 Four large tiles (Consciousness, Pathologies, Transcranial Doppler, Brain death) so that nothing is hidden by scrolling; sections with several scales open a
 submenu of tiles. History is at the bottom, folded each time the page is opened from the patient list (Dave, 2026-12-26).
+
+### TCCD colours, update (0.1.2 build 21)
+- P2 from the probe side is red in its near part and blue in its far part (Bartels, EFSUMB Course Book ch. 42, 2024, p. 10). Earlier builds drew it all blue, as
+  short summaries do (for example Anaesthesiol Intensive Ther 2024, doi 10.5114/ait.2024.146640). M2 stays red then blue.
+- Siphon through the orbit red then blue, and contralateral M2 and P2 inverted: kept, **confirmed by Dave on 2026-12-26**. Contralateral M1 blue and A1 red are stated by
+  Bartels (p. 9); no source states contralateral M2 and P2, which follow from the geometry. Dave asked for no note about this in the app.

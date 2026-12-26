@@ -91,8 +91,8 @@ public enum TCCD {
         public var flow: Flow {
             switch self {
             case .mca, .pcaP1, .icaTerminal, .ophthalmic, .vaV3: return .toward
-            case .aca, .acaA2, .pcaP2, .vaV4, .basilar, .icaNeck: return .away
-            case .mcaM2, .icaSiphon: return .both
+            case .aca, .acaA2, .vaV4, .basilar, .icaNeck: return .away
+            case .mcaM2, .pcaP2, .icaSiphon: return .both
             }
         }
         /// Depth from the vessel's own side, mm.
@@ -132,8 +132,8 @@ public enum TCCD {
             case .aca: return tr("Red A1: reversed flow, a collateral through the anterior communicating artery. Look for carotid stenosis or occlusion.")
             case .mcaM2: return tr("Less deep than M1. Red at first, then blue as the branches curve away: this is the shape of the vessel, not reversed flow.")
             case .acaA2: return tr("Runs forward and upward near the midline: tilt the probe forward. Hard to see in many patients.")
-            case .pcaP1: return tr("Curves around the midbrain. Between P1 and P2 the colour disappears for a short stretch because flow is perpendicular to the beam: this is normal.")
-            case .pcaP2: return tr("The vein of Rosenthal runs next to it and is also blue: check the arterial waveform.")
+            case .pcaP1: return tr("Curves around the midbrain and continues as P2, still toward the probe at first.")
+            case .pcaP2: return tr("Red at first, then blue as it turns behind the midbrain. At the turn the colour disappears for a short stretch because flow is perpendicular to the beam: this is normal. The vein of Rosenthal runs next to the blue part and is also blue: check the arterial waveform.")
             case .icaTerminal: return tr("Red up to where it divides; from there the MCA is red and the ACA blue, so at the bifurcation you see both. Normal mean velocity about 40–50 cm/s.")
             case .icaSiphon: return tr("A curved vessel: the colour changes along the bend, red in the first part and blue in the last.")
             case .ophthalmic: return tr("High-resistance waveform is normal here. Blue: reversed flow, a collateral from the external carotid. Look for severe carotid stenosis or occlusion.")

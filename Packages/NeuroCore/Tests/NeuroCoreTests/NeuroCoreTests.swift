@@ -838,7 +838,7 @@ final class TCCDTests: XCTestCase {
         XCTAssertEqual(f(.mca, .right, .temporal), .toward)
         XCTAssertEqual(f(.aca, .right, .temporal), .away)
         XCTAssertEqual(f(.pcaP1, .right, .temporal), .toward)
-        XCTAssertEqual(f(.pcaP2, .right, .temporal), .away)
+        XCTAssertEqual(f(.pcaP2, .right, .temporal), .both)
         // Opposite side through the same window: inverted.
         XCTAssertEqual(f(.mca, .left, .temporal), .away)
         XCTAssertEqual(f(.aca, .left, .temporal), .toward)
