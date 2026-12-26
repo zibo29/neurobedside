@@ -47,7 +47,7 @@ extension View {
 }
 
 /// Coloured square with a pictogram, as on the guided scales.
-private struct IconBadge: View {
+struct IconBadge: View {
     let systemImage: String
     var tint: Color = .accentColor
     var body: some View {
@@ -84,7 +84,7 @@ private struct FlagTile: View {
 }
 
 /// A question with yes/no buttons on a card that takes the colour of the answer.
-private struct QuestionCard: View {
+struct QuestionCard: View {
     let title: LocalizedStringKey
     let systemImage: String
     @Binding var value: Bool?

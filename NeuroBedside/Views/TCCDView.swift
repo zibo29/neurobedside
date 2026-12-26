@@ -34,6 +34,21 @@ struct TCCDView: View {
             case .arrest: return "waveform.path"
             }
         }
+        var previous: Page? { step(-1) }
+        var next: Page? { step(1) }
+        private func step(_ n: Int) -> Page? {
+            let all = Page.allCases
+            guard let i = all.firstIndex(of: self), all.indices.contains(i + n) else { return nil }
+            return all[i + n]
+        }
+        var nextTitle: LocalizedStringKey {
+            switch self {
+            case .map: return "Next: vasospasm"
+            case .vasospasm: return "Next: nICP"
+            case .pressure: return "Next: flow arrest"
+            case .arrest: return "Save and finish"
+            }
+        }
         var guide: HelpGuide {
             switch self {
             case .map: return TCCD.mapGuide
@@ -57,30 +72,25 @@ struct TCCDView: View {
     @FocusState private var focus: Field?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                pageBar
-                switch page {
-                case .map: mapPage
-                case .vasospasm: vasospasmPage
-                case .pressure: pressurePage
-                case .arrest: arrestPage
+        VStack(spacing: 0) {
+            strip
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    switch page {
+                    case .map: mapPage
+                    case .vasospasm: vasospasmPage
+                    case .pressure: pressurePage
+                    case .arrest: arrestPage
+                    }
+                    ReferenceLine(ids: page.guide.referenceIDs)
                 }
-                TextField("Notes", text: $payload.notes, axis: .vertical).textFieldStyle(.roundedBorder)
-                ExaminerInline()
-                PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill") {
-                    LocalStore.save(payload, module: .tccd, summary: payload.summary,
-                                    examiner: examiner, patient: patient, context: context)
-                    dismiss()
-                }
-                .disabled(payload.isEmpty)
-                ReferenceLine(ids: page.guide.referenceIDs)
+                .padding()
             }
-            .padding()
+            .id(page)       // each page starts from the top
+            .scrollDismissesKeyboard(.interactively)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) { if focus == nil { stepBar } }
         .oledBackground()
-        .animation(.snappy, value: page)
         .navigationTitle(Text(verbatim: "TCCD"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -89,6 +99,7 @@ struct TCCDView: View {
                            criteriaTitle: "How to read it", label: "How to measure")
                     .id(page)
             }
+            ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).disabled(payload.isEmpty) }
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { focus = nil }
@@ -96,36 +107,98 @@ struct TCCDView: View {
         }
     }
 
-    private var pageBar: some View {
+    private func save() {
+        LocalStore.save(payload, module: .tccd, summary: payload.summary,
+                        examiner: examiner, patient: patient, context: context)
+        dismiss()
+    }
+
+    private func go(_ p: Page) {
+        focus = nil
+        withAnimation(.snappy) { page = p }
+    }
+
+    // MARK: Live strip and steps, as on brain death and ASIA
+
+    /// One chip per page: its main value, in the colour of the finding.
+    private var strip: some View {
         HStack(spacing: 6) {
-            ForEach(Page.allCases) { p in
-                let on = page == p
-                Button { focus = nil; page = p } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: p.icon).font(.title3).frame(height: 24)
-                        Text(p.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                    }
-                    .padding(.horizontal, 4)
-                    .frame(maxWidth: .infinity, minHeight: 58)
-                    .foregroundStyle(OnFill(on ? Color.accentColor : nil))
-                    .background(on ? Color.accentColor : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+            chip(.map, "\(payload.measurements.count)", nil)
+            chip(.vasospasm, payload.worstSpasm.map { w in
+                w.ratio.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "\(Int(w.mean.rounded()))"
+            }, payload.worstSpasm?.finding.tint)
+            chip(.pressure, payload.worstPressure.map { "\(Int($0.icp.rounded()))" }, payload.worstPressure?.suspicion.tint)
+            chip(.arrest, "\(payload.arrest.count)/\(TCCD.ArrestSite.allCases.count)", payload.arrest.isEmpty ? nil : payload.arrestVerdict.tint)
+        }
+        .padding(.horizontal).padding(.vertical, 8)
+        .background(BarSurface())
+        .animation(.snappy, value: payload)
+        .sensoryFeedback(.selection, trigger: page)
+    }
+
+    private func chip(_ p: Page, _ value: String?, _ tint: Color?) -> some View {
+        Button { go(p) } label: {
+            VStack(spacing: 1) {
+                HStack(spacing: 3) {
+                    Image(systemName: p.icon)
+                    Text(p.title)
+                }
+                .font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(verbatim: value ?? "–").font(.headline).monospacedDigit().contentTransition(.numericText())
+            }
+            .padding(.horizontal, 3)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(OnFill(tint, otherwise: page == p ? .primary : .secondary))
+            .background(tint ?? Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.accentColor, lineWidth: page == p ? 3 : 0))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(page == p ? .isSelected : [])
+    }
+
+    private var stepBar: some View {
+        let last = page == .arrest
+        return HStack(spacing: 8) {
+            if let previous = page.previous {
+                Button { go(previous) } label: {
+                    Label("Go back", systemImage: "chevron.left").font(.headline)
+                        .frame(minWidth: 110, minHeight: 48)
+                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: Bedside.corner))
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
             }
+            Button { if let next = page.next { go(next) } else { save() } } label: {
+                Label(page.nextTitle, systemImage: last ? "checkmark.circle.fill" : "arrow.right.circle.fill")
+                    .font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .foregroundStyle(OnFill(last ? .green : .accentColor))
+                    .background(last ? Color.green : Color.accentColor, in: RoundedRectangle(cornerRadius: Bedside.corner))
+            }
+            .buttonStyle(.plain)
+            .disabled(last && payload.isEmpty).opacity(last && payload.isEmpty ? 0.4 : 1)
         }
-        .sensoryFeedback(.selection, trigger: page)
+        .padding(.horizontal).padding(.vertical, 4)
+        .background(BarSurface())
+    }
+
+    /// Pictogram and title at the top of a card.
+    private func header(_ title: Text, _ icon: String, _ tint: Color? = nil, subtitle: String? = nil) -> some View {
+        HStack(spacing: 12) {
+            IconBadge(systemImage: icon, tint: tint ?? .accentColor)
+            VStack(alignment: .leading, spacing: 2) {
+                title.font(.callout.weight(.semibold))
+                if let subtitle { Text(verbatim: subtitle).font(.caption).foregroundStyle(.secondary) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: Map
 
     private var mapPage: some View {
         VStack(alignment: .leading, spacing: 14) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
-                ForEach(TCCD.Window.allCases) { w in
-                    ChoiceTile(title: w.title, selected: window == w, showsCheck: false) { window = w; selected = nil }
-                }
-            }
+            HStack(spacing: 6) { ForEach(TCCD.Window.allCases) { windowTile($0) } }
+                .sensoryFeedback(.selection, trigger: window)
             if window.hasSide {
                 Picker("Side of the probe", selection: $probeSide) {
                     ForEach(TCCD.Side.allCases) { Text(verbatim: $0.title).tag($0) }
@@ -140,14 +213,30 @@ struct TCCDView: View {
             if let selected, let flow = flow(of: selected) {
                 siteCard(selected, flow)
             } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Tap an artery to see its normal values.", systemImage: "hand.tap").font(.callout.weight(.semibold))
-                    Label(window.probePosition, systemImage: "dot.radiowaves.left.and.right").font(.callout).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 10) {
+                    header(Text("Tap an artery to see its normal values."), "hand.tap.fill")
+                    Text(window.probePosition).font(.caption).foregroundStyle(.secondary)
                 }
                 .bedsideCard()
             }
         }
         .sensoryFeedback(.selection, trigger: selected)
+    }
+
+    private func windowTile(_ w: TCCD.Window) -> some View {
+        let on = window == w
+        return Button { window = w; selected = nil } label: {
+            VStack(spacing: 4) {
+                Image(systemName: w.systemImage).font(.title3).frame(height: 24)
+                Text(w.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: Bedside.tapHeight)
+            .foregroundStyle(OnFill(on ? Color.accentColor : nil))
+            .background(on ? Color.accentColor : Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Bedside.corner))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func flow(of site: TCCD.Site) -> TCCD.Flow? {
@@ -173,10 +262,7 @@ struct TCCDView: View {
         let v = site.vessel
         let opposite = window.hasSide && site.side != nil && site.side != probeSide
         return VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(v.title).font(.headline)
-                if let side = site.side { Text(side.title).font(.callout).foregroundStyle(.secondary) }
-            }
+            header(Text(verbatim: v.title), window.systemImage, flow.color, subtitle: site.side?.title)
             Label(flow.title, systemImage: "arrow.left.arrow.right").font(.callout.weight(.semibold)).foregroundStyle(flow.color)
             if opposite {
                 Label("Seen through the opposite window: deeper than the midline.", systemImage: "ruler").font(.callout)
@@ -186,7 +272,7 @@ struct TCCDView: View {
             if let n = v.normalMean {
                 Label("Normal mean velocity < \(n.upperBound) cm/s", systemImage: "speedometer").font(.callout)
             }
-            Text(v.hint).font(.callout).foregroundStyle(.secondary)
+            Text(v.hint).font(.caption).foregroundStyle(.secondary)
             Divider()
             fullEntry(site)
             if let mean = payload[site].mean {
@@ -241,24 +327,25 @@ struct TCCDView: View {
             SectionHeader(title: "Lindegaard ratio", systemImage: "divide.circle")
             ForEach(TCCD.Side.allCases) { side in
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(side.title).font(.headline)
+                    header(Text(side.mcaTitle), "waveform.path.ecg", payload.mcaSpasm(side)?.tint)
                     meanEntry(.init(.mca, side), label: "MCA mean")
                     meanEntry(.init(.icaNeck, side), label: "Neck ICA mean")
                     inconsistency(.init(.mca, side))
                     if let r = payload.lindegaard(side) { ratio(r) }
                     if let s = payload.mcaSpasm(side) { spasm(s) }
                 }
-                .bedsideCard()
+                .bedsideCard(tint: payload.mcaSpasm(side)?.tint)
             }
             SectionHeader(title: "Sviri ratio (posterior circulation)", systemImage: "divide.circle")
             VStack(alignment: .leading, spacing: 10) {
+                header(Text(TCCD.Vessel.basilar.title), "waveform.path.ecg", payload.basilarSpasm?.tint)
                 meanEntry(.init(.basilar), label: "Basilar mean")
                 meanEntry(.init(.vaV3, .right), label: "Right extracranial vertebral mean")
                 meanEntry(.init(.vaV3, .left), label: "Left extracranial vertebral mean")
                 if let r = payload.sviri { ratio(r) }
                 if let s = payload.basilarSpasm { spasm(s) }
             }
-            .bedsideCard()
+            .bedsideCard(tint: payload.basilarSpasm?.tint)
         }
     }
 
@@ -267,20 +354,14 @@ struct TCCDView: View {
     }
 
     private func spasm(_ s: TCCD.Spasm) -> some View {
-        let look: (String, Color) = switch s {
-        case .unlikely: ("checkmark.circle.fill", .green)
-        case .ratioOnly, .mild: ("exclamationmark.triangle.fill", .orange)
-        case .needsNeckVessel: ("hand.point.up.left.fill", .orange)
-        case .hyperaemia: ("arrow.up.circle.fill", .teal)
-        case .moderate, .severe: ("exclamationmark.triangle.fill", .red)
-        }
-        return verdictText(s.title, look.0, look.1)
+        verdictText(s.title, s.systemImage, s.tint)
     }
 
     // MARK: Pressure
 
     private var pressurePage: some View {
         VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(title: "Non-invasive ICP", systemImage: "gauge.with.dots.needle.67percent")
             VStack(alignment: .leading, spacing: 10) {
                 NumberBoxRow(label: "Mean arterial pressure", unit: "mmHg", value: $payload.map,
                              field: Field.map, focus: $focus, wholeNumber: true)
@@ -298,7 +379,7 @@ struct TCCDView: View {
                     if s >= TCCD.significantShift { verdict("Significant: confirm with CT", "exclamationmark.triangle.fill", .red) }
                 }
             }
-            .bedsideCard()
+            .bedsideCard(tint: payload.midlineShift.flatMap { $0 >= TCCD.significantShift ? .red : nil })
         }
     }
 
@@ -306,7 +387,7 @@ struct TCCDView: View {
         let site = TCCD.Site(.mca, side)
         let m = payload[site]
         return VStack(alignment: .leading, spacing: 10) {
-            Text(side.mcaTitle).font(.headline)
+            header(Text(side.mcaTitle), "waveform.path.ecg", payload.pressure(side)?.suspicion.tint)
             fullEntry(site)
             if let pi = m.pulsatilityIndex, let edv = m.edv {
                 HStack(alignment: .top, spacing: 16) {
@@ -317,11 +398,7 @@ struct TCCDView: View {
                     result("PI", pi.formatted(.number.precision(.fractionLength(2))))
                 }
                 if let p = payload.pressure(side) {
-                    switch p.suspicion {
-                    case .unlikely: verdictText(p.suspicion.title, "checkmark.circle.fill", .green)
-                    case .borderline: verdictText(p.suspicion.title, "exclamationmark.circle.fill", .orange)
-                    case .suspected: verdictText(p.suspicion.title, "exclamationmark.triangle.fill", .red)
-                    }
+                    verdictText(p.suspicion.title, p.suspicion.systemImage, p.suspicion.tint)
                 } else if payload.map == nil {
                     Label("Enter the mean arterial pressure to estimate nICP.", systemImage: "hand.point.up.left")
                         .font(.callout).foregroundStyle(.secondary)
@@ -331,7 +408,7 @@ struct TCCDView: View {
                     .foregroundStyle(finding == .normal ? Color.secondary : finding == .raised ? .orange : .red)
             }
         }
-        .bedsideCard()
+        .bedsideCard(tint: payload.pressure(side)?.suspicion.tint)
     }
 
     // MARK: Circulatory arrest
@@ -340,27 +417,28 @@ struct TCCDView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(TCCD.ArrestSite.allCases) { site in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(site.title).font(.headline)
+                    header(Text(site.title), payload.arrest[site.rawValue]?.systemImage ?? "waveform.path", payload.arrest[site.rawValue]?.tint)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
                         ForEach(TCCD.FlowPattern.allCases) { p in patternTile(site, p) }
                     }
                     if let p = payload.arrest[site.rawValue] { Text(p.detail).font(.caption).foregroundStyle(.secondary) }
                 }
-                .bedsideCard()
+                .bedsideCard(tint: payload.arrest[site.rawValue]?.tint)
             }
             if payload.arrest.values.contains(.noSignal) {
-                question("Was flow seen earlier through the same window?", $payload.windowProven)
+                QuestionCard(title: "Was flow seen earlier through the same window?", systemImage: "eye.fill", value: $payload.windowProven)
             }
-            question("Same pattern on a second study after at least 30 minutes?", $payload.repeatedAfter30Min)
+            QuestionCard(title: "Same pattern on a second study after at least 30 minutes?", systemImage: "clock.fill", value: $payload.repeatedAfter30Min)
             let v = payload.arrestVerdict
-            switch v {
-            case .incomplete: Label(v.title, systemImage: "hand.tap").font(.callout).foregroundStyle(.secondary).bedsideCard()
-            case .flowPresent: verdictText(v.title, "waveform.path.ecg", .teal)
-            case .windowNotProven: verdictText(v.title, "questionmark.circle.fill", .orange)
-            case .repeatNeeded: verdictText(v.title, "clock.fill", .orange)
-            case .compatible: verdictText(v.title, "exclamationmark.triangle.fill", .red)
-            }
+            SectionHeader(title: "Result", systemImage: "flag.checkered")
+            Label(v.title, systemImage: v.systemImage).font(.title3.bold())
+                .foregroundStyle(OnFill(v.tint))
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .background(v.tint, in: RoundedRectangle(cornerRadius: Bedside.corner))
             Text("Ancillary test: it does not replace the clinical examination and the apnea test.").font(.caption).foregroundStyle(.secondary)
+            TextField("Notes", text: $payload.notes, axis: .vertical).textFieldStyle(.roundedBorder)
+            ExaminerInline()
         }
         .sensoryFeedback(.selection, trigger: payload.arrest)
     }
@@ -383,14 +461,6 @@ struct TCCDView: View {
         .buttonStyle(.plain)
         .accessibilityHint(Text(p.detail))
         .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func question(_ title: LocalizedStringKey, _ value: Binding<Bool?>) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline)
-            YesNoButtons(value: value)
-        }
-        .bedsideCard()
     }
 
     // MARK: Small pieces
@@ -428,6 +498,91 @@ extension TCCD.Flow {
         case .toward: return .red
         case .away: return .blue
         case .both: return .purple
+        }
+    }
+}
+
+extension TCCD.Window {
+    var systemImage: String {
+        switch self {
+        case .temporal: return "ear.fill"
+        case .orbital: return "eye.fill"
+        case .suboccipital: return "brain.head.profile"
+        case .submandibular: return "mouth.fill"
+        }
+    }
+}
+
+extension TCCD.Spasm {
+    var tint: Color {
+        switch self {
+        case .unlikely: return .green
+        case .hyperaemia: return .teal
+        case .ratioOnly, .needsNeckVessel, .mild: return .orange
+        case .moderate, .severe: return .red
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .unlikely: return "checkmark.circle.fill"
+        case .hyperaemia: return "arrow.up.circle.fill"
+        case .needsNeckVessel: return "hand.point.up.left.fill"
+        case .ratioOnly, .mild, .moderate, .severe: return "exclamationmark.triangle.fill"
+        }
+    }
+}
+
+extension TCCD.ICPSuspicion {
+    var tint: Color {
+        switch self {
+        case .unlikely: return .green
+        case .borderline: return .orange
+        case .suspected: return .red
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .unlikely: return "checkmark.circle.fill"
+        case .borderline: return "exclamationmark.circle.fill"
+        case .suspected: return "exclamationmark.triangle.fill"
+        }
+    }
+}
+
+extension TCCD.FlowPattern {
+    var tint: Color {
+        switch self {
+        case .forward: return .teal
+        case .oscillating, .spikes: return .red
+        case .noSignal: return .orange
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .forward: return "arrow.right"
+        case .oscillating: return "arrow.left.arrow.right"
+        case .spikes: return "waveform.path.ecg"
+        case .noSignal: return "nosign"
+        }
+    }
+}
+
+extension TCCD.ArrestVerdict {
+    var tint: Color {
+        switch self {
+        case .incomplete: return .gray
+        case .flowPresent: return .teal
+        case .windowNotProven, .repeatNeeded: return .orange
+        case .compatible: return .red
+        }
+    }
+    var systemImage: String {
+        switch self {
+        case .incomplete: return "hourglass"
+        case .flowPresent: return "arrow.right.circle.fill"
+        case .windowNotProven: return "questionmark.circle.fill"
+        case .repeatNeeded: return "clock.fill"
+        case .compatible: return "exclamationmark.triangle.fill"
         }
     }
 }

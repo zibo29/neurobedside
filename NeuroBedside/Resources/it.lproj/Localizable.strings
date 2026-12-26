@@ -596,3 +596,7 @@
 "BA" = "AB";
 "Check the values: they are outside the plausible range." = "Controlla i valori: sono fuori dall'intervallo plausibile.";
 "Calculated: %@" = "Calcolata: %@";
+"Next: vasospasm" = "Avanti: vasospasmo";
+"Next: nICP" = "Avanti: nICP";
+"Next: flow arrest" = "Avanti: arresto di circolo";
+"Non-invasive ICP" = "PIC non invasiva";

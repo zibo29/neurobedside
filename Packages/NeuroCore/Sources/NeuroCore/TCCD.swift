@@ -213,14 +213,16 @@ public enum TCCD {
 
     // MARK: Vasospasm
 
-    public enum Spasm: Equatable, Sendable {
+    public enum Spasm: Int, Sendable, Comparable {
+        // In order of attention needed, so that the worst of several vessels can be shown.
         case unlikely
+        case hyperaemia
         /// Velocity under the cut-off but ratio in the spasm range.
         case ratioOnly
         /// High velocity, neck vessel not measured yet.
         case needsNeckVessel
-        case hyperaemia
         case mild, moderate, severe
+        public static func < (a: Spasm, b: Spasm) -> Bool { a.rawValue < b.rawValue }
 
         public var title: String {
             switch self {
@@ -411,8 +413,22 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
         self[.init(.basilar)].mean.map { TCCD.basilarSpasm(mean: $0, ratio: sviri) }
     }
 
+    /// The finding that needs most attention among the two MCAs and the basilar artery, with its ratio when known.
+    public var worstSpasm: (finding: TCCD.Spasm, mean: Double, ratio: Double?)? {
+        var all: [(finding: TCCD.Spasm, mean: Double, ratio: Double?)] = []
+        for side in TCCD.Side.allCases {
+            if let f = mcaSpasm(side), let m = self[.init(.mca, side)].mean { all.append((f, m, lindegaard(side))) }
+        }
+        if let f = basilarSpasm, let m = self[.init(.basilar)].mean { all.append((f, m, sviri)) }
+        return all.max { $0.finding < $1.finding }
+    }
+
     // MARK: Pressure
 
+    /// The higher estimated ICP of the two sides (B-ICONIC: use the worse one).
+    public var worstPressure: TCCD.PressureEstimate? {
+        TCCD.Side.allCases.compactMap { pressure($0) }.max { $0.icp < $1.icp }
+    }
     public func pressure(_ side: TCCD.Side) -> TCCD.PressureEstimate? {
         let m = self[.init(.mca, side)]
         guard let map, !m.isInconsistent, let edv = m.edv, let mean = m.mean else { return nil }

@@ -923,6 +923,20 @@ final class TCCDTests: XCTestCase {
         XCTAssertNil(p.midlineShiftToward)
     }
 
+    func testWorstFindings() {
+        var p = TCCDPayload()
+        XCTAssertNil(p.worstSpasm)
+        XCTAssertNil(p.worstPressure)
+        p[.init(.mca, .right)] = M(psv: 100, edv: 40)
+        XCTAssertEqual(p.worstSpasm?.finding, .unlikely)
+        p[.init(.mca, .left)].machineMean = 160
+        p[.init(.icaNeck, .left)].machineMean = 30
+        XCTAssertEqual(p.worstSpasm?.finding, .moderate)
+        p[.init(.mca, .left)] = M(psv: 90, edv: 15)
+        p.map = 90
+        XCTAssertEqual(p.worstPressure?.suspicion, .suspected)
+    }
+
     func testArrest() {
         var p = TCCDPayload()
         XCTAssertEqual(p.arrestVerdict, .incomplete)
