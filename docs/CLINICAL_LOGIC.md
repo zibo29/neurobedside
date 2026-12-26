@@ -245,3 +245,4 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - Siphon through the orbit red then blue, and contralateral M2 and P2 inverted: kept, **confirmed by Dave on 2026-12-26**. Contralateral M1 blue and A1 red are stated by
   Bartels (p. 9); no source states contralateral M2 and P2, which follow from the geometry. Dave asked for no note about this in the app.
 - Build 22: nICP and optic nerve sheath are two separate pages (Dave). The combined result is at the end of the optic nerve page.
+- nICP formula: the 14 stays inside the bracket, MAP − (MAP × EDV / mean + 14). B-ICONIC 2025 appears to print it with +14 outside, which would read 28 mmHg higher; nCPP = MAP × EDV / mean + 14 is given by Siró 2026. **Confirmed by Dave on 2026-12-26.**
