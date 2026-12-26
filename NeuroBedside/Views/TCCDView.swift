@@ -554,8 +554,7 @@ struct TCCDView: View {
                     Label("Enter the mean arterial pressure to estimate nICP.", systemImage: "hand.point.up.left")
                         .font(.callout).foregroundStyle(.secondary)
                 }
-                let finding = TCCD.piFinding(pi, edv: edv)
-                Label(finding.title, systemImage: "waveform.path.ecg").font(.callout.weight(.semibold)).foregroundStyle(finding.tint)
+                pulsatility(pi, edv: edv, in: .mca)
             }
         }
         .bedsideCard(tint: payload.pressure(side)?.suspicion.tint)

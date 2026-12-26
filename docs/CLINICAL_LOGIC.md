@@ -258,3 +258,4 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
   1.4 in the post-traumatic chapter is not used.
 - Build 29: the pulsatility bar, meaning and cut-offs are on the arteries page, in the card of the artery (Dave). The nICP page keeps the number and its one-line finding,
   because it is one of the three signs of the combined result. No judgement for ophthalmic, V3 and neck ICA; "low flow" only for the MCA.
+- Build 30: the pulsatility bar, meaning and cut-offs are on both pages, arteries and nICP (Dave).
