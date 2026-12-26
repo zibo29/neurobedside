@@ -529,6 +529,7 @@ extension TCCD {
         pitfalls: [
             tr("It is an estimate, useful mainly to exclude high ICP. It does not replace invasive monitoring when this is indicated and available."),
             tr("The estimate tends to run a few mmHg high in some studies and low in others: use it to exclude high ICP, not to measure it."),
+            tr("In the original study (Czosnyka 1998, head injury) the estimate was within 10 mmHg of the measured ICP in 68% of examinations, and within 5 mmHg in 39%."),
             tr("PaCO2, blood pressure and heart rate change the pulsatility index: check that ventilation is stable."),
             tr("Do not use it with non-pulsatile flow (V-A ECMO, LVAD). A previous craniectomy changes the measurements.")
         ],
@@ -610,7 +611,7 @@ public enum TCCDReferences {
     public static let czosnyka1998 = Reference(
         id: "czosnyka1998",
         citation: "Czosnyka M, Matta BF, Smielewski P, Kirkpatrick PJ, Pickard JD. Cerebral perfusion pressure in head-injured patients: a noninvasive assessment using transcranial Doppler ultrasonography. J Neurosurg. 1998;88(5):802-808.",
-        doi: "10.3171/jns.1998.88.5.0802", status: .partiallyVerified, note: "Citation checked; the formula was read in B-ICONIC 2025 and Siró 2026, which cite it.")
+        doi: "10.3171/jns.1998.88.5.0802", status: .verified, note: "Full text supplied by Dave. Formula and accuracy on p. 804: eCPP = MAP × FVd / FVm + 14; eICP = MAP × (1 − FVd / FVm) − 14.")
     public static let stolz1999 = Reference(
         id: "stolz1999",
         citation: "Stolz E, Gerriets T, Fiss I, Babacan SS, Seidel G, Kaps M. Comparison of transcranial color-coded duplex sonography and cranial CT measurements for determining third ventricle midline shift in space-occupying stroke. AJNR Am J Neuroradiol. 1999;20(8):1567-1571.",

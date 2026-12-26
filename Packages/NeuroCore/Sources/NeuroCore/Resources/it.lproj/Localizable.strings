@@ -973,3 +973,4 @@
 "CRS-R FAST, GCS, FOUR, RASS + CAM-ICU" = "CRS-R FAST, GCS, FOUR, RASS + CAM-ICU";
 "Stroke, haemorrhage, spinal cord, post-anoxic coma" = "Ictus, emorragie, midollo spinale, coma post-anossico";
 "Arteries, vasospasm, nICP, optic nerve" = "Arterie, vasospasmo, nICP, nervo ottico";
+"In the original study (Czosnyka 1998, head injury) the estimate was within 10 mmHg of the measured ICP in 68% of examinations, and within 5 mmHg in 39%." = "Nello studio originale (Czosnyka 1998, trauma cranico) la stima differiva dalla PIC misurata di meno di 10 mmHg nel 68% degli esami e di meno di 5 mmHg nel 39%.";

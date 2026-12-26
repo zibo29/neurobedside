@@ -246,3 +246,4 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
   Bartels (p. 9); no source states contralateral M2 and P2, which follow from the geometry. Dave asked for no note about this in the app.
 - Build 22: nICP and optic nerve sheath are two separate pages (Dave). The combined result is at the end of the optic nerve page.
 - nICP formula: the 14 stays inside the bracket, MAP − (MAP × EDV / mean + 14). B-ICONIC 2025 appears to print it with +14 outside, which would read 28 mmHg higher; nCPP = MAP × EDV / mean + 14 is given by Siró 2026. **Confirmed by Dave on 2026-12-26.**
+- Build 23: Czosnyka 1998 read in full (supplied by Dave). P. 804 prints eCPP = ABPm × FVd / FVm + 14 and eICP = ABPm × (1 − FVd / FVm) − 14, the same calculation as the app.
