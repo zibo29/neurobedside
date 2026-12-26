@@ -139,7 +139,7 @@ struct TCCDView: View {
         HStack(spacing: 6) {
             chip(.map, "\(payload.measurements.count)", nil)
             chip(.vasospasm, payload.worstSpasm.map { w in
-                w.ratio.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "\(Int(w.mean.rounded()))"
+                w.ratio.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "\(Int(w.mean.rounded())) cm/s"
             }, payload.worstSpasm?.finding.tint)
             chip(.pressure, payload.worstPressure.map { "\(Int($0.icp.rounded()))" }, payload.worstPressure?.suspicion.tint)
             chip(.sheath, sheathChip, payload.sheathNotUsable == true ? nil : payload.worstSheath?.tint)
@@ -147,6 +147,7 @@ struct TCCDView: View {
         }
         .padding(.horizontal).padding(.vertical, 8)
         .background(BarSurface())
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)      // five chips in one row: larger text would be cut off
         .animation(.snappy, value: payload)
         .sensoryFeedback(.selection, trigger: page)
     }
@@ -160,11 +161,11 @@ struct TCCDView: View {
     private func chip(_ p: Page, _ value: String?, _ tint: Color?) -> some View {
         Button { go(p) } label: {
             VStack(spacing: 1) {
+                Text(p.title).font(.caption2.weight(.semibold))
                 HStack(spacing: 4) {
                     Image(systemName: p.icon).font(.caption.weight(.semibold))
                     Text(verbatim: value ?? "–").font(.headline).monospacedDigit().contentTransition(.numericText())
                 }
-                Text(p.title).font(.caption2.weight(.semibold))
             }
             .lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 3)
@@ -198,6 +199,7 @@ struct TCCDView: View {
             .buttonStyle(.plain)
             .disabled(last && payload.isEmpty).opacity(last && payload.isEmpty ? 0.4 : 1)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal).padding(.vertical, 4)
         .background(BarSurface())
     }
@@ -219,6 +221,7 @@ struct TCCDView: View {
     private var mapPage: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 6) { ForEach(TCCD.Window.allCases) { windowTile($0) } }
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .sensoryFeedback(.selection, trigger: window)
             if window.hasSide {
                 Picker("Side of the probe", selection: $probeSide) {
@@ -443,8 +446,16 @@ struct TCCDView: View {
                 OpticNerveDrawing(diameter: payload.sheath(side) == nil ? nil : payload.sheathValue(side),
                                   tint: payload.sheath(side)?.tint ?? .accentColor)
                     .aspectRatio(0.95, contentMode: .fit)
-                if let first = payload.sheathBaseline(side) {
-                    Text("First: \(first.formatted(.number.precision(.fractionLength(1)))) mm").font(.caption).foregroundStyle(.secondary)
+                // Both eyes keep the line when only one has a first value, so that the drawings stay aligned.
+                if payload.sheathBaselineRight != nil || payload.sheathBaselineLeft != nil {
+                    Group {
+                        if let first = payload.sheathBaseline(side) {
+                            Text("First: \(first.formatted(.number.precision(.fractionLength(1)))) mm")
+                        } else {
+                            Text(verbatim: " ")
+                        }
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -519,6 +530,7 @@ struct TCCDView: View {
 
     private var arrestPage: some View {
         VStack(alignment: .leading, spacing: 14) {
+            SectionHeader(title: "Flow arrest", systemImage: "waveform.path")
             ForEach(TCCD.ArrestSite.allCases) { site in
                 VStack(alignment: .leading, spacing: 8) {
                     header(Text(site.title), payload.arrest[site.rawValue]?.systemImage ?? "waveform.path", payload.arrest[site.rawValue]?.tint)
@@ -693,7 +705,7 @@ extension TCCD.ArrestVerdict {
 
 // MARK: - Circle of Willis
 
-/// Simplified drawing in a 100 × 118 space, front at the top, patient's right on the left as on CT.
+/// Simplified drawing in a 100 × 128 space, front at the top, patient's right on the left as on CT.
 /// `dx` is the distance from the midline; paths run from the heart outward, so arrows show the normal flow.
 private struct WillisSegment: Identifiable {
     let label: String
@@ -706,7 +718,7 @@ private struct WillisSegment: Identifiable {
     var id: String { label + (side?.rawValue ?? "") }
     var site: TCCD.Site? { vessel.map { TCCD.Site($0, side) } }
 
-    static let size = CGSize(width: 100, height: 118)
+    static let size = CGSize(width: 100, height: 128)
 
     private static func paired(_ label: String, _ vessel: TCCD.Vessel?, _ pts: [(CGFloat, CGFloat)], _ at: (CGFloat, CGFloat)) -> [WillisSegment] {
         TCCD.Side.allCases.map { side in
@@ -717,26 +729,27 @@ private struct WillisSegment: Identifiable {
 
     static let all: [WillisSegment] = {
         var out: [WillisSegment] = []
-        out += paired("ICA neck", .icaNeck, [(33, 96), (33, 84), (28, 76)], (22, 90))
-        out += paired("ICA siphon", .icaSiphon, [(28, 76), (22, 66), (23, 60), (24, 54), (17, 52)], (36, 64))
-        out += paired("OA", .ophthalmic, [(20, 53), (27, 34), (24, 14)], (30, 18))
-        out += paired("ICA", .icaTerminal, [(17, 52), (13, 50), (13, 44)], (8, 48))
-        out += paired("M1", .mca, [(13, 44), (20, 39), (28, 42)], (21.5, 35.5))
-        out += paired("M2", .mcaM2, [(28, 42), (35, 44), (37, 36)], (33, 47))
-        out += paired("M3", nil, [(37, 36), (39, 28), (36, 22)], (42.5, 27))
-        out += paired("A1", .aca, [(13, 44), (9, 36), (3.5, 34)], (11.5, 32))
-        out += paired("A2", .acaA2, [(3.5, 34), (3, 28), (3, 21)], (9, 26))
-        out += paired("A3", nil, [(3, 21), (3, 14), (6, 9)], (10.5, 13))
-        out += paired("PCom", nil, [(13, 48), (9, 56), (11, 63)], (16.3, 57))
-        out += paired("P1", .pcaP1, [(0, 69), (6, 69), (11, 63)], (7, 73))
-        out += paired("P2", .pcaP2, [(11, 63), (18, 66), (18, 76)], (23, 70))
-        out += paired("P3", nil, [(18, 76), (18, 84), (13, 90)], (20.5, 87))
-        out += paired("V4", .vaV4, [(9, 101), (5, 96), (0, 88)], (9.5, 95))
-        out += paired("V3", .vaV3, [(16, 109), (17, 101), (9, 101)], (20.5, 104))
+        out += paired("ICA neck", .icaNeck, [(30, 104), (31, 93), (28, 86)], (21, 99))
+        // Before the siphon, so that the whole bend of the siphon stays visible.
+        out += paired("OA", .ophthalmic, [(20, 63), (26, 46), (20.5, 21)], (29, 33))
+        out += paired("ICA siphon", .icaSiphon, [(28, 86), (22, 76), (23, 70), (24, 64), (17, 62)], (36, 74))
+        out += paired("ICA", .icaTerminal, [(17, 62), (13, 60), (13, 54)], (8, 58))
+        out += paired("M1", .mca, [(13, 54), (20, 49), (28, 52)], (21.5, 45.5))
+        out += paired("M2", .mcaM2, [(28, 52), (35, 54), (37, 46)], (33, 57))
+        out += paired("M3", nil, [(37, 46), (38.5, 39), (35, 33)], (31, 39))
+        out += paired("A1", .aca, [(13, 54), (9, 46), (3.5, 44)], (11.5, 42))
+        out += paired("A2", .acaA2, [(3.5, 44), (3, 38), (3, 31)], (9, 36))
+        out += paired("A3", nil, [(3, 31), (3, 24), (6, 19)], (10.5, 24))
+        out += paired("PCom", nil, [(13, 58), (9, 66), (11, 73)], (16.3, 67))
+        out += paired("P1", .pcaP1, [(0, 79), (6, 79), (11, 73)], (7, 83))
+        out += paired("P2", .pcaP2, [(11, 73), (18, 76), (18, 86)], (23, 80))
+        out += paired("P3", nil, [(18, 86), (18, 94), (13, 100)], (20.5, 97))
+        out += paired("V4", .vaV4, [(9, 109), (5, 105), (0, 98)], (9.5, 104))
+        out += paired("V3", .vaV3, [(16, 116), (17, 109), (9, 109)], (20.5, 111))
         out.append(WillisSegment(label: "BA", vessel: .basilar, side: nil,
-                                 points: [CGPoint(x: 50, y: 88), CGPoint(x: 50, y: 78), CGPoint(x: 50, y: 69)], labelAt: CGPoint(x: 45.5, y: 80)))
+                                 points: [CGPoint(x: 50, y: 98), CGPoint(x: 50, y: 88), CGPoint(x: 50, y: 79)], labelAt: CGPoint(x: 45.5, y: 90)))
         out.append(WillisSegment(label: "ACom", vessel: nil, side: nil,
-                                 points: [CGPoint(x: 46.5, y: 34), CGPoint(x: 50, y: 34), CGPoint(x: 53.5, y: 34)], labelAt: CGPoint(x: 50, y: 38)))
+                                 points: [CGPoint(x: 46.5, y: 44), CGPoint(x: 50, y: 44), CGPoint(x: 53.5, y: 44)], labelAt: CGPoint(x: 50, y: 48)))
         return out
     }()
 }
@@ -796,11 +809,21 @@ struct WillisMap: View {
 
     private func head(_ k: CGFloat) -> some View {
         ZStack {
-            Ellipse().fill(Color(.secondarySystemBackground))
-            Ellipse().stroke(Color.secondary.opacity(0.5), lineWidth: 2)
+            nose(k).fill(Color(.secondarySystemBackground))
+            nose(k).stroke(Color.secondary.opacity(0.5), lineWidth: 2)
+            Group {
+                Ellipse().fill(Color(.secondarySystemBackground))
+                Ellipse().stroke(Color.secondary.opacity(0.5), lineWidth: 2)
+            }
+            .frame(width: 92 * k, height: 116 * k)
+            .position(x: 50 * k, y: 64 * k)
+            ForEach([30.0, 70.0], id: \.self) { x in
+                Circle().fill(Color(white: 0.96)).overlay(Circle().stroke(Color(white: 0.5), lineWidth: 1.5))
+                    .frame(width: 15 * k, height: 15 * k).position(x: x * k, y: 14 * k)
+                Circle().fill(Color(white: 0.35))
+                    .frame(width: 5.2 * k, height: 5.2 * k).position(x: x * k, y: 9 * k)
+            }
         }
-        .frame(width: 92 * k, height: 108 * k)
-        .position(x: 50 * k, y: 58 * k)
         .overlay {
             Text("R").position(x: 4 * k, y: 6 * k)
             Text("L").position(x: 96 * k, y: 6 * k)
@@ -809,14 +832,21 @@ struct WillisMap: View {
         .accessibilityHidden(true)
     }
 
+    private func nose(_ k: CGFloat) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: 46 * k, y: 7 * k))
+            p.addQuadCurve(to: CGPoint(x: 54 * k, y: 7 * k), control: CGPoint(x: 50 * k, y: -1.5 * k))
+        }
+    }
+
     /// Probe position and the point it looks at.
     private var probe: (at: CGPoint, target: CGPoint) {
         func side(_ dx: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: probeSide == .right ? 50 - dx : 50 + dx, y: y) }
         switch window {
-        case .temporal: return (side(47, 50), side(-26, 52))
-        case .orbital: return (side(24, 7), side(21, 74))
-        case .suboccipital: return (CGPoint(x: 50, y: 114), CGPoint(x: 50, y: 64))
-        case .submandibular: return (side(38, 103), side(29, 72))
+        case .temporal: return (side(47, 60), side(-26, 62))
+        case .orbital: return (side(20, 3), side(21, 84))
+        case .suboccipital: return (CGPoint(x: 50, y: 123), CGPoint(x: 50, y: 74))
+        case .submandibular: return (side(37, 112), side(29, 82))
         }
     }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import NeuroCore
 
 /// A row with a label and an outlined box to type a number. Empty (nil) until something valid is typed:
@@ -14,8 +15,19 @@ struct NumberBoxRow<Field: Hashable>: View {
     var suggestion: Double? = nil
     @State private var text = ""
     private var focused: Bool { focus.wrappedValue == field }
+    /// Text that is not a number, such as two decimal separators.
+    private var invalid: Bool { !text.isEmpty && Self.parse(text) == nil }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            row
+            if invalid {
+                Label("Not a valid number", systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange)
+            }
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 10) {
             Text(label).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -37,13 +49,20 @@ struct NumberBoxRow<Field: Hashable>: View {
             .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
             .overlay {
                 RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color.accentColor.opacity(focused ? 1 : 0.6), lineWidth: focused ? 3 : 1.5)
+                    .stroke(invalid ? Color.orange : Color.accentColor.opacity(focused ? 1 : 0.6), lineWidth: focused ? 3 : 1.5)
             }
             Text(unit).font(.callout).foregroundStyle(.secondary)
                 .lineLimit(1).minimumScaleFactor(0.7).frame(width: 44, alignment: .leading)
         }
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = field }
+        .onChange(of: focused) { _, now in
+            // Select the old value, so that typing replaces it instead of adding digits to it.
+            guard now, !text.isEmpty else { return }
+            DispatchQueue.main.async {
+                UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+            }
+        }
         .onAppear { if text.isEmpty { text = Self.format(value) } }
         .onChange(of: text) { _, new in
             // Text written by the app may be rounded: never read it back, or 29.96 mL would become 30.

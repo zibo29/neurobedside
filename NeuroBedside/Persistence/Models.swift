@@ -78,7 +78,7 @@ enum LocalStore {
         guard let data = try? JSONEncoder().encode(payload) else { return }
         let version = ModuleRegistry.modules.first { $0.id == module }?.payloadVersion ?? 1
         let record = AssessmentRecord(module: module, payloadVersion: version, payload: data,
-                                      summary: summary, examiner: examiner, patient: patient)
+                                      summary: summary, examiner: examiner.trimmingCharacters(in: .whitespacesAndNewlines), patient: patient)
         context.insert(record)   // inverse relationship adds it to patient.assessments
         try? context.save()
     }

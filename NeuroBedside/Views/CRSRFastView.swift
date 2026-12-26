@@ -764,6 +764,8 @@ struct ExaminerInline: View {
     @AppStorage("lastExaminer") private var examiner = ""
     var body: some View {
         TextField("Examiner initials (optional)", text: $examiner).textFieldStyle(.roundedBorder)
+            // A stored space would hide the placeholder.
+            .onAppear { if examiner.allSatisfy(\.isWhitespace) { examiner = "" } }
     }
 }
 

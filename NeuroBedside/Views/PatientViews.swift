@@ -255,8 +255,9 @@ private struct MenuTile: View {
                 .lineLimit(3).minimumScaleFactor(0.85)
         }
         .multilineTextAlignment(.center)
-        .padding(12)
-        .frame(maxWidth: .infinity, minHeight: large ? 180 : 150)
+        .padding(.horizontal, 12).padding(.vertical, 16)
+        // Top alignment keeps pictograms and titles level when one title takes two lines.
+        .frame(maxWidth: .infinity, minHeight: large ? 180 : 150, maxHeight: .infinity, alignment: .top)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
         .contentShape(RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .combine)

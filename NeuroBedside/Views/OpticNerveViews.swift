@@ -74,10 +74,10 @@ struct OpticNerveDrawing: View {
             context.fill(nerve, with: .color(.secondary.opacity(0.45)))
 
             let globe = Path(ellipseIn: CGRect(x: mid - 27 * u, y: 2 * u, width: 54 * u, height: (retina - 2) * u))
-            context.fill(globe, with: .color(Color(.systemBackground)))
-            context.stroke(globe, with: .color(.primary), lineWidth: 2)
+            context.fill(globe, with: .color(Color(white: 0.96)))
+            context.stroke(globe, with: .color(Color(white: 0.5)), lineWidth: 2)
             let lens = Path(ellipseIn: CGRect(x: mid - 10 * u, y: 5 * u, width: 20 * u, height: 8 * u))
-            context.stroke(lens, with: .color(.secondary), lineWidth: 1.5)
+            context.stroke(lens, with: .color(Color(white: 0.5)), lineWidth: 1.5)
 
             // Width at 3 mm
             var bar = Path()
