@@ -139,3 +139,5 @@ ask ASIA before any commercial or public release. Source PDFs stay in the git-ig
 | aspide2020 | Aspide R et al. The CLOSED protocol. Neurocrit Care 2020;32(1):327-332. doi 10.1007/s12028-019-00853-x | verified: abstract |
 | bartels2024 | Bartels E. EFSUMB Course Book, 3rd ed., chapter 42 (2024 update) | partially verified: read online |
 | fda2023 | FDA guidance on diagnostic ultrasound systems and transducers, 2023 | partially verified: ophthalmic limits read |
+| connolly2018 | Connolly F et al. Arteriovenous index, vasospasm after SAH. J Neurosurg 2018;129(5):1136-1142. doi 10.3171/2017.5.JNS17232 | verified: abstract |
+| oertel2005 | Oertel M et al. Posttraumatic vasospasm. J Neurosurg 2005;103(5):812-824. doi 10.3171/jns.2005.103.5.0812 | verified: abstract |

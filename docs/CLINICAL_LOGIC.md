@@ -247,3 +247,6 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - Build 22: nICP and optic nerve sheath are two separate pages (Dave). The combined result is at the end of the optic nerve page.
 - nICP formula: the 14 stays inside the bracket, MAP − (MAP × EDV / mean + 14). B-ICONIC 2025 appears to print it with +14 outside, which would read 28 mmHg higher; nCPP = MAP × EDV / mean + 14 is given by Siró 2026. **Confirmed by Dave on 2026-12-26.**
 - Build 23: Czosnyka 1998 read in full (supplied by Dave). P. 804 prints eCPP = ABPm × FVd / FVm + 14 and eICP = ABPm × (1 − FVd / FVm) − 14, the same calculation as the app.
+- Build 25, three chapters supplied by Dave (TCCD, post-traumatic vasospasm, autoregulation) compared with the app: vasospasm grades, colours and the 100 Hz filter agree.
+  Added as guide text only: arteriovenous index (Connolly 2018), timing after head injury (Oertel 2005; daily repetition is the chapter's advice), 60° limit for angle
+  correction. Not added: posterior spasm index > 2.5 of Oertel (Sviri kept), hypoperfusion pattern quoted from Ziegler 2017 (mean < 35 cm/s, PI > 1.4; paper not checked), autoregulation tests.

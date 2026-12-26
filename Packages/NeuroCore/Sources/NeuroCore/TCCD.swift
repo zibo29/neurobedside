@@ -502,15 +502,17 @@ extension TCCD {
             tr("Basilar: vasospasm above 70 cm/s with ratio above 2; moderate above 85 with ratio above 2.5; severe above 85 with ratio above 3."),
             tr("ACA: suspect vasospasm above 120 cm/s, with a rise of 50% or 50 cm/s from baseline, or with an ACA / neck ICA ratio above 4 (Sloan). PCA: above 110 cm/s."),
             tr("High velocity with a low ratio: hyperaemia."),
+            tr("If the neck carotid cannot be measured: arteriovenous index = MCA mean / mean of the basal vein of Rosenthal, through the same temporal window. Above 10 suggests vasospasm (Connolly 2018, subarachnoid haemorrhage)."),
             tr("MCA: a rise of more than 50 cm/s or 25% in 24 h is a warning sign even below the cut-offs.")
         ],
         pitfalls: [
             tr("The trend counts more than a single value: repeat at the same depth, same side, similar blood pressure and PaCO2."),
             tr("A normal study does not exclude vasospasm of the distal branches. For ACA and PCA the test is less accurate and the app gives no grade."),
+            tr("After head injury vasospasm often starts on day 2 (Oertel 2005): begin the measurements on day 1 and repeat them every day in the first week."),
             tr("High velocities without clinical signs call for closer monitoring, not automatic treatment."),
             tr("Sources differ on the grades: some call 120–159 cm/s mild, others grade the ratio 3–4.5, 4.5–6 and above 6.")
         ],
-        referenceIDs: ["lindegaard1989", "sviri2006", "soustiel2002", "schiro2022", "ibccSono", "nicu2025", "sonic2025"])
+        referenceIDs: ["lindegaard1989", "sviri2006", "soustiel2002", "connolly2018", "oertel2005", "schiro2022", "ibccSono", "nicu2025", "sonic2025"])
 
     public static let pressureGuide = HelpGuide(
         howToElicit: [
@@ -569,6 +571,7 @@ extension TCCD {
             tr("The map is a simplified drawing: variants of the circle of Willis are common."),
             tr("Normal velocities are without angle correction. They fall with age and rise with PaCO2, anaemia and blood pressure."),
             tr("Healthy young adults can have an MCA mean just above 80 cm/s; over 60 years about 60 cm/s is expected."),
+            tr("Angle correction: leave it off, because the normal values are uncorrected. If you use it, only with a clear stretch of vessel and never above 60°."),
             tr("If no window is found on one side, try the other.")
         ],
         referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025", "bartels2024", "fda2023"])
@@ -600,6 +603,14 @@ public enum TCCDReferences {
         id: "soustiel2002",
         citation: "Soustiel JF, Shik V, Shreiber R, Tavor Y, Goldsher D. Basilar vasospasm diagnosis: investigation of a modified \"Lindegaard Index\". Stroke. 2002;33(1):72-77.",
         doi: "10.1161/hs0102.100484", status: .verified, note: "Abstract read. Extracranial vertebral artery at 45–55 mm, mean of the two sides.")
+    public static let connolly2018 = Reference(
+        id: "connolly2018",
+        citation: "Connolly F, Schreiber SJ, Leithner C, Bohner G, Vajkoczy P, Valdueza JM. Assessment of intracranial venous blood flow after subarachnoid hemorrhage: a new approach to diagnose vasospasm with transcranial color-coded duplex sonography. J Neurosurg. 2018;129(5):1136-1142.",
+        doi: "10.3171/2017.5.JNS17232", status: .verified, note: pubmed)
+    public static let oertel2005 = Reference(
+        id: "oertel2005",
+        citation: "Oertel M, Boscardin WJ, Obrist WD, et al. Posttraumatic vasospasm: the epidemiology, severity, and time course of an underestimated phenomenon: a prospective study performed in 299 patients. J Neurosurg. 2005;103(5):812-824.",
+        doi: "10.3171/jns.2005.103.5.0812", status: .verified, note: pubmed)
     public static let robba2025 = Reference(
         id: "robba2025",
         citation: "Robba C, Picetti E, Vásquez-García S, et al. The Brussels consensus for non-invasive ICP monitoring when invasive systems are not available in the care of TBI patients (B-ICONIC). Intensive Care Med. 2025;51(1):4-20.",
@@ -674,5 +685,5 @@ public enum TCCDReferences {
         status: .partiallyVerified, note: "Table and section on ophthalmic use read: MI 0.23 or less, TI 1 or less.")
     public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
                              czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025,
-                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023]
+                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005]
 }
