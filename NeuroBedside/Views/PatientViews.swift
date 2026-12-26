@@ -201,7 +201,7 @@ struct PatientDetailView: View {
         }
     }
 
-    private func submenu<Tiles: View>(_ title: String, @ViewBuilder tiles: () -> Tiles) -> some View {
+    private func submenu<Tiles: View>(_ title: String, @ViewBuilder tiles: @escaping () -> Tiles) -> some View {
         ScrollView { MenuGrid(content: tiles).padding() }
             .oledBackground()
             .navigationTitle(title)
