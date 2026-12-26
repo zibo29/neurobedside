@@ -184,7 +184,7 @@ struct TCCDView: View {
                 Label("Depth \(d.lowerBound)–\(d.upperBound) mm", systemImage: "ruler").font(.callout)
             }
             if let n = v.normalMean {
-                Label("Normal mean velocity \(n.lowerBound)–\(n.upperBound) cm/s", systemImage: "speedometer").font(.callout)
+                Label("Normal mean velocity < \(n.upperBound) cm/s", systemImage: "speedometer").font(.callout)
             }
             Text(v.hint).font(.callout).foregroundStyle(.secondary)
             Divider()
@@ -195,9 +195,9 @@ struct TCCDView: View {
                     if let pi = payload[site].pulsatilityIndex { result("PI", pi.formatted(.number.precision(.fractionLength(2)))) }
                 }
                 switch TCCD.level(mean, in: v) {
-                case .low?: verdict("Below the normal range", "arrow.down.circle.fill", .orange)
-                case .normal?: verdict("Within the normal range", "checkmark.circle.fill", .green)
-                case .high?: verdict("Above the normal range", "arrow.up.circle.fill", .orange)
+                case .low?: verdict("Below the usual range", "arrow.down.circle.fill", .orange)
+                case .normal?: verdict("Within the normal limits", "checkmark.circle.fill", .green)
+                case .high?: verdict("Above the normal limit", "arrow.up.circle.fill", .orange)
                 case nil: EmptyView()
                 }
             }

@@ -97,29 +97,30 @@ public enum TCCD {
         /// Depth from the vessel's own side, mm.
         public var depth: ClosedRange<Int>? {
             switch self {
-            case .mca: return 30...67
-            case .aca: return 60...80
-            case .pcaP1, .pcaP2: return 55...80
+            case .mca: return 40...65
+            case .aca: return 60...75
+            case .pcaP1, .pcaP2: return 60...65
             case .icaTerminal: return 60...67
-            case .icaSiphon: return 60...80
-            case .ophthalmic: return 40...60
-            case .vaV4: return 45...75
+            case .icaSiphon: return 60...65
+            case .ophthalmic: return 50...60
+            case .vaV4: return 45...80
             case .vaV3: return 45...55
-            case .basilar: return 70...120
+            case .basilar: return 80...100
             case .icaNeck: return 40...60
             case .mcaM2, .acaA2: return nil
             }
         }
-        /// Normal adult mean velocity, cm/s, without angle correction.
-        public var normalMean: ClosedRange<Int>? {
+        /// Normal adult mean velocity, cm/s: at least the lower value and below the upper one.
+        /// Upper limits: NICU 2025 table (vol. 1 p. 36), except the ophthalmic artery (Schiro 2022). Lower values: Schiro 2022, Siró 2026.
+        public var normalMean: Range<Int>? {
             switch self {
-            case .mca: return 46...86
-            case .aca: return 41...76
-            case .pcaP1, .pcaP2: return 33...64
-            case .icaSiphon: return 37...57
-            case .ophthalmic: return 16...26
-            case .vaV4: return 27...55
-            case .basilar: return 30...57
+            case .mca: return 46..<80
+            case .aca: return 41..<80
+            case .pcaP1, .pcaP2: return 33..<60
+            case .icaSiphon: return 37..<70
+            case .ophthalmic: return 16..<27
+            case .vaV4: return 27..<50
+            case .basilar: return 30..<60
             case .mcaM2, .acaA2, .icaTerminal, .vaV3, .icaNeck: return nil
             }
         }
@@ -203,7 +204,7 @@ public enum TCCD {
     public static func level(_ mean: Double, in vessel: Vessel) -> Level? {
         guard let r = vessel.normalMean else { return nil }
         let m = mean.rounded()
-        return m < Double(r.lowerBound) ? .low : m > Double(r.upperBound) ? .high : .normal
+        return m < Double(r.lowerBound) ? .low : m >= Double(r.upperBound) ? .high : .normal
     }
 
     // MARK: Vasospasm
@@ -523,6 +524,7 @@ extension TCCD {
         whatCounts: [
             tr("Red: flow toward the probe. Blue: flow away from the probe. Check that the colour scale on the machine is not inverted."),
             tr("Through the opposite temporal window the colours invert."),
+            tr("Children: higher upper limits. MCA < 170, ACA < 150, siphon < 130, PCA and basilar < 100, vertebral < 80 cm/s. The app judges adult values only."),
             tr("Grey: segments not studied from that window. M3, A3 and P3 are drawn only for orientation.")
         ],
         pitfalls: [
@@ -538,7 +540,7 @@ public enum TCCDReferences {
     public static let siro2026 = Reference(
         id: "siro2026",
         citation: "Siró P, Fülesdi Z, Molnár C, Almási R, Csiba L, Fülesdi B. Point-of-care transcranial Doppler sonography at the intensive care unit: a practical review of the fundamentals. J Clin Med. 2026;15(4):1630.",
-        doi: "10.3390/jcm15041630", status: .verified, note: "Full text read. Depths and siphon velocity.")
+        doi: "10.3390/jcm15041630", status: .verified, note: "Full text read. Terminal carotid depth and lower value for the siphon.")
     public static let schiro2022 = Reference(
         id: "schiro2022",
         citation: "Schiro B, Hasan M, Bryce Y, Peña C. Intracranial and extracranial evaluation. Tech Vasc Interv Radiol. 2022;25(4):100862.",

@@ -557,13 +557,13 @@
 "Away from the probe" = "In allontanamento";
 "Seen through the opposite window: deeper than the midline." = "Vista dalla finestra opposta: più profonda della linea mediana.";
 "Depth %lld–%lld mm" = "Profondità %lld–%lld mm";
-"Normal mean velocity %lld–%lld cm/s" = "Velocità media normale %lld–%lld cm/s";
+"Normal mean velocity < %lld cm/s" = "Velocità media normale < %lld cm/s";
 "Mean" = "Media";
 "cm/s" = "cm/s";
 "PI" = "PI";
-"Below the normal range" = "Sotto i valori normali";
-"Within the normal range" = "Nei valori normali";
-"Above the normal range" = "Sopra i valori normali";
+"Below the usual range" = "Sotto i valori abituali";
+"Within the normal limits" = "Entro i limiti normali";
+"Above the normal limit" = "Sopra il limite normale";
 "Systolic peak (PSV)" = "Picco sistolico (PSV)";
 "End diastole (EDV)" = "Telediastole (EDV)";
 "Check the values: the mean must be between diastole and systolic peak." = "Controlla i valori: la media deve essere tra la diastolica e il picco sistolico.";

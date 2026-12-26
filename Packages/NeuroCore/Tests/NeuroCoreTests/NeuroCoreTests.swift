@@ -849,6 +849,16 @@ final class TCCDTests: XCTestCase {
         XCTAssertNil(M(psv: 0, edv: 0).mean)
     }
 
+    func testNormalVelocities() {
+        XCTAssertEqual(TCCD.level(79, in: .mca), .normal)
+        XCTAssertEqual(TCCD.level(80, in: .mca), .high)
+        XCTAssertEqual(TCCD.level(30, in: .mca), .low)
+        XCTAssertEqual(TCCD.level(60, in: .basilar), .high)
+        XCTAssertEqual(TCCD.level(49, in: .vaV4), .normal)
+        XCTAssertEqual(TCCD.level(50, in: .vaV4), .high)
+        XCTAssertNil(TCCD.level(50, in: .icaNeck))
+    }
+
     func testMCASpasm() {
         XCTAssertEqual(TCCD.mcaSpasm(mean: 119, ratio: 2), .unlikely)
         XCTAssertEqual(TCCD.mcaSpasm(mean: 110, ratio: 4), .ratioOnly)

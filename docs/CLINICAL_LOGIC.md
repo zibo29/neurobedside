@@ -200,11 +200,13 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   Contralateral A2 and terminal ICA are not coloured: no source gives a direction. Orbital: ophthalmic red; siphon red then blue (it curves; NICU
   2025 p. 40 only says "away" at 5–6 cm, the change along the bend is standard teaching, **to be confirmed**). Suboccipital: V3 red, V4 and basilar blue.
   Submandibular: ICA blue. M3, A3, P3 and the communicating arteries are drawn for orientation only (Dave asked for simple M/A/P segments with labels).
-- **Normal mean velocities**: Schiro 2022 (no angle correction); siphon from Siró 2026 (mean ± 1 SD). Depths: Siró 2026, except V4 and basilar (Schiro),
-  V3 (Soustiel 2002), neck ICA (Show Me The POCUS). Terminal ICA has no verdict because sources differ (39 ± 9 vs about 49 cm/s).
+- **Normal mean velocities and depths** (build 15): table "Criteria for Normal TCD", NICU 2025 vol. 1 p. 36, supplied by Dave: MCA < 80, ACA < 80,
+  siphon < 70, PCA < 60, basilar < 60, V4 < 50 cm/s (strictly below). The table has no lower limit, so "below the usual range" uses the lower values of
+  Schiro 2022 and Siró 2026 (siphon). It gives no velocity for the ophthalmic artery: Schiro 2022 (16–26). Children: upper limits quoted in the guide, not judged.
+  Not in the table: terminal ICA depth (Siró 2026), V3 (Soustiel 2002), neck ICA (Show Me The POCUS). Terminal ICA has no verdict because sources differ.
 - **Mean and PI**: mean = (PSV + 2 × EDV) / 3 unless the machine mean is typed; PI = (PSV − EDV) / mean.
 - **MCA vasospasm**: < 120 below range; ≥ 120 needs the Lindegaard ratio; ratio < 3 hyperaemia; ≥ 3 graded by velocity (120 / 150 / 200, Schiro and IBCC);
-  ratio > 6 severe at any velocity ≥ 120 (NICU 2025 vol. 2 p. 74). Ratio ≥ 3 with velocity < 120 shows "repeat soon" (app rule, not from a source).
+  ratio > 6 severe at any velocity ≥ 120 (NICU 2025 vol. 2 p. 74). The grading table in vol. 1 p. 37 gives the same bands for MCA and basilar. Ratio ≥ 3 with velocity < 120 shows "repeat soon" (app rule, not from a source).
 - **Basilar (Sviri 2006)**: ratio = basilar / extracranial vertebral, average of the two sides (Soustiel 2002). > 70 cm/s and > 2; > 85 and > 2.5; > 85 and > 3.
 - **nICP**: MAP − (MAP × EDV / mean + 14) (Czosnyka 1998). < 20 unlikely, 20–22 borderline, > 22 suspected (B-ICONIC 2025, TBI only). PI > 1.2 raised; > 1.3 with
   EDV < 20 cm/s low flow. Each side is shown separately; the PI formula for ICP (10.93 × PI − 1.28) is not used because of its wide error.

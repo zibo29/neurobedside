@@ -896,3 +896,4 @@
 "If no window is found on one side, try the other." = "Se da un lato la finestra non si trova, provare dall'altro.";
 "Circle of Willis, vasospasm, nICP, circulatory arrest" = "Poligono di Willis, vasospasmo, nICP, arresto di circolo";
 "Transcranial Doppler" = "Doppler transcranico";
+"Children: higher upper limits. MCA < 170, ACA < 150, siphon < 130, PCA and basilar < 100, vertebral < 80 cm/s. The app judges adult values only." = "Bambini: limiti superiori più alti. ACM < 170, ACA < 150, sifone < 130, ACP e basilare < 100, vertebrale < 80 cm/s. L'app valuta solo i valori dell'adulto.";
