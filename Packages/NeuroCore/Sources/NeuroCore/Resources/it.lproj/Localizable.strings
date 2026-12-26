@@ -858,9 +858,7 @@
 "MCA: 120–149 cm/s mild, 150–199 moderate, 200 or more severe, only if the Lindegaard ratio is 3 or more. A ratio above 6 is severe." = "ACM: 120–149 cm/s lieve, 150–199 moderato, da 200 severo, solo con indice di Lindegaard di almeno 3. Un indice sopra 6 è severo.";
 "Basilar: vasospasm above 70 cm/s with ratio above 2; moderate above 85 with ratio above 2.5; severe above 85 with ratio above 3." = "Basilare: vasospasmo sopra 70 cm/s con indice sopra 2; moderato sopra 85 con indice sopra 2,5; severo sopra 85 con indice sopra 3.";
 "High velocity with a low ratio: hyperaemia." = "Velocità alta con indice basso: iperemia.";
-"A rise of more than 50 cm/s in 24 h is a warning sign even below the cut-offs." = "Un aumento di oltre 50 cm/s in 24 h è un segnale d'allarme anche sotto le soglie.";
 "The trend counts more than a single value: repeat at the same depth, same side, similar blood pressure and PaCO2." = "L'andamento conta più del singolo valore: ripetere alla stessa profondità, sullo stesso lato, con pressione e PaCO2 simili.";
-"A normal study does not exclude vasospasm of the distal branches. ACA and PCA have no reliable cut-offs." = "Un esame normale non esclude il vasospasmo dei rami distali. Per ACA e ACP non esistono soglie affidabili.";
 "High velocities without clinical signs call for closer monitoring, not automatic treatment." = "Velocità alte senza segni clinici richiedono un monitoraggio più stretto, non un trattamento automatico.";
 "Sources differ on the grades: some call 120–159 cm/s mild, others grade the ratio 3–4.5, 4.5–6 and above 6." = "Le fonti differiscono sui gradi: alcune considerano lieve 120–159 cm/s, altre dividono l'indice in 3–4,5, 4,5–6 e oltre 6.";
 "Measure PSV and EDV of the MCA on both sides and read the invasive MAP at the same moment." = "Misurare PSV ed EDV dell'ACM sui due lati e leggere nello stesso momento la PAM invasiva.";
@@ -907,3 +905,8 @@
 "ICH score, 0–6" = "ICH score, 0–6";
 "Modified Fisher scale, 0–4" = "Scala di Fisher modificata, 0–4";
 "ASIA / ISNCSCI: levels and AIS A–E" = "ASIA / ISNCSCI: livelli e AIS A–E";
+"A normal study does not exclude vasospasm of the distal branches. For ACA and PCA the test is less accurate and the app gives no grade." = "Un esame normale non esclude il vasospasmo dei rami distali. Per ACA e ACP l'esame è meno accurato e l'app non assegna un grado.";
+"ACA: suspect vasospasm above 120 cm/s, with a rise of 50% or 50 cm/s from baseline, or with an ACA / neck ICA ratio above 4 (Sloan). PCA: above 110 cm/s." = "ACA: sospettare un vasospasmo sopra 120 cm/s, con un aumento del 50% o di 50 cm/s rispetto al basale, oppure con un rapporto ACA / ACI nel collo sopra 4 (Sloan). ACP: sopra 110 cm/s.";
+"MCA: a rise of more than 50 cm/s or 25% in 24 h is a warning sign even below the cut-offs." = "ACM: un aumento di oltre 50 cm/s o del 25% in 24 h è un segnale d'allarme anche sotto le soglie.";
+"The estimate tends to run a few mmHg high in some studies and low in others: use it to exclude high ICP, not to measure it." = "In alcuni studi la stima risulta più alta di qualche mmHg, in altri più bassa: usarla per escludere una PIC elevata, non per misurarla.";
+"Healthy young adults can have an MCA mean just above 80 cm/s; over 60 years about 60 cm/s is expected." = "Un giovane adulto sano può avere una media dell'ACM di poco sopra 80 cm/s; oltre i 60 anni ci si attende circa 60 cm/s.";

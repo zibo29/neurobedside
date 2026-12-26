@@ -131,3 +131,4 @@ ask ASIA before any commercial or public release. Source PDFs stay in the git-ig
 | pocusTCD | Show Me The POCUS. Transcranial Doppler. showmethepocus.com/transcranial-doppler (accessed 2026-12-26). | partially verified: Secondary source, read online. |
 | nicu2025 | NICU 2025 course notes, sessions 7 and 8 (Sarwal A): transcranial Doppler and brain ultrasound, basics and advanced; pathologies volume (subarachnoid haemorrhage, brain death). | partially verified: Course notes supplied by Dave, read in full for these chapters. Unpublished. |
 | grittiTCCD | Gritti P. TCCD, chapter from the Neuro Masterclass lecture. | partially verified: Course material supplied by Dave. Colours of the contralateral arteries, M2 and P1/P2. Unpublished. |
+| sonic2025 | SoNIC 2025 course slides: Del Sette, Sassos, Non-invasive ICP (supplied by Dave, unpublished) | partially verified |

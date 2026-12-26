@@ -216,3 +216,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - Build 16: a typed mean is used for the ratios even if older PSV/EDV do not match it (PI and nICP then need matching values). Values outside a plausible
   range are flagged and not judged (velocity > 500 cm/s, systolic 40–300, diastolic 20–200, MAP 20–250 mmHg: app limits for typing errors, not clinical).
   Midline shift also shows the direction: away from the side with the longer distance. The section "Pathologies" is named by disease; Stroke opens a submenu.
+- Build 18, SoNIC 2025 slides (Del Sette, Sassos, Non-invasive ICP) compared with the app: MCA and basilar grades, nICP formula and band, PI limits and the
+  bidirectional siphon agree. Differences: MCA depth 30–60 mm (Del Sette) vs 40–65 (NICU 2025, kept); healthy adults of 20–40 years reach 81 cm/s in the MCA
+  (stated in the guide, limit kept at 80). ACA and PCA criteria and the 24 h rise are given in the guide only, not calculated. nICP bias: about +6 mmHg in
+  IMPRESSIT 2017 (as quoted on the slides), −3.3 mmHg in IMPRESSIT-2 2022. No source yet for contralateral M2 and P2.

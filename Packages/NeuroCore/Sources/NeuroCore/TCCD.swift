@@ -489,16 +489,17 @@ extension TCCD {
         whatCounts: [
             tr("MCA: 120–149 cm/s mild, 150–199 moderate, 200 or more severe, only if the Lindegaard ratio is 3 or more. A ratio above 6 is severe."),
             tr("Basilar: vasospasm above 70 cm/s with ratio above 2; moderate above 85 with ratio above 2.5; severe above 85 with ratio above 3."),
+            tr("ACA: suspect vasospasm above 120 cm/s, with a rise of 50% or 50 cm/s from baseline, or with an ACA / neck ICA ratio above 4 (Sloan). PCA: above 110 cm/s."),
             tr("High velocity with a low ratio: hyperaemia."),
-            tr("A rise of more than 50 cm/s in 24 h is a warning sign even below the cut-offs.")
+            tr("MCA: a rise of more than 50 cm/s or 25% in 24 h is a warning sign even below the cut-offs.")
         ],
         pitfalls: [
             tr("The trend counts more than a single value: repeat at the same depth, same side, similar blood pressure and PaCO2."),
-            tr("A normal study does not exclude vasospasm of the distal branches. ACA and PCA have no reliable cut-offs."),
+            tr("A normal study does not exclude vasospasm of the distal branches. For ACA and PCA the test is less accurate and the app gives no grade."),
             tr("High velocities without clinical signs call for closer monitoring, not automatic treatment."),
             tr("Sources differ on the grades: some call 120–159 cm/s mild, others grade the ratio 3–4.5, 4.5–6 and above 6.")
         ],
-        referenceIDs: ["lindegaard1989", "sviri2006", "soustiel2002", "schiro2022", "ibccSono", "nicu2025"])
+        referenceIDs: ["lindegaard1989", "sviri2006", "soustiel2002", "schiro2022", "ibccSono", "nicu2025", "sonic2025"])
 
     public static let pressureGuide = HelpGuide(
         howToElicit: [
@@ -516,11 +517,12 @@ extension TCCD {
         ],
         pitfalls: [
             tr("It is an estimate, useful mainly to exclude high ICP. It does not replace invasive monitoring when this is indicated and available."),
+            tr("The estimate tends to run a few mmHg high in some studies and low in others: use it to exclude high ICP, not to measure it."),
             tr("PaCO2, blood pressure and heart rate change the pulsatility index: check that ventilation is stable."),
             tr("B-ICONIC looks for at least two abnormal signs among nICP, pulsatility, optic nerve sheath and pupillometry."),
             tr("Do not use it with non-pulsatile flow (V-A ECMO, LVAD). A previous craniectomy changes the measurements.")
         ],
-        referenceIDs: ["robba2025", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025"])
+        referenceIDs: ["robba2025", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025", "sonic2025"])
 
     public static let arrestGuide = HelpGuide(
         howToElicit: [
@@ -555,9 +557,10 @@ extension TCCD {
         pitfalls: [
             tr("The map is a simplified drawing: variants of the circle of Willis are common."),
             tr("Normal velocities are without angle correction. They fall with age and rise with PaCO2, anaemia and blood pressure."),
+            tr("Healthy young adults can have an MCA mean just above 80 cm/s; over 60 years about 60 cm/s is expected."),
             tr("If no window is found on one side, try the other.")
         ],
-        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD"])
+        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025"])
 }
 
 public enum TCCDReferences {
@@ -626,6 +629,10 @@ public enum TCCDReferences {
         id: "grittiTCCD",
         citation: "Gritti P. TCCD, chapter from the Neuro Masterclass lecture.",
         status: .partiallyVerified, note: "Course material supplied by Dave. Colours of the contralateral arteries, M2 and P1/P2. Unpublished.")
+    public static let sonic2025 = Reference(
+        id: "sonic2025",
+        citation: "SoNIC 2025 course slides: Del Sette (transcranial Doppler technique and normal values), Sassos (vasospasm), Non-invasive ICP.",
+        status: .partiallyVerified, note: "Course slides supplied by Dave, read slide by slide. Unpublished; the papers they quote were not checked one by one.")
     public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
-                             czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD]
+                             czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025]
 }
