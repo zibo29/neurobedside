@@ -68,7 +68,7 @@ struct TCCDView: View {
     }
 
     enum Quantity: Hashable { case psv, edv, mean }
-    enum Field: Hashable { case site(TCCD.Site, Quantity), map, midlineRight, midlineLeft }
+    enum Field: Hashable { case site(TCCD.Site, Quantity), sheath(TCCD.Side), map, midlineRight, midlineLeft }
     @FocusState private var focus: Field?
 
     var body: some View {
@@ -91,6 +91,7 @@ struct TCCDView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { if focus == nil { stepBar } }
         .oledBackground()
+        .onAppear(perform: loadSheathBaseline)
         .navigationTitle(Text(verbatim: "TCCD"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -105,6 +106,13 @@ struct TCCDView: View {
                 Button("Done") { focus = nil }
             }
         }
+    }
+
+    /// The first saved value of each eye is the baseline for this patient.
+    private func loadSheathBaseline() {
+        let earlier = patient.sortedAssessments.reversed().filter { $0.module == .tccd }.compactMap { $0.decode(TCCDPayload.self) }
+        payload.sheathBaselineRight = earlier.lazy.compactMap(\.sheathRight).first
+        payload.sheathBaselineLeft = earlier.lazy.compactMap(\.sheathLeft).first
     }
 
     private func save() {
@@ -127,13 +135,19 @@ struct TCCDView: View {
             chip(.vasospasm, payload.worstSpasm.map { w in
                 w.ratio.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "\(Int(w.mean.rounded()))"
             }, payload.worstSpasm?.finding.tint)
-            chip(.pressure, payload.worstPressure.map { "\(Int($0.icp.rounded()))" }, payload.worstPressure?.suspicion.tint)
+            chip(.pressure, pressureChip, payload.icpScreen == .incomplete ? nil : payload.icpScreen.tint)
             chip(.arrest, "\(payload.arrest.count)/\(TCCD.ArrestSite.allCases.count)", payload.arrest.isEmpty ? nil : payload.arrestVerdict.tint)
         }
         .padding(.horizontal).padding(.vertical, 8)
         .background(BarSurface())
         .animation(.snappy, value: payload)
         .sensoryFeedback(.selection, trigger: page)
+    }
+
+    /// nICP when available, otherwise the wider optic nerve sheath in mm.
+    private var pressureChip: String? {
+        if let p = payload.worstPressure { return "\(Int(p.icp.rounded()))" }
+        return TCCD.Side.allCases.compactMap { payload.sheathValue($0) }.max().map { $0.formatted(.number.precision(.fractionLength(1))) }
     }
 
     private func chip(_ p: Page, _ value: String?, _ tint: Color?) -> some View {
@@ -219,6 +233,7 @@ struct TCCDView: View {
                 }
                 .bedsideCard()
             }
+            MachineSetupPanel(setup: TCCD.setup(window))
         }
         .sensoryFeedback(.selection, trigger: selected)
     }
@@ -361,6 +376,7 @@ struct TCCDView: View {
 
     private var pressurePage: some View {
         VStack(alignment: .leading, spacing: 14) {
+            opticNerveSection
             SectionHeader(title: "Non-invasive ICP", systemImage: "gauge.with.dots.needle.67percent")
             VStack(alignment: .leading, spacing: 10) {
                 NumberBoxRow(label: "Mean arterial pressure", unit: "mmHg", value: $payload.map,
@@ -380,7 +396,89 @@ struct TCCDView: View {
                 }
             }
             .bedsideCard(tint: payload.midlineShift.flatMap { $0 >= TCCD.significantShift ? .red : nil })
+            screenSection
         }
+    }
+
+    // MARK: Optic nerve
+
+    @ViewBuilder private var opticNerveSection: some View {
+        HStack {
+            SectionHeader(title: "Optic nerve sheath", systemImage: "eye.fill")
+            Spacer(minLength: 0)
+            InfoButton(title: String(localized: "Optic nerve sheath"), guide: TCCD.opticNerveGuide, howTitle: "How to measure",
+                       howIcon: "dot.radiowaves.left.and.right", criteriaTitle: "How to read it", label: "How to measure")
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        QuestionCard(title: "Skull-base fracture or eye injury?", systemImage: "bandage.fill", value: $payload.sheathNotUsable, yesIsGood: false)
+        if payload.sheathNotUsable == true {
+            Label("Do not measure the optic nerve in this patient.", systemImage: "nosign").font(.callout.weight(.semibold))
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) { ForEach(TCCD.Side.allCases) { eye($0) } }
+                NumberBoxRow(label: "Right eye", unit: "mm", value: $payload.sheathRight, field: Field.sheath(.right), focus: $focus)
+                NumberBoxRow(label: "Left eye", unit: "mm", value: $payload.sheathLeft, field: Field.sheath(.left), focus: $focus)
+                ForEach(TCCD.Side.allCases) { side in
+                    if payload.sheathValue(side) != nil && payload.sheath(side) == nil {
+                        Label("Check the values: they are outside the plausible range.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.callout).foregroundStyle(.orange)
+                    }
+                }
+                if let worst = payload.worstSheath { verdictText(worst.title, worst.systemImage, worst.tint) }
+            }
+            .bedsideCard(tint: payload.worstSheath?.tint)
+            MachineSetupPanel(setup: TCCD.opticNerveSetup)
+        }
+    }
+
+    private func eye(_ side: TCCD.Side) -> some View {
+        Button { focus = .sheath(side) } label: {
+            VStack(spacing: 4) {
+                OpticNerveDrawing(diameter: payload.sheath(side) == nil ? nil : payload.sheathValue(side),
+                                  tint: payload.sheath(side)?.tint ?? .accentColor)
+                    .aspectRatio(0.95, contentMode: .fit)
+                if let first = payload.sheathBaseline(side) {
+                    Text("First: \(first.formatted(.number.precision(.fractionLength(1)))) mm").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)      // the number boxes below carry the same information
+    }
+
+    // MARK: High ICP, all signs together
+
+    @ViewBuilder private var screenSection: some View {
+        let screen = payload.icpScreen
+        SectionHeader(title: "High ICP: signs together", systemImage: "flag.checkered")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) { ForEach(TCCD.ICPSign.allCases) { signTile($0) } }
+            Label(screen.title, systemImage: screen.systemImage).font(.title3.bold())
+                .foregroundStyle(OnFill(screen.tint))
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .background(screen.tint, in: RoundedRectangle(cornerRadius: Bedside.corner))
+            Label(screen.nextStep, systemImage: "arrow.turn.down.right").font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .bedsideCard(tint: screen == .incomplete ? nil : screen.tint)
+    }
+
+    private func signTile(_ sign: TCCD.ICPSign) -> some View {
+        let state = payload.state(sign)
+        return VStack(spacing: 4) {
+            Image(systemName: state.systemImage).font(.title3).frame(height: 24)
+            Text(sign.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .foregroundStyle(OnFill(state?.tint))
+        .background(state?.tint ?? Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: sign.title))
+        .accessibilityValue(state.spoken)
     }
 
     private func pressureCard(_ side: TCCD.Side) -> some View {

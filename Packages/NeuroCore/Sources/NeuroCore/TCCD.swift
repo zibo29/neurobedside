@@ -29,8 +29,8 @@ public enum TCCD {
         public var hasSide: Bool { self != .suboccipital }
         public var probePosition: String {
             switch self {
-            case .temporal: return tr("Above the cheekbone, between the outer corner of the eye and the ear, marker toward the eye (cardiac preset: toward the occiput). Depth 12–15 cm. Landmark: the butterfly-shaped midbrain.")
-            case .orbital: return tr("On the closed eyelid, with gel and without pressing. Output power below 10% to protect the retina.")
+            case .temporal: return tr("Above the cheekbone, between the outer corner of the eye and the ear, marker toward the eye (cardiac preset: toward the occiput). Landmark: the butterfly-shaped midbrain.")
+            case .orbital: return tr("On the closed eyelid, with gel and without pressing. Reduce the output power first.")
             case .suboccipital: return tr("Below the occiput on the midline, neck flexed if allowed, beam toward the bridge of the nose. The vertebral arteries join in a Y to form the basilar.")
             case .submandibular: return tr("Below the angle of the jaw, same cardiac probe, beam upward. The internal carotid has a low-resistance flow and no branches in the neck.")
             }
@@ -379,6 +379,13 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
     public var arrest: [String: TCCD.FlowPattern] = [:]
     public var windowProven: Bool?
     public var repeatedAfter30Min: Bool?
+    /// Optic nerve sheath diameter, mm, and the first value recorded for this patient.
+    public var sheathRight: Double?
+    public var sheathLeft: Double?
+    public var sheathBaselineRight: Double?
+    public var sheathBaselineLeft: Double?
+    /// Skull-base fracture or eye injury.
+    public var sheathNotUsable: Bool?
     public var notes = ""
     public init() {}
 
@@ -388,7 +395,7 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
     }
 
     public var isEmpty: Bool {
-        measurements.isEmpty && midlineShift == nil && arrest.isEmpty
+        measurements.isEmpty && midlineShift == nil && arrest.isEmpty && sheathRight == nil && sheathLeft == nil
     }
 
     // MARK: Vasospasm
@@ -470,6 +477,10 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
             if let sviri { s += trf(", Sviri %.1f", sviri) }
             parts.append(s)
         }
+        for side in TCCD.Side.allCases {
+            if let mm = sheathValue(side) { parts.append(trf(side == .right ? "Right optic nerve %.1f mm" : "Left optic nerve %.1f mm", mm)) }
+        }
+        if icpScreen != .incomplete { parts.append(icpScreen.title) }
         if let midlineShift { parts.append([trf("Midline shift %.1f mm", midlineShift), midlineShiftToward?.towardTitle].compactMap { $0 }.joined(separator: " ")) }
         if !arrest.isEmpty { parts.append(arrestVerdict.title) }
         if parts.isEmpty { return measurements.isEmpty ? tr("TCCD: no measurements") : trf("TCCD: %d vessels measured", measurements.count) }
@@ -519,10 +530,10 @@ extension TCCD {
             tr("It is an estimate, useful mainly to exclude high ICP. It does not replace invasive monitoring when this is indicated and available."),
             tr("The estimate tends to run a few mmHg high in some studies and low in others: use it to exclude high ICP, not to measure it."),
             tr("PaCO2, blood pressure and heart rate change the pulsatility index: check that ventilation is stable."),
-            tr("B-ICONIC looks for at least two abnormal signs among nICP, pulsatility, optic nerve sheath and pupillometry."),
+            tr("The overall result needs two abnormal signs among optic nerve, nICP and pulsatility. nICP and pulsatility come from the same Doppler trace, so the optic nerve adds more information. B-ICONIC also uses pupillometry (NPi below 3) and was written for head injury."),
             tr("Do not use it with non-pulsatile flow (V-A ECMO, LVAD). A previous craniectomy changes the measurements.")
         ],
-        referenceIDs: ["robba2025", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025", "sonic2025"])
+        referenceIDs: ["robba2025", "robba2026", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025", "sonic2025"])
 
     public static let arrestGuide = HelpGuide(
         howToElicit: [
@@ -560,7 +571,7 @@ extension TCCD {
             tr("Healthy young adults can have an MCA mean just above 80 cm/s; over 60 years about 60 cm/s is expected."),
             tr("If no window is found on one side, try the other.")
         ],
-        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025"])
+        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025", "bartels2024", "fda2023"])
 }
 
 public enum TCCDReferences {
@@ -633,6 +644,35 @@ public enum TCCDReferences {
         id: "sonic2025",
         citation: "SoNIC 2025 course slides: Del Sette (transcranial Doppler technique and normal values), Sassos (vasospasm), Non-invasive ICP.",
         status: .partiallyVerified, note: "Course slides supplied by Dave, read slide by slide. Unpublished; the papers they quote were not checked one by one.")
+    public static let hirzallah2024 = Reference(
+        id: "hirzallah2024",
+        citation: "Hirzallah MI, Lochner P, Hafeez MU, et al. Optic nerve sheath diameter point-of-care ultrasonography quality criteria checklist: an international consensus statement. Crit Care Med. 2024;52(10):1543-1556.",
+        doi: "10.1097/CCM.0000000000006345", status: .partiallyVerified, note: "Abstract read; the criteria were read in the SoNIC 2025 slides that reproduce the checklist.")
+    public static let robba2018 = Reference(
+        id: "robba2018",
+        citation: "Robba C, Santori G, Czosnyka M, et al. Optic nerve sheath diameter measured sonographically as non-invasive estimator of intracranial pressure: a systematic review and meta-analysis. Intensive Care Med. 2018;44(8):1284-1294.",
+        doi: "10.1007/s00134-018-5305-7", status: .verified, note: pubmed)
+    public static let robba2026 = Reference(
+        id: "robba2026",
+        citation: "Robba C, Picetti E, Bertuccio A, et al. Non-invasive ICP monitoring when invasive systems are available in the care of acute brain injured patients: a clinical approach. J Anesth Analg Crit Care. 2026;6(1):27.",
+        doi: "10.1186/s44158-026-00356-0", status: .verified, note: "Passages on optic nerve, Doppler and pulsatility read in the full text. Sheath at 5.9 mm: sensitivity and specificity 0.83.")
+    public static let melo2025 = Reference(
+        id: "melo2025",
+        citation: "Melo RH, Gioli-Pereira L, Machado FS, Robba C. Optic nerve sheath diameter sonography for the diagnosis of increased intracranial pressure in nontraumatic neurocritically ill patients. Neurocrit Care. 2025;43(2):659-670.",
+        doi: "10.1007/s12028-025-02249-6", status: .verified, note: pubmed)
+    public static let aspide2020 = Reference(
+        id: "aspide2020",
+        citation: "Aspide R, Bertolini G, Albini Riccioli L, et al. A proposal for a new protocol for sonographic assessment of the optic nerve sheath diameter: the CLOSED protocol. Neurocrit Care. 2020;32(1):327-332.",
+        doi: "10.1007/s12028-019-00853-x", status: .verified, note: pubmed)
+    public static let bartels2024 = Reference(
+        id: "bartels2024",
+        citation: "Bartels E. Transcranial colour-coded duplex sonography. EFSUMB Course Book, 3rd ed., chapter 42 (2024 update).",
+        status: .partiallyVerified, note: "Read online. Probe frequency, image depth, colour scale, angle correction. It asks for a 10–15 mm gate; the app shows 5–10 mm.")
+    public static let fda2023 = Reference(
+        id: "fda2023",
+        citation: "US Food and Drug Administration. Marketing clearance of diagnostic ultrasound systems and transducers: guidance. 2023.",
+        status: .partiallyVerified, note: "Table and section on ophthalmic use read: MI 0.23 or less, TI 1 or less.")
     public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
-                             czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025]
+                             czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025,
+                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023]
 }

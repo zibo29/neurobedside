@@ -600,3 +600,17 @@
 "Next: nICP" = "Avanti: nICP";
 "Next: flow arrest" = "Avanti: arresto di circolo";
 "Non-invasive ICP" = "PIC non invasiva";
+"Optic nerve sheath" = "Guaina del nervo ottico";
+"Skull-base fracture or eye injury?" = "Frattura della base cranica o lesione oculare?";
+"Do not measure the optic nerve in this patient." = "Non misurare il nervo ottico in questo paziente.";
+"Right eye" = "Occhio destro";
+"Left eye" = "Occhio sinistro";
+"First: %@ mm" = "Prima misura: %@ mm";
+"High ICP: signs together" = "PIC elevata: segni combinati";
+"Machine settings" = "Impostazioni ecografo";
+"Open" = "Aperto";
+"Closed" = "Chiuso";
+"Not measured" = "Non misurato";
+"Normal" = "Normale";
+"Borderline" = "Al limite";
+"Abnormal" = "Patologico";

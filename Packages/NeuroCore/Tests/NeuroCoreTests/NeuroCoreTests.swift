@@ -923,6 +923,51 @@ final class TCCDTests: XCTestCase {
         XCTAssertNil(p.midlineShiftToward)
     }
 
+    func testOpticNerveSheath() {
+        XCTAssertEqual(TCCD.sheath(4.9), .normal)
+        XCTAssertEqual(TCCD.sheath(5), .borderline)
+        XCTAssertEqual(TCCD.sheath(6), .borderline)
+        XCTAssertEqual(TCCD.sheath(6.1), .enlarged)
+        XCTAssertEqual(TCCD.sheath(5.6, baseline: 5.1), .widened)
+        XCTAssertEqual(TCCD.sheath(4.6, baseline: 4.2), .normal)
+        XCTAssertNil(TCCD.sheath(62))                                        // typing error
+        var p = TCCDPayload()
+        p.sheathRight = 4.5; p.sheathLeft = 6.4
+        XCTAssertFalse(p.isEmpty)
+        XCTAssertEqual(p.worstSheath, .enlarged)
+        XCTAssertEqual(p.state(.sheath), .abnormal)
+        p.sheathNotUsable = true
+        XCTAssertNil(p.state(.sheath))
+    }
+
+    func testICPScreen() {
+        var p = TCCDPayload()
+        XCTAssertEqual(p.icpScreen, .incomplete)
+        p.sheathRight = 4.5
+        XCTAssertEqual(p.icpScreen, .incomplete)                             // one sign alone never excludes
+        p.map = 90
+        p[.init(.mca, .right)] = M(psv: 100, edv: 45)                        // mean 63.3, nICP 12, PI 0.87
+        XCTAssertEqual(p.icpScreen, .unlikely)
+        p.midlineRight = 62; p.midlineLeft = 74                              // 6 mm shift
+        XCTAssertEqual(p.icpScreen, .uncertain)
+        p.midlineRight = nil
+        p.sheathRight = 6.4
+        XCTAssertEqual(p.icpScreen, .uncertain)                              // one abnormal sign
+        p[.init(.mca, .right)] = M(psv: 90, edv: 15)
+        XCTAssertEqual(p.state(.nicp), .abnormal)
+        XCTAssertEqual(p.state(.pulsatility), .abnormal)
+        XCTAssertEqual(p.icpScreen, .suspected)
+    }
+
+    func testMachineSettings() {
+        for w in TCCD.Window.allCases {
+            let s = TCCD.setup(w)
+            XCTAssertEqual(Set(s.settings.map(\.id)).count, s.settings.count)
+            XCTAssertEqual(s.crossesEye, w == .orbital)
+        }
+        XCTAssertTrue(TCCD.opticNerveSetup.crossesEye)
+    }
+
     func testWorstFindings() {
         var p = TCCDPayload()
         XCTAssertNil(p.worstSpasm)
@@ -961,7 +1006,7 @@ final class TCCDTests: XCTestCase {
         XCTAssertEqual(back, p)
         p[.init(.mca, .left)].psv = nil
         XCTAssertTrue(p.isEmpty)
-        for g in [TCCD.mapGuide, TCCD.vasospasmGuide, TCCD.pressureGuide, TCCD.arrestGuide] {
+        for g in [TCCD.mapGuide, TCCD.vasospasmGuide, TCCD.pressureGuide, TCCD.arrestGuide, TCCD.opticNerveGuide] {
             for id in g.referenceIDs { XCTAssertNotNil(Bibliography.reference(id), id) }
         }
     }

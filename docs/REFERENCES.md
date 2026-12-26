@@ -132,3 +132,10 @@ ask ASIA before any commercial or public release. Source PDFs stay in the git-ig
 | nicu2025 | NICU 2025 course notes, sessions 7 and 8 (Sarwal A): transcranial Doppler and brain ultrasound, basics and advanced; pathologies volume (subarachnoid haemorrhage, brain death). | partially verified: Course notes supplied by Dave, read in full for these chapters. Unpublished. |
 | grittiTCCD | Gritti P. TCCD, chapter from the Neuro Masterclass lecture. | partially verified: Course material supplied by Dave. Colours of the contralateral arteries, M2 and P1/P2. Unpublished. |
 | sonic2025 | SoNIC 2025 course slides: Del Sette, Sassos, Non-invasive ICP (supplied by Dave, unpublished) | partially verified |
+| hirzallah2024 | Hirzallah MI et al. ONSD POCUS quality criteria checklist. Crit Care Med 2024;52(10):1543-1556. doi 10.1097/CCM.0000000000006345 | partially verified: abstract read, criteria read in the SoNIC slides |
+| robba2018 | Robba C et al. ONSD as non-invasive estimator of ICP: meta-analysis. Intensive Care Med 2018;44(8):1284-1294. doi 10.1007/s00134-018-5305-7 | verified: abstract |
+| robba2026 | Robba C et al. Non-invasive ICP monitoring when invasive systems are available. J Anesth Analg Crit Care 2026;6(1):27. doi 10.1186/s44158-026-00356-0 | verified: relevant passages of the full text |
+| melo2025 | Melo RH et al. ONSD in nontraumatic neurocritically ill patients: meta-analysis. Neurocrit Care 2025;43(2):659-670. doi 10.1007/s12028-025-02249-6 | verified: abstract |
+| aspide2020 | Aspide R et al. The CLOSED protocol. Neurocrit Care 2020;32(1):327-332. doi 10.1007/s12028-019-00853-x | verified: abstract |
+| bartels2024 | Bartels E. EFSUMB Course Book, 3rd ed., chapter 42 (2024 update) | partially verified: read online |
+| fda2023 | FDA guidance on diagnostic ultrasound systems and transducers, 2023 | partially verified: ophthalmic limits read |

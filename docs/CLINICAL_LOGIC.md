@@ -220,3 +220,17 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   bidirectional siphon agree. Differences: MCA depth 30–60 mm (Del Sette) vs 40–65 (NICU 2025, kept); healthy adults of 20–40 years reach 81 cm/s in the MCA
   (stated in the guide, limit kept at 80). ACA and PCA criteria and the 24 h rise are given in the guide only, not calculated. nICP bias: about +6 mmHg in
   IMPRESSIT 2017 (as quoted on the slides), −3.3 mmHg in IMPRESSIT-2 2022. No source yet for contralateral M2 and P2.
+
+### Optic nerve sheath, combined ICP screen and machine settings (0.1.2 build 19)
+- **Purpose (Dave)**: nICP and the optic nerve sheath are proxies for high ICP. They raise or lower the suspicion and point to the next step, CT or invasive monitoring.
+- **Sheath**: > 6 mm enlarged (B-ICONIC statement 28); rise ≥ 0.5 mm from the first saved exam of the same eye (statement 32). < 5 mm not enlarged and
+  5–6 mm borderline are an **app choice**: B-ICONIC gives no separate rule-out value; published cut-offs are 4.8–6 mm and the SoNIC 2025 slides use < 5 mm as
+  the lowest band. The worse eye counts. Values outside 2–10 mm are treated as typing errors. Not used with skull-base fracture or eye injury (statement 11).
+  Measured 3 mm behind the retina, internal diameter, 90° to the nerve (Hirzallah 2024, as reproduced on the slides).
+- **Combined result**: signs = optic nerve, nICP, pulsatility (PI > 1.3 with EDV < 20 cm/s). Two abnormal = suspected (statements 4 and 22). One abnormal, any
+  borderline value or a midline shift ≥ 5 mm = uncertain. At least two signs, all negative = unlikely. One negative sign alone = incomplete. "Uncertain",
+  "unlikely" and the wording of the next steps are app choices built on B-ICONIC, which covers TBI only. Repeat intervals: statements 25–26. NPi is not entered in the app.
+- **Machine settings**: probe 2–3 MHz (Del Sette; Bartels 1.6–3.5), image depth 14–16 cm temporal and 10–12 cm suboccipital, colour scale 30 up to 60 cm/s (Bartels).
+  Image depth 7–8 cm for the orbital and submandibular windows is **derived** from the vessel depths, not from a source. Wall filter about 100 Hz comes from one example
+  screen in the Gritti slides. Gate 5–10 mm (Show Me The POCUS); Bartels asks for 10–15 mm, the Gritti example shows 2 mm. Angle correction off because the normal
+  values are uncorrected. Eye: linear probe ≥ 7.5 MHz, MI ≤ 0.23, TI ≤ 1 (FDA 2023, Hirzallah 2024); depth 3–4 cm from a POCUS Journal checklist (doi 10.24908/pocusj.v11i02.20719).
