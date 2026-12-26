@@ -16,13 +16,14 @@ struct TCCDView: View {
     @State private var selected: TCCD.Site?
 
     enum Page: String, CaseIterable, Identifiable {
-        case map, vasospasm, pressure, arrest
+        case map, vasospasm, pressure, sheath, arrest
         var id: String { rawValue }
         var title: LocalizedStringKey {
             switch self {
             case .map: return "Arteries"
             case .vasospasm: return "Vasospasm"
             case .pressure: return "nICP"
+            case .sheath: return "Optic nerve"
             case .arrest: return "Flow arrest"
             }
         }
@@ -31,6 +32,7 @@ struct TCCDView: View {
             case .map: return "circle.hexagongrid"
             case .vasospasm: return "arrow.right.and.line.vertical.and.arrow.left"
             case .pressure: return "gauge.with.dots.needle.67percent"
+            case .sheath: return "eye.fill"
             case .arrest: return "waveform.path"
             }
         }
@@ -45,7 +47,8 @@ struct TCCDView: View {
             switch self {
             case .map: return "Next: vasospasm"
             case .vasospasm: return "Next: nICP"
-            case .pressure: return "Next: flow arrest"
+            case .pressure: return "Next: optic nerve"
+            case .sheath: return "Next: flow arrest"
             case .arrest: return "Save and finish"
             }
         }
@@ -54,6 +57,7 @@ struct TCCDView: View {
             case .map: return TCCD.mapGuide
             case .vasospasm: return TCCD.vasospasmGuide
             case .pressure: return TCCD.pressureGuide
+            case .sheath: return TCCD.opticNerveGuide
             case .arrest: return TCCD.arrestGuide
             }
         }
@@ -62,6 +66,7 @@ struct TCCDView: View {
             case .map: return String(localized: "Arteries and colours")
             case .vasospasm: return String(localized: "Vasospasm")
             case .pressure: return String(localized: "nICP and midline")
+            case .sheath: return String(localized: "Optic nerve sheath")
             case .arrest: return String(localized: "Flow arrest")
             }
         }
@@ -80,6 +85,7 @@ struct TCCDView: View {
                     case .map: mapPage
                     case .vasospasm: vasospasmPage
                     case .pressure: pressurePage
+                    case .sheath: sheathPage
                     case .arrest: arrestPage
                     }
                     ReferenceLine(ids: page.guide.referenceIDs)
@@ -135,7 +141,8 @@ struct TCCDView: View {
             chip(.vasospasm, payload.worstSpasm.map { w in
                 w.ratio.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "\(Int(w.mean.rounded()))"
             }, payload.worstSpasm?.finding.tint)
-            chip(.pressure, pressureChip, payload.icpScreen == .incomplete ? nil : payload.icpScreen.tint)
+            chip(.pressure, payload.worstPressure.map { "\(Int($0.icp.rounded()))" }, payload.worstPressure?.suspicion.tint)
+            chip(.sheath, sheathChip, payload.sheathNotUsable == true ? nil : payload.worstSheath?.tint)
             chip(.arrest, "\(payload.arrest.count)/\(TCCD.ArrestSite.allCases.count)", payload.arrest.isEmpty ? nil : payload.arrestVerdict.tint)
         }
         .padding(.horizontal).padding(.vertical, 8)
@@ -144,22 +151,22 @@ struct TCCDView: View {
         .sensoryFeedback(.selection, trigger: page)
     }
 
-    /// nICP when available, otherwise the wider optic nerve sheath in mm.
-    private var pressureChip: String? {
-        if let p = payload.worstPressure { return "\(Int(p.icp.rounded()))" }
+    /// The wider sheath, mm.
+    private var sheathChip: String? {
+        guard payload.sheathNotUsable != true else { return nil }
         return TCCD.Side.allCases.compactMap { payload.sheathValue($0) }.max().map { $0.formatted(.number.precision(.fractionLength(1))) }
     }
 
     private func chip(_ p: Page, _ value: String?, _ tint: Color?) -> some View {
         Button { go(p) } label: {
             VStack(spacing: 1) {
-                HStack(spacing: 3) {
-                    Image(systemName: p.icon)
-                    Text(p.title)
+                HStack(spacing: 4) {
+                    Image(systemName: p.icon).font(.caption.weight(.semibold))
+                    Text(verbatim: value ?? "–").font(.headline).monospacedDigit().contentTransition(.numericText())
                 }
-                .font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                Text(verbatim: value ?? "–").font(.headline).monospacedDigit().contentTransition(.numericText())
+                Text(p.title).font(.caption2.weight(.semibold))
             }
+            .lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, minHeight: 50)
             .foregroundStyle(OnFill(tint, otherwise: page == p ? .primary : .secondary))
@@ -376,7 +383,6 @@ struct TCCDView: View {
 
     private var pressurePage: some View {
         VStack(alignment: .leading, spacing: 14) {
-            opticNerveSection
             SectionHeader(title: "Non-invasive ICP", systemImage: "gauge.with.dots.needle.67percent")
             VStack(alignment: .leading, spacing: 10) {
                 NumberBoxRow(label: "Mean arterial pressure", unit: "mmHg", value: $payload.map,
@@ -396,20 +402,20 @@ struct TCCDView: View {
                 }
             }
             .bedsideCard(tint: payload.midlineShift.flatMap { $0 >= TCCD.significantShift ? .red : nil })
-            screenSection
         }
     }
 
     // MARK: Optic nerve
 
-    @ViewBuilder private var opticNerveSection: some View {
-        HStack {
-            SectionHeader(title: "Optic nerve sheath", systemImage: "eye.fill")
-            Spacer(minLength: 0)
-            InfoButton(title: String(localized: "Optic nerve sheath"), guide: TCCD.opticNerveGuide, howTitle: "How to measure",
-                       howIcon: "dot.radiowaves.left.and.right", criteriaTitle: "How to read it", label: "How to measure")
-                .frame(minWidth: 44, minHeight: 44)
+    private var sheathPage: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            opticNerveSection
+            screenSection
         }
+    }
+
+    @ViewBuilder private var opticNerveSection: some View {
+        SectionHeader(title: "Optic nerve sheath", systemImage: "eye.fill")
         QuestionCard(title: "Skull-base fracture or eye injury?", systemImage: "bandage.fill", value: $payload.sheathNotUsable, yesIsGood: false)
         if payload.sheathNotUsable == true {
             Label("Do not measure the optic nerve in this patient.", systemImage: "nosign").font(.callout.weight(.semibold))

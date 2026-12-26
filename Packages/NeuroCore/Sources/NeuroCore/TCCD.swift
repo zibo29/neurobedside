@@ -530,7 +530,6 @@ extension TCCD {
             tr("It is an estimate, useful mainly to exclude high ICP. It does not replace invasive monitoring when this is indicated and available."),
             tr("The estimate tends to run a few mmHg high in some studies and low in others: use it to exclude high ICP, not to measure it."),
             tr("PaCO2, blood pressure and heart rate change the pulsatility index: check that ventilation is stable."),
-            tr("The overall result needs two abnormal signs among optic nerve, nICP and pulsatility. nICP and pulsatility come from the same Doppler trace, so the optic nerve adds more information. B-ICONIC also uses pupillometry (NPi below 3) and was written for head injury."),
             tr("Do not use it with non-pulsatile flow (V-A ECMO, LVAD). A previous craniectomy changes the measurements.")
         ],
         referenceIDs: ["robba2025", "robba2026", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025", "sonic2025"])

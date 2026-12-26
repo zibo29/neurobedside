@@ -35,7 +35,7 @@ extension TCCD {
         return mm < sheathGrey ? .normal : .borderline
     }
 
-    /// The three bedside signs combined on the nICP page.
+    /// The three bedside signs combined at the end of the optic nerve page.
     public enum ICPSign: String, CaseIterable, Sendable, Identifiable {
         case sheath, nicp, pulsatility
         public var id: String { rawValue }
@@ -91,6 +91,7 @@ extension TCCD {
             tr("After subarachnoid haemorrhage the sheath can stay enlarged after ICP has fallen."),
             tr("Shadows from the lens or the retina and the central retinal artery can look like the edge of the sheath: change the angle slightly, and check with a brief colour Doppler."),
             tr("At 5.9 mm sensitivity and specificity are about 83%: about one patient in six is misclassified."),
+            tr("The overall result needs two abnormal signs among optic nerve, nICP and pulsatility. nICP and pulsatility come from the same Doppler trace, so the optic nerve adds more information. B-ICONIC also uses pupillometry (NPi below 3) and was written for head injury."),
             tr("Adult values only. In children the upper limit is about 4.5 mm, 4.0 mm under one year.")
         ],
         referenceIDs: ["robba2025", "hirzallah2024", "robba2018", "robba2026", "melo2025", "aspide2020", "sonic2025"])
