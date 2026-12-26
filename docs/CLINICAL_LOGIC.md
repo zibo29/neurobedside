@@ -250,3 +250,6 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - Build 25, three chapters supplied by Dave (TCCD, post-traumatic vasospasm, autoregulation) compared with the app: vasospasm grades, colours and the 100 Hz filter agree.
   Added as guide text only: arteriovenous index (Connolly 2018), timing after head injury (Oertel 2005; daily repetition is the chapter's advice), 60° limit for angle
   correction. Not added: posterior spasm index > 2.5 of Oertel (Sviri kept), hypoperfusion pattern quoted from Ziegler 2017 (mean < 35 cm/s, PI > 1.4; paper not checked), autoregulation tests.
+- Build 26, arteriovenous index calculator (Dave): MCA mean / basal vein of Rosenthal mean, cut-off > 10 with mean velocities (Connolly 2018, 102 patients with SAH,
+  accuracy 87%). It gives no grade. Used for the overall MCA finding only when the Lindegaard ratio is missing; when both are present both results are shown and
+  Lindegaard decides. Reading ≤ 10 with MCA ≥ 120 cm/s as hyperaemia, and > 10 below 120 as "repeat soon", mirrors the Lindegaard rule (app choice).

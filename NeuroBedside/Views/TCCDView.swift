@@ -73,7 +73,7 @@ struct TCCDView: View {
     }
 
     enum Quantity: Hashable { case psv, edv, mean }
-    enum Field: Hashable { case site(TCCD.Site, Quantity), sheath(TCCD.Side), map, midlineRight, midlineLeft }
+    enum Field: Hashable { case site(TCCD.Site, Quantity), vein(TCCD.Side), sheath(TCCD.Side), map, midlineRight, midlineLeft }
     @FocusState private var focus: Field?
 
     var body: some View {
@@ -162,9 +162,13 @@ struct TCCDView: View {
         Button { go(p) } label: {
             VStack(spacing: 1) {
                 Text(p.title).font(.caption2.weight(.semibold))
-                HStack(spacing: 4) {
-                    Image(systemName: p.icon).font(.caption.weight(.semibold))
-                    Text(verbatim: value ?? "–").font(.headline).monospacedDigit().contentTransition(.numericText())
+                // The pictogram gives way to a long value.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        Image(systemName: p.icon).font(.caption.weight(.semibold))
+                        chipValue(value).fixedSize()
+                    }
+                    chipValue(value)
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.6)
@@ -176,6 +180,10 @@ struct TCCDView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(page == p ? .isSelected : [])
+    }
+
+    private func chipValue(_ value: String?) -> some View {
+        Text(verbatim: value ?? "–").font(.headline).monospacedDigit().contentTransition(.numericText())
     }
 
     private var stepBar: some View {
@@ -349,15 +357,28 @@ struct TCCDView: View {
 
     private var vasospasmPage: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: "Lindegaard ratio", systemImage: "divide.circle")
+            SectionHeader(title: "MCA vasospasm", systemImage: "divide.circle")
             ForEach(TCCD.Side.allCases) { side in
                 VStack(alignment: .leading, spacing: 10) {
                     header(Text(side.mcaTitle), "waveform.path.ecg", payload.mcaSpasm(side)?.tint)
                     meanEntry(.init(.mca, side), label: "MCA mean")
                     meanEntry(.init(.icaNeck, side), label: "Neck ICA mean")
                     inconsistency(.init(.mca, side))
-                    if let r = payload.lindegaard(side) { ratio(r) }
-                    if let s = payload.mcaSpasm(side) { spasm(s) }
+                    if let r = payload.lindegaard(side) {
+                        ratio("Lindegaard ratio", r)
+                        if let s = payload.mcaSpasm(side) { spasm(s) }
+                    } else if payload.veinSpasm(side) == nil, let s = payload.mcaSpasm(side) {
+                        spasm(s)
+                    }
+                    Divider()
+                    NumberBoxRow(label: "Basal vein of Rosenthal mean", unit: "cm/s", value: side == .right ? $payload.rosenthalRight : $payload.rosenthalLeft,
+                                 field: Field.vein(side), focus: $focus, wholeNumber: true)
+                    if (payload.rosenthal(side) ?? 0) > TCCD.implausibleVein {
+                        Label("Check the values: they are outside the plausible range.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.callout).foregroundStyle(.orange)
+                    }
+                    if let index = payload.arteriovenousIndex(side) { ratio("Arteriovenous index", index) }
+                    if let s = payload.veinSpasm(side) { spasm(s) }
                 }
                 .bedsideCard(tint: payload.mcaSpasm(side)?.tint)
             }
@@ -367,15 +388,15 @@ struct TCCDView: View {
                 meanEntry(.init(.basilar), label: "Basilar mean")
                 meanEntry(.init(.vaV3, .right), label: "Right extracranial vertebral mean")
                 meanEntry(.init(.vaV3, .left), label: "Left extracranial vertebral mean")
-                if let r = payload.sviri { ratio(r) }
+                if let r = payload.sviri { ratio("Sviri ratio", r) }
                 if let s = payload.basilarSpasm { spasm(s) }
             }
             .bedsideCard(tint: payload.basilarSpasm?.tint)
         }
     }
 
-    private func ratio(_ r: Double) -> some View {
-        result("Ratio", r.formatted(.number.precision(.fractionLength(1))))
+    private func ratio(_ title: LocalizedStringKey, _ r: Double) -> some View {
+        result(title, r.formatted(.number.precision(.fractionLength(1))))
     }
 
     private func spasm(_ s: TCCD.Spasm) -> some View {
@@ -635,7 +656,7 @@ extension TCCD.Spasm {
         case .unlikely: return .green
         case .hyperaemia: return .teal
         case .ratioOnly, .needsNeckVessel, .mild: return .orange
-        case .moderate, .severe: return .red
+        case .suspected, .moderate, .severe: return .red
         }
     }
     var systemImage: String {
@@ -643,7 +664,7 @@ extension TCCD.Spasm {
         case .unlikely: return "checkmark.circle.fill"
         case .hyperaemia: return "arrow.up.circle.fill"
         case .needsNeckVessel: return "hand.point.up.left.fill"
-        case .ratioOnly, .mild, .moderate, .severe: return "exclamationmark.triangle.fill"
+        case .ratioOnly, .suspected, .mild, .moderate, .severe: return "exclamationmark.triangle.fill"
         }
     }
 }

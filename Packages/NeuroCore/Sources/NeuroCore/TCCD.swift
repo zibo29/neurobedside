@@ -221,6 +221,8 @@ public enum TCCD {
         case ratioOnly
         /// High velocity, neck vessel not measured yet.
         case needsNeckVessel
+        /// Above the arteriovenous index cut-off: likely, without a grade.
+        case suspected
         case mild, moderate, severe
         public static func < (a: Spasm, b: Spasm) -> Bool { a.rawValue < b.rawValue }
 
@@ -230,6 +232,7 @@ public enum TCCD {
             case .ratioOnly: return tr("High ratio with velocity below the cut-off: repeat soon")
             case .needsNeckVessel: return tr("High velocity: measure the neck artery")
             case .hyperaemia: return tr("Hyperaemia more likely than vasospasm")
+            case .suspected: return tr("Vasospasm likely (grade not available)")
             case .mild: return tr("Mild vasospasm")
             case .moderate: return tr("Moderate vasospasm")
             case .severe: return tr("Severe vasospasm")
@@ -245,6 +248,16 @@ public enum TCCD {
         guard ratio >= 3 else { return .hyperaemia }
         if mean >= 200 || ratio > 6 { return .severe }
         return mean >= 150 ? .moderate : .mild
+    }
+
+    /// Arteriovenous index: MCA mean / mean of the basal vein of Rosenthal. Above this value vasospasm is likely (Connolly 2018).
+    public static let highArteriovenousIndex = 10.0
+    /// Above any velocity expected in this vein: typing error.
+    public static let implausibleVein = 100.0
+    /// The index separates vasospasm from hyperaemia but gives no grade.
+    public static func mcaSpasm(mean: Double, arteriovenousIndex index: Double) -> Spasm {
+        let high = index > highArteriovenousIndex
+        return mean >= 120 ? (high ? .suspected : .hyperaemia) : (high ? .ratioOnly : .unlikely)
     }
 
     /// Sviri ratio (basilar / extracranial vertebral) with the basilar mean velocity.
@@ -372,6 +385,9 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
     /// Keyed by `TCCD.Site.id`.
     public var measurements: [String: TCCD.Measurement] = [:]
     public var map: Double?
+    /// Mean velocity of the basal vein of Rosenthal, cm/s.
+    public var rosenthalRight: Double?
+    public var rosenthalLeft: Double?
     /// Distance from the skull to the third ventricle, mm.
     public var midlineRight: Double?
     public var midlineLeft: Double?
@@ -396,6 +412,7 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
 
     public var isEmpty: Bool {
         measurements.isEmpty && midlineShift == nil && arrest.isEmpty && sheathRight == nil && sheathLeft == nil
+            && rosenthalRight == nil && rosenthalLeft == nil
     }
 
     // MARK: Vasospasm
@@ -405,7 +422,19 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
         return mca / ica
     }
     public func mcaSpasm(_ side: TCCD.Side) -> TCCD.Spasm? {
-        self[.init(.mca, side)].mean.map { TCCD.mcaSpasm(mean: $0, ratio: lindegaard(side)) }
+        guard let mean = self[.init(.mca, side)].mean else { return nil }
+        // Lindegaard first, because it grades the vasospasm; the index only when the neck carotid is missing.
+        if lindegaard(side) == nil, let byVein = veinSpasm(side) { return byVein }
+        return TCCD.mcaSpasm(mean: mean, ratio: lindegaard(side))
+    }
+    public func rosenthal(_ side: TCCD.Side) -> Double? { side == .right ? rosenthalRight : rosenthalLeft }
+    public func arteriovenousIndex(_ side: TCCD.Side) -> Double? {
+        guard let mca = self[.init(.mca, side)].mean, let vein = rosenthal(side), vein > 0, vein <= TCCD.implausibleVein else { return nil }
+        return mca / vein
+    }
+    public func veinSpasm(_ side: TCCD.Side) -> TCCD.Spasm? {
+        guard let mean = self[.init(.mca, side)].mean, let index = arteriovenousIndex(side) else { return nil }
+        return TCCD.mcaSpasm(mean: mean, arteriovenousIndex: index)
     }
     /// Mean of the two extracranial vertebral arteries, or the only one measured.
     public var extracranialVertebralMean: Double? {
@@ -469,6 +498,7 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
             var s = trf("%@ %d cm/s", side.mcaTitle, Int(mean.rounded()))
             if let pi = m.pulsatilityIndex { s += trf(", PI %.1f", pi) }
             if let lr = lindegaard(side) { s += trf(", Lindegaard %.1f", lr) }
+            if let index = arteriovenousIndex(side) { s += trf(", AV index %.1f", index) }
             if let p = pressure(side) { s += trf(", nICP %d mmHg", Int(p.icp.rounded())) }
             parts.append(s)
         }
@@ -495,6 +525,8 @@ extension TCCD {
         howToElicit: [
             tr("Middle cerebral artery: measure the mean velocity at two or three depths and use the highest."),
             tr("Lindegaard ratio = MCA mean / mean of the internal carotid in the neck, same side."),
+            tr("Arteriovenous index = MCA mean / mean of the basal vein of Rosenthal, same side."),
+            tr("Basal vein of Rosenthal: same temporal window, next to P2, blue, with an almost flat waveform of about 10 cm/s."),
             tr("Sviri ratio = basilar mean / mean of the extracranial vertebral arteries (average of the two sides).")
         ],
         whatCounts: [
@@ -502,7 +534,7 @@ extension TCCD {
             tr("Basilar: vasospasm above 70 cm/s with ratio above 2; moderate above 85 with ratio above 2.5; severe above 85 with ratio above 3."),
             tr("ACA: suspect vasospasm above 120 cm/s, with a rise of 50% or 50 cm/s from baseline, or with an ACA / neck ICA ratio above 4 (Sloan). PCA: above 110 cm/s."),
             tr("High velocity with a low ratio: hyperaemia."),
-            tr("If the neck carotid cannot be measured: arteriovenous index = MCA mean / mean of the basal vein of Rosenthal, through the same temporal window. Above 10 suggests vasospasm (Connolly 2018, subarachnoid haemorrhage)."),
+            tr("Arteriovenous index above 10: vasospasm likely; 10 or less with a high velocity: hyperaemia (Connolly 2018, subarachnoid haemorrhage). It gives no grade: the app uses it when the neck carotid is missing."),
             tr("MCA: a rise of more than 50 cm/s or 25% in 24 h is a warning sign even below the cut-offs.")
         ],
         pitfalls: [

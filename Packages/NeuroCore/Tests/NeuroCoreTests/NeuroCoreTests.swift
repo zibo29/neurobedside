@@ -886,6 +886,27 @@ final class TCCDTests: XCTestCase {
         XCTAssertEqual(TCCD.mcaSpasm(mean: 160, ratio: 6.1), .severe)
     }
 
+    func testArteriovenousIndex() throws {
+        var p = TCCDPayload()
+        p.rosenthalRight = 12
+        XCTAssertFalse(p.isEmpty)
+        XCTAssertNil(p.arteriovenousIndex(.right))
+        p[.init(.mca, .right)].machineMean = 150
+        XCTAssertEqual(try XCTUnwrap(p.arteriovenousIndex(.right)), 12.5, accuracy: 0.001)
+        XCTAssertEqual(p.mcaSpasm(.right), .suspected)
+        XCTAssertNil(p.arteriovenousIndex(.left))
+        p.rosenthalRight = 15                                                // exactly 10 is not above the cut-off
+        XCTAssertEqual(p.mcaSpasm(.right), .hyperaemia)
+        p[.init(.icaNeck, .right)].machineMean = 30                          // Lindegaard 5 takes over and grades
+        XCTAssertEqual(p.mcaSpasm(.right), .moderate)
+        XCTAssertEqual(p.veinSpasm(.right), .hyperaemia)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 100, arteriovenousIndex: 11), .ratioOnly)
+        p.rosenthalRight = 0
+        XCTAssertNil(p.arteriovenousIndex(.right))
+        p.rosenthalRight = 150
+        XCTAssertNil(p.arteriovenousIndex(.right))
+    }
+
     func testBasilarSpasm() {
         XCTAssertEqual(TCCD.basilarSpasm(mean: 70, ratio: 1.5), .unlikely)
         XCTAssertEqual(TCCD.basilarSpasm(mean: 80, ratio: 2), .hyperaemia)
