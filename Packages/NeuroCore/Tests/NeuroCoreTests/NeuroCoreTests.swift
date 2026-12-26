@@ -815,3 +815,109 @@ final class StrokeBPTests: XCTestCase {
         for r in StrokeReferences.all { XCTAssertNotNil(Bibliography.reference(r.id)) }
     }
 }
+
+final class TCCDTests: XCTestCase {
+    private typealias M = TCCD.Measurement
+
+    func testExpectedColours() {
+        func f(_ v: TCCD.Vessel, _ s: TCCD.Side?, _ w: TCCD.Window) -> TCCD.Flow? {
+            TCCD.expectedFlow(v, side: s, window: w, probeSide: .right)
+        }
+        XCTAssertEqual(f(.mca, .right, .temporal), .toward)
+        XCTAssertEqual(f(.aca, .right, .temporal), .away)
+        XCTAssertEqual(f(.pcaP1, .right, .temporal), .toward)
+        XCTAssertEqual(f(.pcaP2, .right, .temporal), .away)
+        // Opposite side through the same window: inverted.
+        XCTAssertEqual(f(.mca, .left, .temporal), .away)
+        XCTAssertEqual(f(.aca, .left, .temporal), .toward)
+        XCTAssertEqual(f(.pcaP1, .left, .temporal), .away)
+        XCTAssertEqual(f(.ophthalmic, .right, .orbital), .toward)
+        XCTAssertNil(f(.ophthalmic, .left, .orbital))
+        XCTAssertEqual(f(.vaV3, .left, .suboccipital), .toward)
+        XCTAssertEqual(f(.vaV4, .left, .suboccipital), .away)
+        XCTAssertEqual(f(.basilar, nil, .suboccipital), .away)
+        XCTAssertNil(f(.basilar, nil, .temporal))
+    }
+
+    func testMeanAndPulsatility() throws {
+        let m = M(psv: 100, edv: 40)
+        XCTAssertEqual(try XCTUnwrap(m.mean), 60, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(m.pulsatilityIndex), 1, accuracy: 0.001)
+        XCTAssertEqual(M(psv: 100, edv: 40, machineMean: 65).mean, 65)
+        XCTAssertNil(M(psv: 40, edv: 100).mean)
+        XCTAssertTrue(M(psv: 100, edv: 40, machineMean: 120).isInconsistent)
+        XCTAssertNil(M(psv: 0, edv: 0).mean)
+    }
+
+    func testMCASpasm() {
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 119, ratio: 2), .unlikely)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 110, ratio: 4), .ratioOnly)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 120, ratio: nil), .needsNeckVessel)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 210, ratio: 2.9), .hyperaemia)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 120, ratio: 3), .mild)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 150, ratio: 5), .moderate)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 200, ratio: 5), .severe)
+        XCTAssertEqual(TCCD.mcaSpasm(mean: 160, ratio: 6.1), .severe)
+    }
+
+    func testBasilarSpasm() {
+        XCTAssertEqual(TCCD.basilarSpasm(mean: 70, ratio: 1.5), .unlikely)
+        XCTAssertEqual(TCCD.basilarSpasm(mean: 80, ratio: 2), .hyperaemia)
+        XCTAssertEqual(TCCD.basilarSpasm(mean: 80, ratio: 3.5), .mild)
+        XCTAssertEqual(TCCD.basilarSpasm(mean: 90, ratio: 2.6), .moderate)
+        XCTAssertEqual(TCCD.basilarSpasm(mean: 90, ratio: 3.1), .severe)
+        var p = TCCDPayload()
+        p[.init(.basilar)].machineMean = 90
+        p[.init(.vaV3, .right)].machineMean = 20
+        XCTAssertEqual(try XCTUnwrap(p.sviri), 4.5, accuracy: 0.001)
+        p[.init(.vaV3, .left)].machineMean = 40                              // average of the two sides = 30
+        XCTAssertEqual(try XCTUnwrap(p.sviri), 3, accuracy: 0.001)
+        XCTAssertEqual(p.basilarSpasm, .moderate)
+    }
+
+    func testPressure() throws {
+        // MAP 90, EDV 40, mean 60: CPP 74, ICP 16
+        let normal = try XCTUnwrap(TCCD.pressure(map: 90, edv: 40, mean: 60))
+        XCTAssertEqual(normal.cpp, 74, accuracy: 0.001)
+        XCTAssertEqual(normal.icp, 16, accuracy: 0.001)
+        XCTAssertEqual(normal.suspicion, .unlikely)
+        // MAP 90, EDV 15, mean 40: CPP 47.75, ICP 42.25
+        XCTAssertEqual(try XCTUnwrap(TCCD.pressure(map: 90, edv: 15, mean: 40)).suspicion, .suspected)
+        XCTAssertEqual(TCCD.PressureEstimate(cpp: 0, icp: 20).suspicion, .borderline)
+        XCTAssertEqual(TCCD.PressureEstimate(cpp: 0, icp: 22).suspicion, .borderline)
+        XCTAssertNil(TCCD.pressure(map: 90, edv: 70, mean: 60))
+        XCTAssertEqual(TCCD.piFinding(1.2, edv: 30), .normal)
+        XCTAssertEqual(TCCD.piFinding(1.6, edv: 25), .raised)
+        XCTAssertEqual(TCCD.piFinding(1.6, edv: 15), .lowFlow)
+        XCTAssertEqual(TCCD.midlineShift(right: 62, left: 74), 6, accuracy: 0.001)
+    }
+
+    func testArrest() {
+        var p = TCCDPayload()
+        XCTAssertEqual(p.arrestVerdict, .incomplete)
+        p.arrest = ["mcaRight": .oscillating, "mcaLeft": .spikes]
+        XCTAssertEqual(p.arrestVerdict, .incomplete)
+        p.arrest["basilar"] = .noSignal
+        XCTAssertEqual(p.arrestVerdict, .windowNotProven)
+        p.windowProven = true
+        XCTAssertEqual(p.arrestVerdict, .repeatNeeded)
+        p.repeatedAfter30Min = true
+        XCTAssertEqual(p.arrestVerdict, .compatible)
+        p.arrest["mcaLeft"] = .forward
+        XCTAssertEqual(p.arrestVerdict, .flowPresent)
+    }
+
+    func testStorageAndReferences() throws {
+        var p = TCCDPayload()
+        XCTAssertTrue(p.isEmpty)
+        p[.init(.mca, .left)].psv = 100
+        XCTAssertFalse(p.isEmpty)
+        let back = try JSONDecoder().decode(TCCDPayload.self, from: JSONEncoder().encode(p))
+        XCTAssertEqual(back, p)
+        p[.init(.mca, .left)].psv = nil
+        XCTAssertTrue(p.isEmpty)
+        for g in [TCCD.mapGuide, TCCD.vasospasmGuide, TCCD.pressureGuide, TCCD.arrestGuide] {
+            for id in g.referenceIDs { XCTAssertNotNil(Bibliography.reference(id), id) }
+        }
+    }
+}

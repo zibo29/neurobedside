@@ -1,0 +1,604 @@
+import Foundation
+
+// MARK: - Transcranial colour-coded Doppler
+
+/// Vessels, windows, normal values and calculators for transcranial colour-coded Doppler (TCCD).
+/// Colours assume the usual setting: red = flow toward the probe, blue = flow away. See docs/CLINICAL_LOGIC.md.
+public enum TCCD {
+    public enum Side: String, Codable, CaseIterable, Sendable, Identifiable {
+        case right, left
+        public var id: String { rawValue }
+        public var other: Side { self == .right ? .left : .right }
+        public var title: String { self == .right ? tr("Right side") : tr("Left side") }
+        public var mcaTitle: String { self == .right ? tr("Right MCA") : tr("Left MCA") }
+    }
+
+    public enum Window: String, Codable, CaseIterable, Sendable, Identifiable {
+        case temporal, orbital, suboccipital, submandibular
+        public var id: String { rawValue }
+        public var title: String {
+            switch self {
+            case .temporal: return tr("Temporal")
+            case .orbital: return tr("Orbital")
+            case .suboccipital: return tr("Suboccipital")
+            case .submandibular: return tr("Submandibular")
+            }
+        }
+        /// The suboccipital window is on the midline and shows both sides.
+        public var hasSide: Bool { self != .suboccipital }
+        public var probePosition: String {
+            switch self {
+            case .temporal: return tr("Above the cheekbone, between the outer corner of the eye and the ear, marker toward the eye (cardiac preset: toward the occiput). Depth 12–15 cm. Landmark: the butterfly-shaped midbrain.")
+            case .orbital: return tr("On the closed eyelid, with gel and without pressing. Output power below 10% to protect the retina.")
+            case .suboccipital: return tr("Below the occiput on the midline, neck flexed if allowed, beam toward the bridge of the nose. The vertebral arteries join in a Y to form the basilar.")
+            case .submandibular: return tr("Below the angle of the jaw, same cardiac probe, beam upward. The internal carotid has a low-resistance flow and no branches in the neck.")
+            }
+        }
+    }
+
+    public enum Flow: String, Sendable {
+        case toward, away
+        /// Both colours in the same segment (bend).
+        case both
+        public var inverted: Flow {
+            switch self {
+            case .toward: return .away
+            case .away: return .toward
+            case .both: return .both
+            }
+        }
+        public var title: String {
+            switch self {
+            case .toward: return tr("Red: flow toward the probe")
+            case .away: return tr("Blue: flow away from the probe")
+            case .both: return tr("Red and blue: flow in both directions")
+            }
+        }
+    }
+
+    public enum Vessel: String, Codable, CaseIterable, Sendable, Identifiable {
+        case mca, mcaM2, aca, acaA2, pcaP1, pcaP2, icaTerminal, icaSiphon, ophthalmic, vaV4, vaV3, basilar, icaNeck
+        public var id: String { rawValue }
+        public var isPaired: Bool { self != .basilar }
+
+        public var title: String {
+            switch self {
+            case .mca: return tr("Middle cerebral artery (M1)")
+            case .mcaM2: return tr("Middle cerebral artery (M2)")
+            case .aca: return tr("Anterior cerebral artery (A1)")
+            case .acaA2: return tr("Anterior cerebral artery (A2)")
+            case .pcaP1: return tr("Posterior cerebral artery (P1)")
+            case .pcaP2: return tr("Posterior cerebral artery (P2)")
+            case .icaTerminal: return tr("Internal carotid artery, bifurcation")
+            case .icaSiphon: return tr("Internal carotid artery, siphon")
+            case .ophthalmic: return tr("Ophthalmic artery")
+            case .vaV4: return tr("Vertebral artery, intracranial (V4)")
+            case .vaV3: return tr("Vertebral artery, extracranial (V3)")
+            case .basilar: return tr("Basilar artery")
+            case .icaNeck: return tr("Internal carotid artery in the neck")
+            }
+        }
+        public var window: Window {
+            switch self {
+            case .mca, .mcaM2, .aca, .acaA2, .pcaP1, .pcaP2, .icaTerminal: return .temporal
+            case .icaSiphon, .ophthalmic: return .orbital
+            case .vaV4, .vaV3, .basilar: return .suboccipital
+            case .icaNeck: return .submandibular
+            }
+        }
+        /// Expected colour from the vessel's own side.
+        public var flow: Flow {
+            switch self {
+            case .mca, .pcaP1, .icaTerminal, .ophthalmic, .vaV3: return .toward
+            case .aca, .acaA2, .pcaP2, .vaV4, .basilar, .icaNeck: return .away
+            case .mcaM2, .icaSiphon: return .both
+            }
+        }
+        /// Depth from the vessel's own side, mm.
+        public var depth: ClosedRange<Int>? {
+            switch self {
+            case .mca: return 30...67
+            case .aca: return 60...80
+            case .pcaP1, .pcaP2: return 55...80
+            case .icaTerminal: return 60...67
+            case .icaSiphon: return 60...80
+            case .ophthalmic: return 40...60
+            case .vaV4: return 45...75
+            case .vaV3: return 45...55
+            case .basilar: return 70...120
+            case .icaNeck: return 40...60
+            case .mcaM2, .acaA2: return nil
+            }
+        }
+        /// Normal adult mean velocity, cm/s, without angle correction.
+        public var normalMean: ClosedRange<Int>? {
+            switch self {
+            case .mca: return 46...86
+            case .aca: return 41...76
+            case .pcaP1, .pcaP2: return 33...64
+            case .icaSiphon: return 37...57
+            case .ophthalmic: return 16...26
+            case .vaV4: return 27...55
+            case .basilar: return 30...57
+            case .mcaM2, .acaA2, .icaTerminal, .vaV3, .icaNeck: return nil
+            }
+        }
+        /// What the opposite colour, or another vessel nearby, can mean.
+        public var hint: String {
+            switch self {
+            case .mca: return tr("Blue at this depth is often a cortical vein, not the artery.")
+            case .aca: return tr("Red A1: reversed flow, a collateral through the anterior communicating artery. Look for carotid stenosis or occlusion.")
+            case .mcaM2: return tr("Less deep than M1. Red at first, then blue as the branches curve away: this is the shape of the vessel, not reversed flow.")
+            case .acaA2: return tr("Runs forward and upward near the midline: tilt the probe forward. Hard to see in many patients.")
+            case .pcaP1: return tr("Curves around the midbrain. Between P1 and P2 the colour disappears for a short stretch because flow is perpendicular to the beam: this is normal.")
+            case .pcaP2: return tr("The vein of Rosenthal runs next to it and is also blue: check the arterial waveform.")
+            case .icaTerminal: return tr("Red up to where it divides; from there the MCA is red and the ACA blue, so at the bifurcation you see both. Normal mean velocity about 40–50 cm/s.")
+            case .icaSiphon: return tr("A curved vessel: the colour changes along the bend, red in the first part and blue in the last.")
+            case .ophthalmic: return tr("High-resistance waveform is normal here. Blue: reversed flow, a collateral from the external carotid. Look for severe carotid stenosis or occlusion.")
+            case .vaV4: return tr("Red V4: reversed flow, as in subclavian steal.")
+            case .vaV3: return tr("Red loop before the artery enters the skull; it turns blue in V4. Use this segment for the Sviri ratio.")
+            case .basilar: return tr("Follow the Y upward from the junction of the vertebral arteries.")
+            case .icaNeck: return tr("Do not confuse it with the external carotid, which has branches and a high-resistance waveform. Use the internal carotid for the Lindegaard ratio.")
+            }
+        }
+    }
+
+    /// Colour expected in a normal subject for a vessel seen from a window with the probe on `probeSide`.
+    /// nil = not seen from there. Through the opposite temporal window all directions invert.
+    public static func expectedFlow(_ vessel: Vessel, side: Side?, window: Window, probeSide: Side) -> Flow? {
+        guard vessel.window == window else { return nil }
+        guard window.hasSide, let side, side != probeSide else { return vessel.flow }
+        if vessel == .acaA2 || vessel == .icaTerminal { return nil }      // direction not described in the sources
+        return window == .temporal ? vessel.flow.inverted : nil
+    }
+
+    /// One vessel on one side; side is nil for the basilar artery.
+    public struct Site: Hashable, Codable, Sendable, Identifiable {
+        public let vessel: Vessel
+        public let side: Side?
+        public init(_ vessel: Vessel, _ side: Side? = nil) {
+            self.vessel = vessel
+            self.side = vessel.isPaired ? side : nil
+        }
+        public var id: String { side.map { "\(vessel.rawValue)-\($0.rawValue)" } ?? vessel.rawValue }
+        public static let all: [Site] = Vessel.allCases.flatMap { v in
+            v.isPaired ? Side.allCases.map { Site(v, $0) } : [Site(v)]
+        }
+    }
+
+    public struct Measurement: Codable, Sendable, Equatable {
+        public var psv: Double?
+        public var edv: Double?
+        /// Mean velocity read on the machine. When it is missing the app calculates it.
+        public var machineMean: Double?
+        public init(psv: Double? = nil, edv: Double? = nil, machineMean: Double? = nil) {
+            self.psv = psv; self.edv = edv; self.machineMean = machineMean
+        }
+        public var isEmpty: Bool { psv == nil && edv == nil && machineMean == nil }
+        /// True when the values contradict each other (typing error).
+        public var isInconsistent: Bool {
+            if let psv, let edv, psv <= edv { return true }
+            guard let machineMean else { return false }
+            if let psv, machineMean > psv { return true }
+            if let edv, machineMean < edv { return true }
+            return false
+        }
+        /// (PSV + 2 × EDV) / 3
+        public var calculatedMean: Double? {
+            guard let psv, let edv, psv > edv else { return nil }
+            return (psv + 2 * edv) / 3
+        }
+        public var mean: Double? {
+            guard !isInconsistent, let m = machineMean ?? calculatedMean, m > 0 else { return nil }
+            return m
+        }
+        /// Gosling pulsatility index: (PSV − EDV) / mean
+        public var pulsatilityIndex: Double? {
+            guard let psv, let edv, let mean else { return nil }
+            return (psv - edv) / mean
+        }
+    }
+
+    public enum Level: Sendable { case low, normal, high }
+    public static func level(_ mean: Double, in vessel: Vessel) -> Level? {
+        guard let r = vessel.normalMean else { return nil }
+        let m = mean.rounded()
+        return m < Double(r.lowerBound) ? .low : m > Double(r.upperBound) ? .high : .normal
+    }
+
+    // MARK: Vasospasm
+
+    public enum Spasm: Equatable, Sendable {
+        case unlikely
+        /// Velocity under the cut-off but ratio in the spasm range.
+        case ratioOnly
+        /// High velocity, neck vessel not measured yet.
+        case needsNeckVessel
+        case hyperaemia
+        case mild, moderate, severe
+
+        public var title: String {
+            switch self {
+            case .unlikely: return tr("Velocity below the vasospasm range")
+            case .ratioOnly: return tr("High ratio with velocity below the cut-off: repeat soon")
+            case .needsNeckVessel: return tr("High velocity: measure the neck artery")
+            case .hyperaemia: return tr("Hyperaemia more likely than vasospasm")
+            case .mild: return tr("Mild vasospasm")
+            case .moderate: return tr("Moderate vasospasm")
+            case .severe: return tr("Severe vasospasm")
+            }
+        }
+    }
+
+    /// Lindegaard ratio with the MCA mean velocity.
+    /// Velocity bands 120 / 150 / 200 cm/s; ratio < 3 hyperaemia, > 6 severe.
+    public static func mcaSpasm(mean: Double, ratio: Double?) -> Spasm {
+        guard mean >= 120 else { return (ratio ?? 0) >= 3 ? .ratioOnly : .unlikely }
+        guard let ratio else { return .needsNeckVessel }
+        guard ratio >= 3 else { return .hyperaemia }
+        if mean >= 200 || ratio > 6 { return .severe }
+        return mean >= 150 ? .moderate : .mild
+    }
+
+    /// Sviri ratio (basilar / extracranial vertebral) with the basilar mean velocity.
+    /// > 70 cm/s and > 2 vasospasm; > 85 and > 2.5 moderate; > 85 and > 3 severe.
+    public static func basilarSpasm(mean: Double, ratio: Double?) -> Spasm {
+        guard mean > 70 else { return (ratio ?? 0) > 2 ? .ratioOnly : .unlikely }
+        guard let ratio else { return .needsNeckVessel }
+        guard ratio > 2 else { return .hyperaemia }
+        if mean > 85 {
+            if ratio > 3 { return .severe }
+            if ratio > 2.5 { return .moderate }
+        }
+        return .mild
+    }
+
+    // MARK: Pressure
+
+    /// Upper limit of the normal pulsatility index.
+    public static let highPI = 1.2
+    /// PI above this value with a diastolic velocity below 20 cm/s suggests low flow, possibly from high ICP (B-ICONIC).
+    public static let alarmPI = 1.3
+    public static let lowDiastolic = 20.0
+    /// Estimated ICP, mmHg: 20–22 is the band used by B-ICONIC to raise or exclude the suspicion of high ICP.
+    public static let nicpBand = 20.0...22.0
+
+    public enum ICPSuspicion: Sendable {
+        case unlikely, borderline, suspected
+        public var title: String {
+            switch self {
+            case .unlikely: return tr("Intracranial hypertension unlikely")
+            case .borderline: return tr("Borderline: repeat and look at the other signs")
+            case .suspected: return tr("Suspected intracranial hypertension: confirm")
+            }
+        }
+    }
+    public enum PIFinding: Sendable {
+        case normal, raised, lowFlow
+        public var title: String {
+            switch self {
+            case .normal: return tr("Pulsatility within normal limits")
+            case .raised: return tr("Pulsatility raised")
+            case .lowFlow: return tr("Low flow: possible high ICP")
+            }
+        }
+    }
+    public static func piFinding(_ pi: Double, edv: Double) -> PIFinding {
+        if pi > alarmPI && edv < lowDiastolic { return .lowFlow }
+        return pi > highPI ? .raised : .normal
+    }
+
+    public struct PressureEstimate: Equatable, Sendable {
+        public let cpp: Double
+        public let icp: Double
+        public var suspicion: ICPSuspicion {
+            icp < TCCD.nicpBand.lowerBound ? .unlikely : icp > TCCD.nicpBand.upperBound ? .suspected : .borderline
+        }
+    }
+    /// nCPP = MAP × EDV / mean + 14 (Czosnyka 1998); nICP = MAP − nCPP.
+    public static func pressure(map: Double, edv: Double, mean: Double) -> PressureEstimate? {
+        guard map > 0, mean > 0, edv >= 0, edv <= mean else { return nil }
+        let cpp = map * edv / mean + 14
+        return PressureEstimate(cpp: cpp, icp: map - cpp)
+    }
+
+    /// Midline shift, mm: half the difference between the distances skull–third ventricle from the two sides.
+    public static func midlineShift(right: Double, left: Double) -> Double { abs(right - left) / 2 }
+    public static let significantShift = 5.0
+
+    // MARK: Circulatory arrest
+
+    public enum ArrestSite: String, Codable, CaseIterable, Sendable, Identifiable {
+        case mcaRight, mcaLeft, basilar
+        public var id: String { rawValue }
+        public var title: String {
+            switch self {
+            case .mcaRight: return Side.right.mcaTitle
+            case .mcaLeft: return Side.left.mcaTitle
+            case .basilar: return tr("Basilar or vertebral artery")
+            }
+        }
+    }
+
+    public enum FlowPattern: String, Codable, CaseIterable, Sendable, Identifiable {
+        case forward, oscillating, spikes, noSignal
+        public var id: String { rawValue }
+        public var title: String {
+            switch self {
+            case .forward: return tr("Forward flow")
+            case .oscillating: return tr("Oscillating")
+            case .spikes: return tr("Systolic spikes")
+            case .noSignal: return tr("No signal")
+            }
+        }
+        public var detail: String {
+            switch self {
+            case .forward: return tr("Flow goes forward in diastole too, or does not reverse.")
+            case .oscillating: return tr("Forward in systole, reversed in diastole, with no net flow.")
+            case .spikes: return tr("Only short systolic spikes: under 200 ms and under 50 cm/s.")
+            case .noSignal: return tr("Counts only if flow was seen earlier through the same window.")
+            }
+        }
+    }
+
+    public enum ArrestVerdict: Equatable, Sendable {
+        case incomplete
+        case flowPresent
+        /// A vessel without signal, and no proof that its window is good.
+        case windowNotProven
+        case repeatNeeded
+        case compatible
+
+        public var title: String {
+            switch self {
+            case .incomplete: return tr("Choose the waveform in all three vessels")
+            case .flowPresent: return tr("Forward flow present: pattern of circulatory arrest not met")
+            case .windowNotProven: return tr("No signal without a proven window: cannot be interpreted")
+            case .repeatNeeded: return tr("Pattern of circulatory arrest: repeat after 30 minutes")
+            case .compatible: return tr("Pattern compatible with cerebral circulatory arrest")
+            }
+        }
+    }
+}
+
+public struct TCCDPayload: Codable, Sendable, Equatable {
+    /// Keyed by `TCCD.Site.id`.
+    public var measurements: [String: TCCD.Measurement] = [:]
+    public var map: Double?
+    /// Distance from the skull to the third ventricle, mm.
+    public var midlineRight: Double?
+    public var midlineLeft: Double?
+    /// Keyed by `TCCD.ArrestSite.rawValue`.
+    public var arrest: [String: TCCD.FlowPattern] = [:]
+    public var windowProven: Bool?
+    public var repeatedAfter30Min: Bool?
+    public var notes = ""
+    public init() {}
+
+    public subscript(_ site: TCCD.Site) -> TCCD.Measurement {
+        get { measurements[site.id] ?? TCCD.Measurement() }
+        set { measurements[site.id] = newValue.isEmpty ? nil : newValue }
+    }
+
+    public var isEmpty: Bool {
+        measurements.isEmpty && midlineShift == nil && arrest.isEmpty
+    }
+
+    // MARK: Vasospasm
+
+    public func lindegaard(_ side: TCCD.Side) -> Double? {
+        guard let mca = self[.init(.mca, side)].mean, let ica = self[.init(.icaNeck, side)].mean else { return nil }
+        return mca / ica
+    }
+    public func mcaSpasm(_ side: TCCD.Side) -> TCCD.Spasm? {
+        self[.init(.mca, side)].mean.map { TCCD.mcaSpasm(mean: $0, ratio: lindegaard(side)) }
+    }
+    /// Mean of the two extracranial vertebral arteries, or the only one measured.
+    public var extracranialVertebralMean: Double? {
+        let v = TCCD.Side.allCases.compactMap { self[.init(.vaV3, $0)].mean }
+        return v.isEmpty ? nil : v.reduce(0, +) / Double(v.count)
+    }
+    public var sviri: Double? {
+        guard let ba = self[.init(.basilar)].mean, let va = extracranialVertebralMean else { return nil }
+        return ba / va
+    }
+    public var basilarSpasm: TCCD.Spasm? {
+        self[.init(.basilar)].mean.map { TCCD.basilarSpasm(mean: $0, ratio: sviri) }
+    }
+
+    // MARK: Pressure
+
+    public func pressure(_ side: TCCD.Side) -> TCCD.PressureEstimate? {
+        let m = self[.init(.mca, side)]
+        guard let map, let edv = m.edv, let mean = m.mean else { return nil }
+        return TCCD.pressure(map: map, edv: edv, mean: mean)
+    }
+    public var midlineShift: Double? {
+        guard let midlineRight, let midlineLeft else { return nil }
+        return TCCD.midlineShift(right: midlineRight, left: midlineLeft)
+    }
+
+    // MARK: Circulatory arrest
+
+    public var arrestVerdict: TCCD.ArrestVerdict {
+        let patterns = TCCD.ArrestSite.allCases.compactMap { arrest[$0.rawValue] }
+        if patterns.contains(.forward) { return .flowPresent }
+        guard patterns.count == TCCD.ArrestSite.allCases.count else { return .incomplete }
+        if patterns.contains(.noSignal) && windowProven != true { return .windowNotProven }
+        return repeatedAfter30Min == true ? .compatible : .repeatNeeded
+    }
+
+    public var summary: String {
+        var parts: [String] = []
+        for side in TCCD.Side.allCases {
+            let m = self[.init(.mca, side)]
+            guard let mean = m.mean else { continue }
+            var s = trf("%@ %d cm/s", side.mcaTitle, Int(mean.rounded()))
+            if let pi = m.pulsatilityIndex { s += trf(", PI %.1f", pi) }
+            if let lr = lindegaard(side) { s += trf(", Lindegaard %.1f", lr) }
+            if let p = pressure(side) { s += trf(", nICP %d mmHg", Int(p.icp.rounded())) }
+            parts.append(s)
+        }
+        if let ba = self[.init(.basilar)].mean {
+            var s = trf("BA %d cm/s", Int(ba.rounded()))
+            if let sviri { s += trf(", Sviri %.1f", sviri) }
+            parts.append(s)
+        }
+        if let midlineShift { parts.append(trf("Midline shift %.1f mm", midlineShift)) }
+        if !arrest.isEmpty { parts.append(arrestVerdict.title) }
+        if parts.isEmpty { return measurements.isEmpty ? tr("TCCD: no measurements") : trf("TCCD: %d vessels measured", measurements.count) }
+        return parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - Guides
+
+extension TCCD {
+    public static let vasospasmGuide = HelpGuide(
+        howToElicit: [
+            tr("Middle cerebral artery: measure the mean velocity at two or three depths and use the highest."),
+            tr("Lindegaard ratio = MCA mean / mean of the internal carotid in the neck, same side."),
+            tr("Sviri ratio = basilar mean / mean of the extracranial vertebral arteries (average of the two sides).")
+        ],
+        whatCounts: [
+            tr("MCA: 120–149 cm/s mild, 150–199 moderate, 200 or more severe, only if the Lindegaard ratio is 3 or more. A ratio above 6 is severe."),
+            tr("Basilar: vasospasm above 70 cm/s with ratio above 2; moderate above 85 with ratio above 2.5; severe above 85 with ratio above 3."),
+            tr("High velocity with a low ratio: hyperaemia."),
+            tr("A rise of more than 50 cm/s in 24 h is a warning sign even below the cut-offs.")
+        ],
+        pitfalls: [
+            tr("The trend counts more than a single value: repeat at the same depth, same side, similar blood pressure and PaCO2."),
+            tr("A normal study does not exclude vasospasm of the distal branches. ACA and PCA have no reliable cut-offs."),
+            tr("High velocities without clinical signs call for closer monitoring, not automatic treatment."),
+            tr("Sources differ on the grades: some call 120–159 cm/s mild, others grade the ratio 3–4.5, 4.5–6 and above 6.")
+        ],
+        referenceIDs: ["lindegaard1989", "sviri2006", "soustiel2002", "schiro2022", "ibccSono", "nicu2025"])
+
+    public static let pressureGuide = HelpGuide(
+        howToElicit: [
+            tr("Measure PSV and EDV of the MCA on both sides and read the invasive MAP at the same moment."),
+            tr("nCPP = MAP × EDV / mean velocity + 14"),
+            tr("nICP = MAP − nCPP"),
+            tr("Pulsatility index = (PSV − EDV) / mean velocity"),
+            tr("Midline shift: from each side measure the distance from the skull to the centre of the third ventricle; shift = half the difference.")
+        ],
+        whatCounts: [
+            tr("nICP below 20 mmHg: intracranial hypertension unlikely. Above 22 mmHg: suspected. If the sides differ, use the worse one."),
+            tr("Pulsatility index: normal up to 1.2. Above 1.3 with EDV below 20 cm/s: low flow, possible high ICP."),
+            tr("High on both sides: think of raised ICP. High on one side: think of a local cause, such as stenosis or vasospasm."),
+            tr("Midline shift of 5 mm or more is significant; confirm with CT.")
+        ],
+        pitfalls: [
+            tr("It is an estimate, useful mainly to exclude high ICP. It does not replace invasive monitoring when this is indicated and available."),
+            tr("PaCO2, blood pressure and heart rate change the pulsatility index: check that ventilation is stable."),
+            tr("B-ICONIC looks for at least two abnormal signs among nICP, pulsatility, optic nerve sheath and pupillometry."),
+            tr("Do not use it with non-pulsatile flow (V-A ECMO, LVAD). A previous craniectomy changes the measurements.")
+        ],
+        referenceIDs: ["robba2025", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025"])
+
+    public static let arrestGuide = HelpGuide(
+        howToElicit: [
+            tr("Before starting: systolic pressure at least 70 mmHg, stable."),
+            tr("Study both middle cerebral arteries and the basilar or vertebral arteries."),
+            tr("Repeat the whole study after at least 30 minutes.")
+        ],
+        whatCounts: [
+            tr("Oscillating flow: forward in systole and reversed in diastole, with zero net flow."),
+            tr("Systolic spikes: under 200 ms and under 50 cm/s, with no flow in the rest of the cycle."),
+            tr("No signal: valid only if flow was seen earlier through the same window.")
+        ],
+        pitfalls: [
+            tr("It is an ancillary test: it does not replace the clinical examination and the apnea test. Follow local law."),
+            tr("Diastolic flow can persist despite brain death after craniectomy or skull-base fracture, in anoxic injury or with an intra-aortic balloon pump."),
+            tr("10–20% of patients have no usable temporal window.")
+        ],
+        referenceIDs: ["ducrocq1998", "deana2024", "greer2023", "nicu2025"])
+
+    public static let mapGuide = HelpGuide(
+        howToElicit: [
+            tr("Choose the window and the side of the probe: the map shows the colours expected in a normal subject."),
+            tr("Tap an artery to see depth and normal velocity, and to enter your values."),
+            tr("Use pulsed Doppler with a 5–10 mm gate and keep the beam as parallel to the artery as possible.")
+        ],
+        whatCounts: [
+            tr("Red: flow toward the probe. Blue: flow away from the probe. Check that the colour scale on the machine is not inverted."),
+            tr("Through the opposite temporal window the colours invert."),
+            tr("Grey: segments not studied from that window. M3, A3 and P3 are drawn only for orientation.")
+        ],
+        pitfalls: [
+            tr("The map is a simplified drawing: variants of the circle of Willis are common."),
+            tr("Normal velocities are without angle correction. They fall with age and rise with PaCO2, anaemia and blood pressure."),
+            tr("If no window is found on one side, try the other.")
+        ],
+        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD"])
+}
+
+public enum TCCDReferences {
+    private static let pubmed = "Citation checked on Europe PMC/PubMed; abstract read."
+    public static let siro2026 = Reference(
+        id: "siro2026",
+        citation: "Siró P, Fülesdi Z, Molnár C, Almási R, Csiba L, Fülesdi B. Point-of-care transcranial Doppler sonography at the intensive care unit: a practical review of the fundamentals. J Clin Med. 2026;15(4):1630.",
+        doi: "10.3390/jcm15041630", status: .verified, note: "Full text read. Depths and siphon velocity.")
+    public static let schiro2022 = Reference(
+        id: "schiro2022",
+        citation: "Schiro B, Hasan M, Bryce Y, Peña C. Intracranial and extracranial evaluation. Tech Vasc Interv Radiol. 2022;25(4):100862.",
+        doi: "10.1016/j.tvir.2022.100862", status: .verified, note: "Tables read. Normal velocities (no angle correction), MCA and basilar vasospasm grades.")
+    public static let nedelmann2009 = Reference(
+        id: "nedelmann2009",
+        citation: "Nedelmann M, Stolz E, Gerriets T, et al. Consensus recommendations for transcranial color-coded duplex sonography for the assessment of intracranial arteries in clinical trials on acute stroke. Stroke. 2009;40(10):3238-3244.",
+        doi: "10.1161/STROKEAHA.109.555169", status: .verified, note: pubmed)
+    public static let lindegaard1989 = Reference(
+        id: "lindegaard1989",
+        citation: "Lindegaard KF, Nornes H, Bakke SJ, Sorteberg W, Nakstad P. Cerebral vasospasm diagnosis by means of angiography and blood velocity measurements. Acta Neurochir (Wien). 1989;100(1-2):12-24.",
+        doi: "10.1007/BF01405268", status: .verified, note: pubmed)
+    public static let sviri2006 = Reference(
+        id: "sviri2006",
+        citation: "Sviri GE, Ghodke B, Britz GW, et al. Transcranial Doppler grading criteria for basilar artery vasospasm. Neurosurgery. 2006;59(2):360-366.",
+        doi: "10.1227/01.NEU.0000223502.93013.6E", status: .verified, note: "Abstract read, with the grades and their sensitivity and specificity.")
+    public static let soustiel2002 = Reference(
+        id: "soustiel2002",
+        citation: "Soustiel JF, Shik V, Shreiber R, Tavor Y, Goldsher D. Basilar vasospasm diagnosis: investigation of a modified \"Lindegaard Index\". Stroke. 2002;33(1):72-77.",
+        doi: "10.1161/hs0102.100484", status: .verified, note: "Abstract read. Extracranial vertebral artery at 45–55 mm, mean of the two sides.")
+    public static let robba2025 = Reference(
+        id: "robba2025",
+        citation: "Robba C, Picetti E, Vásquez-García S, et al. The Brussels consensus for non-invasive ICP monitoring when invasive systems are not available in the care of TBI patients (B-ICONIC). Intensive Care Med. 2025;51(1):4-20.",
+        doi: "10.1007/s00134-024-07756-2", status: .verified, note: "Full text supplied by Dave. TBI only.")
+    public static let rasulo2022 = Reference(
+        id: "rasulo2022",
+        citation: "Rasulo FA, Calza S, Robba C, et al. Transcranial Doppler as a screening test to exclude intracranial hypertension in brain-injured patients: the IMPRESSIT-2 study. Crit Care. 2022;26(1):110.",
+        doi: "10.1186/s13054-022-03978-2", status: .verified, note: "Abstract read. Negative predictive value 91–99%, best cut-off 20.5 mmHg, mean bias −3.3 mmHg.")
+    public static let czosnyka1998 = Reference(
+        id: "czosnyka1998",
+        citation: "Czosnyka M, Matta BF, Smielewski P, Kirkpatrick PJ, Pickard JD. Cerebral perfusion pressure in head-injured patients: a noninvasive assessment using transcranial Doppler ultrasonography. J Neurosurg. 1998;88(5):802-808.",
+        doi: "10.3171/jns.1998.88.5.0802", status: .partiallyVerified, note: "Citation checked; the formula was read in B-ICONIC 2025 and Siró 2026, which cite it.")
+    public static let stolz1999 = Reference(
+        id: "stolz1999",
+        citation: "Stolz E, Gerriets T, Fiss I, Babacan SS, Seidel G, Kaps M. Comparison of transcranial color-coded duplex sonography and cranial CT measurements for determining third ventricle midline shift in space-occupying stroke. AJNR Am J Neuroradiol. 1999;20(8):1567-1571.",
+        status: .verified, note: pubmed)
+    public static let ducrocq1998 = Reference(
+        id: "ducrocq1998",
+        citation: "Ducrocq X, Hassler W, Moritake K, et al. Consensus opinion on diagnosis of cerebral circulatory arrest using Doppler-sonography. J Neurol Sci. 1998;159(2):145-150.",
+        doi: "10.1016/S0022-510X(98)00158-0", status: .partiallyVerified, note: "Abstract read; the criteria come from later reviews that cite it.")
+    public static let deana2024 = Reference(
+        id: "deana2024",
+        citation: "Deana C, Biasucci DG, Aspide R, et al. Transcranial Doppler and color-coded Doppler use for brain death determination in adult patients: a pictorial essay. J Ultrasound Med. 2024;43(5):979-992.",
+        doi: "10.1002/jum.16421", status: .verified, note: pubmed)
+    public static let ibccSono = Reference(
+        id: "ibccSono",
+        citation: "Farkas J. Neurosonology. Internet Book of Critical Care (IBCC), emcrit.org/ibcc/sono (accessed 2026-12-26).",
+        status: .partiallyVerified, note: "Secondary source, read online.")
+    public static let pocusTCD = Reference(
+        id: "pocusTCD",
+        citation: "Show Me The POCUS. Transcranial Doppler. showmethepocus.com/transcranial-doppler (accessed 2026-12-26).",
+        status: .partiallyVerified, note: "Secondary source, read online.")
+    public static let nicu2025 = Reference(
+        id: "nicu2025",
+        citation: "NICU 2025 course notes, sessions 7 and 8 (Sarwal A): transcranial Doppler and brain ultrasound, basics and advanced; pathologies volume (subarachnoid haemorrhage, brain death).",
+        status: .partiallyVerified, note: "Course notes supplied by Dave, read in full for these chapters. Unpublished.")
+    public static let grittiTCCD = Reference(
+        id: "grittiTCCD",
+        citation: "Gritti P. TCCD, chapter from the Neuro Masterclass lecture.",
+        status: .partiallyVerified, note: "Course material supplied by Dave. Colours of the contralateral arteries, M2 and P1/P2. Unpublished.")
+    public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
+                             czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD]
+}

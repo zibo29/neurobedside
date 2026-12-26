@@ -13,6 +13,8 @@ struct ChoiceTile: View {
     var systemImage: String? = nil
     let selected: Bool
     var tint: Color = .accentColor
+    /// Narrow tiles (three per row) drop the tick so labels are not hyphenated; the fill shows the choice.
+    var showsCheck = true
     let action: () -> Void
 
     var body: some View {
@@ -22,7 +24,7 @@ struct ChoiceTile: View {
                 Text(title).font(.callout.weight(.semibold)).multilineTextAlignment(.leading)
                     .lineLimit(2).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
-                if selected { Image(systemName: "checkmark.circle.fill") }
+                if selected && showsCheck { Image(systemName: "checkmark.circle.fill") }
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: Bedside.tapHeight)
@@ -49,7 +51,7 @@ struct ChoiceRow<T: Hashable>: View {
             Label(title, systemImage: systemImage).font(.headline)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
                 ForEach(options, id: \.self) { option in
-                    ChoiceTile(title: label(option), selected: selection == option) {
+                    ChoiceTile(title: label(option), selected: selection == option, showsCheck: columns < 3) {
                         selection = (selection == option) ? nil : option
                     }
                 }

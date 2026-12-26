@@ -12,8 +12,8 @@ category (coma, VS/UWS, MCS−, MCS+, eMCS; CMD recorded only from fMRI/EEG).
 - **No network, no cloud, no camera, no AI, no analytics.** No networking code; empty privacy manifest.
 - Data stay on the device: SwiftData store with `NSFileProtectionComplete`, excluded from iCloud backup,
   CloudKit off. Patients identified by a pseudonymous label only. Optional Face ID / passcode lock.
-- Modular: each evaluation is an `AssessmentModuleID` with a versioned JSON payload. **TCCD** is already
-  reserved (`TCCDPayload`, placeholder screen) so it can be added without a data migration.
+- Modular: each evaluation is an `AssessmentModuleID` with a versioned JSON payload, so new
+  modules need no data migration.
 
 ## Structure
 ```
@@ -22,7 +22,8 @@ Packages/NeuroCore/          Pure-Swift clinical logic + unit tests (no UI)
   GCS.swift, FOUR.swift      Items, options, help guides
   CRSRFast.swift             CRSR-FAST items, stop rule, confounders, completion codes
   DoCClassifier.swift        Category suggestion + advisories
-  AssessmentModules.swift    Module registry, stored payloads (incl. TCCD placeholder)
+  AssessmentModules.swift    Module registry, stored payloads
+  TCCD.swift                 Transcranial colour-coded Doppler: colours, normal values, calculators
 NeuroBedside/                SwiftUI app
 docs/                        Clinical logic, references, regulatory notes
 project.yml                  XcodeGen spec

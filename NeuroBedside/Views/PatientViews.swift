@@ -108,11 +108,7 @@ struct PatientDetailView: View {
             ForEach(ModuleSection.allCases, id: \.self) { section in
                 Section(section.title) {
                     ForEach(ModuleRegistry.modules.filter { $0.section == section }) { m in
-                        if m.isAvailable {
-                            NavigationLink { moduleView(m.id) } label: { ModuleRow(module: m) }
-                        } else {
-                            NavigationLink { TCCDPlaceholderView() } label: { ModuleRow(module: m).opacity(0.5) }
-                        }
+                        NavigationLink { moduleView(m.id) } label: { ModuleRow(module: m) }
                     }
                 }
             }
@@ -152,7 +148,7 @@ struct PatientDetailView: View {
         case .modifiedFisher: ModifiedFisherView(patient: patient)
         case .isncsci: ISNCSCIView(patient: patient)
         case .brainDeath: BrainDeathView(patient: patient)
-        case .tccd: TCCDPlaceholderView()
+        case .tccd: TCCDView(patient: patient)
         }
     }
 }
@@ -164,12 +160,5 @@ private struct ModuleRow: View {
             Text(module.title).font(.headline)
             Text(module.subtitle).font(.caption).foregroundStyle(.secondary)
         }
-    }
-}
-
-struct TCCDPlaceholderView: View {
-    var body: some View {
-        ContentUnavailableView("TCCD – coming later", systemImage: "waveform.path.ecg",
-                               description: Text("A transcranial colour-coded Doppler module is planned. The data format is already reserved so it can be added without losing existing records."))
     }
 }

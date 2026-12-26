@@ -1,6 +1,6 @@
 import Foundation
 
-/// Every evaluation the app offers is an "assessment module". New modules (e.g. TCCD) are added by
+/// Every evaluation the app offers is an "assessment module". New modules are added by
 /// registering a descriptor here and adding one SwiftUI entry view; stored assessments keep the module id
 /// and a versioned JSON payload, so no data-model migration is needed for a new module.
 public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
@@ -15,15 +15,15 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
     case modifiedFisher
     case isncsci
     case brainDeath
-    /// Transcranial colour-coded duplex/Doppler. Reserved, not implemented yet.
+    /// Transcranial colour-coded Doppler.
     case tccd
 }
 
 public enum ModuleSection: String, Sendable, CaseIterable {
     case consciousness = "Consciousness"
     case pathology = "Pathology scores"
+    case doppler = "Transcranial Doppler"
     case brainDeath = "Brain death"
-    case future = "Coming later"
     public var title: String { tr(rawValue) }
 }
 
@@ -34,7 +34,7 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
         case .gcs, .four, .crsrFast, .sedationDelirium: return .consciousness
         case .nihss, .strokeBP, .ichScore, .modifiedFisher, .isncsci, .postAnoxic: return .pathology
         case .brainDeath: return .brainDeath
-        case .tccd: return .future
+        case .tccd: return .doppler
         }
     }
     public let title: String
@@ -57,7 +57,7 @@ public enum ModuleRegistry {
         .init(id: .isncsci, title: tr("ASIA / ISNCSCI"), subtitle: tr("Spinal cord injury: levels and AIS A–E"), isAvailable: true, payloadVersion: 1, referenceIDs: ["rupp2021", "isncsciItalian"]),
         .init(id: .postAnoxic, title: tr("Post-anoxic coma"), subtitle: tr("ERC-ESICM 2025 prognostication checklist"), isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
         .init(id: .brainDeath, title: tr("Brain death criteria"), subtitle: tr("International or Italy (DM 11/04/2008)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["greer2023", "dm2008"]),
-        .init(id: .tccd, title: "TCCD", subtitle: tr("Transcranial colour-coded Doppler – coming later"), isAvailable: false, payloadVersion: 0, referenceIDs: [])
+        .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, circulatory arrest"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"])
     ]
 }
 
@@ -189,20 +189,6 @@ public struct CRSRFastPayload: Codable, Sendable, Equatable {
         guard !extra.isEmpty else { return c }
         return Classification(fastConscious: c.fastConscious, category: c.category, advisories: extra + c.advisories)
     }
-}
-
-/// Placeholder for the future TCCD module, so the storage format is defined from day one.
-/// Fields are indicative only and will be specified with the clinical lead.
-public struct TCCDPayload: Codable, Sendable, Equatable {
-    public struct VesselMeasurement: Codable, Sendable, Equatable {
-        public var vessel: String        // e.g. "MCA M1 right"
-        public var psv: Double?          // cm/s
-        public var edv: Double?          // cm/s
-        public var mfv: Double?          // cm/s
-        public var pulsatilityIndex: Double?
-    }
-    public var measurements: [VesselMeasurement] = []
-    public var notes: String = ""
 }
 
 public struct NIHSSPayload: Codable, Sendable, Equatable {
