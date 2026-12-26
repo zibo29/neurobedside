@@ -680,6 +680,7 @@ struct CEEGView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(step == s ? .isSelected : [])
+                .accessibilityRemoveTraits(step == s ? [] : .isSelected)
             }
         }
         .padding(.horizontal).padding(.vertical, 8)
@@ -860,7 +861,9 @@ struct ElectrodeMap: View {
             if step == .midline || step == .circumference {
                 ForEach([0.8, -0.8], id: \.self) { y in
                     Circle().fill(Color.accentColor).frame(width: 3 * k, height: 3 * k).position(point(0, y, k))
-                    Text(verbatim: y > 0 ? "Fpz" : "Oz").position(x: 50 * k, y: point(0, y, k).y + (y > 0 ? 4 : -4) * k)
+                    Text(verbatim: y > 0 ? "Fpz" : "Oz")
+                        .padding(.horizontal, 0.6 * k).background(Color(.secondarySystemBackground))      // hides the line behind the name
+                        .position(x: 50 * k, y: point(0, y, k).y + (y > 0 ? 4 : -4) * k)
                 }
             }
             if step == .midline {

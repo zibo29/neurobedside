@@ -257,8 +257,11 @@ public struct SeizurePayload: Codable, Sendable, Equatable {
         } else {
             parts.append(tr(isRefractory ? "Refractory status epilepticus" : "Seizure in progress"))
         }
+        if let weight, !isWeightUnusable { parts.append("\(weight.formatted(.number.precision(.fractionLength(0...1)))) kg") }
         parts += given.sorted { $0.at < $1.at }.map { g in
-            "\(Seizure.drug(g.drug)?.name ?? g.drug.rawValue) \(g.amount) \(g.at.formatted(date: .omitted, time: .shortened))"
+            // Time of day and minutes from the start of the seizure.
+            let after = startedAt.map { Int((g.at.timeIntervalSince($0) / 60).rounded(.down)) }.flatMap { $0 >= 0 ? " (+\($0) min)" : nil } ?? ""
+            return "\(Seizure.drug(g.drug)?.name ?? g.drug.rawValue) \(g.amount) \(g.at.formatted(date: .omitted, time: .shortened))\(after)"
         }
         return parts.joined(separator: " · ")
     }
