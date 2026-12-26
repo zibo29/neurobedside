@@ -141,3 +141,4 @@ ask ASIA before any commercial or public release. Source PDFs stay in the git-ig
 | fda2023 | FDA guidance on diagnostic ultrasound systems and transducers, 2023 | partially verified: ophthalmic limits read |
 | connolly2018 | Connolly F et al. Arteriovenous index, vasospasm after SAH. J Neurosurg 2018;129(5):1136-1142. doi 10.3171/2017.5.JNS17232 | verified: abstract |
 | oertel2005 | Oertel M et al. Posttraumatic vasospasm. J Neurosurg 2005;103(5):812-824. doi 10.3171/jns.2005.103.5.0812 | verified: abstract |
+| baska2024 | Baska A et al. Transcranial sonography: practical use in the ICU. Anaesthesiol Intensive Ther 2024;56(5):267-276. doi 10.5114/ait.2024.146640 | verified: relevant passages |

@@ -170,7 +170,7 @@ extension TCCDPayload {
                 let m = self[.init(.mca, side)]
                 guard !m.isInconsistent, !m.isImplausible, let pi = m.pulsatilityIndex, let edv = m.edv else { return nil }
                 switch TCCD.piFinding(pi, edv: edv) {
-                case .normal: return .negative
+                case .low, .normal: return .negative       // low resistance is not a sign of high ICP
                 case .raised: return .borderline
                 case .lowFlow: return .abnormal
                 }

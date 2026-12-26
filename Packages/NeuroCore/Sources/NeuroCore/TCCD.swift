@@ -275,6 +275,8 @@ public enum TCCD {
 
     // MARK: Pressure
 
+    /// Lower limit of the normal pulsatility index (Siró 2026).
+    public static let lowPI = 0.7
     /// Upper limit of the normal pulsatility index.
     public static let highPI = 1.2
     /// PI above this value with a diastolic velocity below 20 cm/s suggests low flow, possibly from high ICP (B-ICONIC).
@@ -294,18 +296,29 @@ public enum TCCD {
         }
     }
     public enum PIFinding: Sendable {
-        case normal, raised, lowFlow
+        case low, normal, raised, lowFlow
         public var title: String {
             switch self {
+            case .low: return tr("Pulsatility low")
             case .normal: return tr("Pulsatility within normal limits")
             case .raised: return tr("Pulsatility raised")
             case .lowFlow: return tr("Low flow: possible high ICP")
             }
         }
+        /// What the number means.
+        public var meaning: String {
+            switch self {
+            case .low: return tr("Low resistance downstream: dilated vessels, as with high PaCO2 or hyperaemia. Below 0.5 look for a narrowing upstream.")
+            case .normal: return tr("Normal resistance downstream. On its own it does not exclude high ICP.")
+            case .raised: return tr("More resistance downstream: rising ICP, low PaCO2, or a narrowing further along the artery. If only one side is high, think of a local cause.")
+            case .lowFlow: return tr("Very little flow in diastole: perfusion may be at risk because of high ICP. Check the optic nerve and the other signs now.")
+            }
+        }
     }
+    public static let piCutoffs = tr("Normal 0.7–1.2. Low flow: above 1.3 with EDV below 20 cm/s.")
     public static func piFinding(_ pi: Double, edv: Double) -> PIFinding {
         if pi > alarmPI && edv < lowDiastolic { return .lowFlow }
-        return pi > highPI ? .raised : .normal
+        return pi > highPI ? .raised : pi < lowPI ? .low : .normal
     }
 
     public struct PressureEstimate: Equatable, Sendable {
@@ -561,7 +574,7 @@ extension TCCD {
         ],
         whatCounts: [
             tr("nICP below 20 mmHg: intracranial hypertension unlikely. Above 22 mmHg: suspected. If the sides differ, use the worse one."),
-            tr("Pulsatility index: normal up to 1.2. Above 1.3 with EDV below 20 cm/s: low flow, possible high ICP."),
+            tr("Pulsatility index: it shows the resistance downstream of the artery. Normal 0.7–1.2. Above 1.3 with EDV below 20 cm/s: low flow, possible high ICP. Below 0.7: dilated vessels."),
             tr("High on both sides: think of raised ICP. High on one side: think of a local cause, such as stenosis or vasospasm."),
             tr("Midline shift of 5 mm or more is significant; confirm with CT.")
         ],
@@ -572,7 +585,7 @@ extension TCCD {
             tr("PaCO2, blood pressure and heart rate change the pulsatility index: check that ventilation is stable."),
             tr("Do not use it with non-pulsatile flow (V-A ECMO, LVAD). A previous craniectomy changes the measurements.")
         ],
-        referenceIDs: ["robba2025", "robba2026", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025", "sonic2025"])
+        referenceIDs: ["robba2025", "robba2026", "siro2026", "baska2024", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025", "sonic2025"])
 
     public static let arrestGuide = HelpGuide(
         howToElicit: [
@@ -640,6 +653,10 @@ public enum TCCDReferences {
         id: "soustiel2002",
         citation: "Soustiel JF, Shik V, Shreiber R, Tavor Y, Goldsher D. Basilar vasospasm diagnosis: investigation of a modified \"Lindegaard Index\". Stroke. 2002;33(1):72-77.",
         doi: "10.1161/hs0102.100484", status: .verified, note: "Abstract read. Extracranial vertebral artery at 45–55 mm, mean of the two sides.")
+    public static let baska2024 = Reference(
+        id: "baska2024",
+        citation: "Baska A, Sporysz-Janiec K, Figura M, Andruszkiewicz P, Zawadka M. Transcranial sonography: practical use in the intensive care unit. Anaesthesiol Intensive Ther. 2024;56(5):267-276.",
+        doi: "10.5114/ait.2024.146640", status: .verified, note: "Pulsatility passages read in the full text: below 0.5 suggests a narrowing upstream, above 1.2 one downstream.")
     public static let connolly2018 = Reference(
         id: "connolly2018",
         citation: "Connolly F, Schreiber SJ, Leithner C, Bohner G, Vajkoczy P, Valdueza JM. Assessment of intracranial venous blood flow after subarachnoid hemorrhage: a new approach to diagnose vasospasm with transcranial color-coded duplex sonography. J Neurosurg. 2018;129(5):1136-1142.",
@@ -722,5 +739,5 @@ public enum TCCDReferences {
         status: .partiallyVerified, note: "Table and section on ophthalmic use read: MI 0.23 or less, TI 1 or less.")
     public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
                              czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025,
-                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005]
+                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005, baska2024]
 }

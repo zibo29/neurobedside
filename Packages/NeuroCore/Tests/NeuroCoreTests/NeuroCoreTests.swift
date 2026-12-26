@@ -938,6 +938,8 @@ final class TCCDTests: XCTestCase {
         XCTAssertEqual(TCCD.PressureEstimate(cpp: 0, icp: 22).suspicion, .borderline)
         XCTAssertNil(TCCD.pressure(map: 90, edv: 70, mean: 60))
         XCTAssertEqual(TCCD.piFinding(1.2, edv: 30), .normal)
+        XCTAssertEqual(TCCD.piFinding(0.7, edv: 60), .normal)
+        XCTAssertEqual(TCCD.piFinding(0.6, edv: 60), .low)
         XCTAssertEqual(TCCD.piFinding(1.6, edv: 25), .raised)
         XCTAssertEqual(TCCD.piFinding(1.6, edv: 15), .lowFlow)
         XCTAssertEqual(TCCD.midlineShift(right: 62, left: 74), 6, accuracy: 0.001)

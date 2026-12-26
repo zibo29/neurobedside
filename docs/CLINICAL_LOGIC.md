@@ -253,3 +253,6 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - Build 26, arteriovenous index calculator (Dave): MCA mean / basal vein of Rosenthal mean, cut-off > 10 with mean velocities (Connolly 2018, 102 patients with SAH,
   accuracy 87%). It gives no grade. Used for the overall MCA finding only when the Lindegaard ratio is missing; when both are present both results are shown and
   Lindegaard decides. Reading ≤ 10 with MCA ≥ 120 cm/s as hyperaemia, and > 10 below 120 as "repeat soon", mirrors the Lindegaard rule (app choice).
+- Build 28, pulsatility index with cut-offs and meaning (Dave): normal 0.7–1.2 (Siró 2026, p. 5); < 0.7 low resistance, not a sign of high ICP; < 0.5 suggests a narrowing upstream
+  (Baska 2024, which gives 0.5–1.2 as normal); > 1.3 with EDV < 20 cm/s low flow (B-ICONIC 29). The bar is schematic: its bands have fixed widths. The PI cut-off of
+  1.4 in the post-traumatic chapter is not used.

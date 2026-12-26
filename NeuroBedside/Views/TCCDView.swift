@@ -544,8 +544,11 @@ struct TCCDView: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 let finding = TCCD.piFinding(pi, edv: edv)
-                Label(finding.title, systemImage: "waveform.path.ecg").font(.callout.weight(.semibold))
-                    .foregroundStyle(finding == .normal ? Color.secondary : finding == .raised ? .orange : .red)
+                Divider()
+                Label(finding.title, systemImage: "waveform.path.ecg").font(.callout.weight(.semibold)).foregroundStyle(finding.tint)
+                PulsatilityScale(value: pi, tint: finding.tint)
+                Text(finding.meaning).font(.callout).fixedSize(horizontal: false, vertical: true)
+                Text(TCCD.piCutoffs).font(.caption).foregroundStyle(.secondary)
             }
         }
         .bedsideCard(tint: payload.pressure(side)?.suspicion.tint)
@@ -630,6 +633,59 @@ struct TCCDView: View {
             .padding(.horizontal, 10).padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 44)
             .foregroundStyle(OnFill(tint)).background(tint, in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+extension TCCD.PIFinding {
+    var tint: Color {
+        switch self {
+        case .low: return .teal
+        case .normal: return .green
+        case .raised: return .orange
+        case .lowFlow: return .red
+        }
+    }
+}
+
+/// Bands of the pulsatility index with a marker on the measured value. Each band has a fixed width, so the scale is not linear.
+private struct PulsatilityScale: View {
+    let value: Double
+    let tint: Color
+    private struct Band { let from, to: Double; let width: CGFloat; let color: Color }
+    private static let bands = [
+        Band(from: 0.2, to: TCCD.lowPI, width: 0.22, color: .teal),
+        Band(from: TCCD.lowPI, to: TCCD.highPI, width: 0.38, color: .green),
+        Band(from: TCCD.highPI, to: TCCD.alarmPI, width: 0.14, color: .orange),
+        Band(from: TCCD.alarmPI, to: 2.5, width: 0.26, color: .red)
+    ]
+    /// 0…1 along the bar.
+    private static func position(_ v: Double) -> CGFloat {
+        var x: CGFloat = 0
+        for b in bands {
+            if v <= b.to { return x + b.width * CGFloat(max(0, (v - b.from) / (b.to - b.from))) }
+            x += b.width
+        }
+        return 1
+    }
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            HStack(spacing: 0) {
+                ForEach(Self.bands.indices, id: \.self) { i in
+                    Rectangle().fill(Self.bands[i].color.opacity(0.55)).frame(width: w * Self.bands[i].width)
+                }
+            }
+            .frame(height: 12).clipShape(Capsule()).offset(y: 14)
+            Image(systemName: "arrowtriangle.down.fill").font(.system(size: 14)).foregroundStyle(tint)
+                .position(x: min(max(w * Self.position(value), 7), w - 7), y: 6)
+            ForEach([TCCD.lowPI, TCCD.highPI, TCCD.alarmPI], id: \.self) { limit in
+                Text(verbatim: limit.formatted(.number.precision(.fractionLength(1))))
+                    .font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(.secondary)
+                    .position(x: w * Self.position(limit), y: 36)
+            }
+        }
+        .frame(height: 44)
+        .accessibilityHidden(true)      // the texts next to it say the same
     }
 }
 
