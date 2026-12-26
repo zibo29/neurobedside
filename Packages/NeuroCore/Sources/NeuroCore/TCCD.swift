@@ -436,6 +436,11 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
         guard let mean = self[.init(.mca, side)].mean, let index = arteriovenousIndex(side) else { return nil }
         return TCCD.mcaSpasm(mean: mean, arteriovenousIndex: index)
     }
+    /// One index points to vasospasm and the other does not.
+    public func ratiosDisagree(_ side: TCCD.Side) -> Bool {
+        guard lindegaard(side) != nil, let a = mcaSpasm(side), let b = veinSpasm(side) else { return false }
+        return (a >= .suspected) != (b >= .suspected)
+    }
     /// Mean of the two extracranial vertebral arteries, or the only one measured.
     public var extracranialVertebralMean: Double? {
         let v = TCCD.Side.allCases.compactMap { self[.init(.vaV3, $0)].mean }

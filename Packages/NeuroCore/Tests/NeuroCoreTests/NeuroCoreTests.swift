@@ -900,6 +900,10 @@ final class TCCDTests: XCTestCase {
         p[.init(.icaNeck, .right)].machineMean = 30                          // Lindegaard 5 takes over and grades
         XCTAssertEqual(p.mcaSpasm(.right), .moderate)
         XCTAssertEqual(p.veinSpasm(.right), .hyperaemia)
+        XCTAssertTrue(p.ratiosDisagree(.right))
+        XCTAssertFalse(p.ratiosDisagree(.left))
+        p.rosenthalRight = 12
+        XCTAssertFalse(p.ratiosDisagree(.right))
         XCTAssertEqual(TCCD.mcaSpasm(mean: 100, arteriovenousIndex: 11), .ratioOnly)
         p.rosenthalRight = 0
         XCTAssertNil(p.arteriovenousIndex(.right))

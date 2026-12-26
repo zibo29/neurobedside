@@ -379,6 +379,10 @@ struct TCCDView: View {
                     }
                     if let index = payload.arteriovenousIndex(side) { ratio("Arteriovenous index", index) }
                     if let s = payload.veinSpasm(side) { spasm(s) }
+                    if payload.ratiosDisagree(side) {
+                        Label("The two indices disagree: the grade follows Lindegaard. Repeat the measurements.", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .bedsideCard(tint: payload.mcaSpasm(side)?.tint)
             }

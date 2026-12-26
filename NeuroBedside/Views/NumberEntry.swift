@@ -14,6 +14,8 @@ struct NumberBoxRow<Field: Hashable>: View {
     /// Calculated value, shown in grey while the box is empty.
     var suggestion: Double? = nil
     @State private var text = ""
+    /// Last value this box wrote. A different one in `value` was set from outside.
+    @State private var written: Double?
     private var focused: Bool { focus.wrappedValue == field }
     /// Text that is not a number, such as two decimal separators.
     private var invalid: Bool { !text.isEmpty && Self.parse(text) == nil }
@@ -63,13 +65,15 @@ struct NumberBoxRow<Field: Hashable>: View {
                 UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
             }
         }
-        .onAppear { if text.isEmpty { text = Self.format(value) } }
+        .onAppear { if text.isEmpty { written = value; text = Self.format(value) } }
         .onChange(of: text) { _, new in
             // Text written by the app may be rounded: never read it back, or 29.96 mL would become 30.
-            if new != Self.format(value) { value = Self.parse(new) }
+            if new != Self.format(value) { written = Self.parse(new); value = written }
         }
-        .onChange(of: value) { _, new in
-            if new != Self.parse(text) { text = Self.format(new) }   // set from outside, e.g. the ABC/2 button
+        .onChange(of: value) { _, _ in
+            // Only for changes from outside, e.g. the ABC/2 button. Comparing with the text instead would undo
+            // a digit typed while the previous one is still being processed.
+            if value != written { written = value; text = Self.format(value) }
         }
     }
 
