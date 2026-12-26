@@ -256,3 +256,5 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - Build 28, pulsatility index with cut-offs and meaning (Dave): normal 0.7–1.2 (Siró 2026, p. 5); < 0.7 low resistance, not a sign of high ICP; < 0.5 suggests a narrowing upstream
   (Baska 2024, which gives 0.5–1.2 as normal); > 1.3 with EDV < 20 cm/s low flow (B-ICONIC 29). The bar is schematic: its bands have fixed widths. The PI cut-off of
   1.4 in the post-traumatic chapter is not used.
+- Build 29: the pulsatility bar, meaning and cut-offs are on the arteries page, in the card of the artery (Dave). The nICP page keeps the number and its one-line finding,
+  because it is one of the three signs of the combined result. No judgement for ophthalmic, V3 and neck ICA; "low flow" only for the MCA.

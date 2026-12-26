@@ -320,9 +320,20 @@ struct TCCDView: View {
                 case nil: EmptyView()
                 }
             }
+            if let pi = payload[site].pulsatilityIndex, let edv = payload[site].edv { pulsatility(pi, edv: edv, in: v) }
         }
         .bedsideCard(tint: flow.color)
         .id(site)
+    }
+
+    @ViewBuilder private func pulsatility(_ pi: Double, edv: Double, in vessel: TCCD.Vessel) -> some View {
+        if let finding = TCCD.piFinding(pi, edv: edv, in: vessel) {
+            Divider()
+            Label(finding.title, systemImage: "waveform.path.ecg").font(.callout.weight(.semibold)).foregroundStyle(finding.tint)
+            PulsatilityScale(value: pi, tint: finding.tint)
+            Text(finding.meaning).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Text(vessel == .mca ? TCCD.piCutoffs : TCCD.piNormalRange).font(.caption).foregroundStyle(.secondary)
+        }
     }
 
     // MARK: Entry
@@ -544,11 +555,7 @@ struct TCCDView: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 let finding = TCCD.piFinding(pi, edv: edv)
-                Divider()
                 Label(finding.title, systemImage: "waveform.path.ecg").font(.callout.weight(.semibold)).foregroundStyle(finding.tint)
-                PulsatilityScale(value: pi, tint: finding.tint)
-                Text(finding.meaning).font(.callout).fixedSize(horizontal: false, vertical: true)
-                Text(TCCD.piCutoffs).font(.caption).foregroundStyle(.secondary)
             }
         }
         .bedsideCard(tint: payload.pressure(side)?.suspicion.tint)

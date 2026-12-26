@@ -315,10 +315,21 @@ public enum TCCD {
             }
         }
     }
+    public static let piNormalRange = tr("Normal 0.7–1.2.")
     public static let piCutoffs = tr("Normal 0.7–1.2. Low flow: above 1.3 with EDV below 20 cm/s.")
     public static func piFinding(_ pi: Double, edv: Double) -> PIFinding {
         if pi > alarmPI && edv < lowDiastolic { return .lowFlow }
         return pi > highPI ? .raised : pi < lowPI ? .low : .normal
+    }
+
+    /// The cut-offs hold for the intracranial arteries. The ophthalmic, extracranial vertebral and neck carotid arteries have
+    /// a different resistance: no judgement. "Low flow" is a criterion of the MCA only (B-ICONIC).
+    public static func piFinding(_ pi: Double, edv: Double, in vessel: Vessel) -> PIFinding? {
+        switch vessel {
+        case .ophthalmic, .vaV3, .icaNeck: return nil
+        case .mca: return piFinding(pi, edv: edv)
+        default: return pi > highPI ? .raised : pi < lowPI ? .low : .normal
+        }
     }
 
     public struct PressureEstimate: Equatable, Sendable {
@@ -609,11 +620,13 @@ extension TCCD {
         howToElicit: [
             tr("Choose the window and the side of the probe: the map shows the colours expected in a normal subject."),
             tr("Tap an artery to see depth and normal velocity, and to enter your values."),
+            tr("Pulsatility index = (PSV − EDV) / mean velocity"),
             tr("Use pulsed Doppler with a 5–10 mm gate and keep the beam as parallel to the artery as possible.")
         ],
         whatCounts: [
             tr("Red: flow toward the probe. Blue: flow away from the probe. Check that the colour scale on the machine is not inverted."),
             tr("Through the opposite temporal window the colours invert."),
+            tr("Pulsatility index: it shows the resistance downstream of the artery. Normal 0.7–1.2. Above 1.3 with EDV below 20 cm/s: low flow, possible high ICP. Below 0.7: dilated vessels."),
             tr("Children: higher upper limits. MCA < 170, ACA < 150, siphon < 130, PCA and basilar < 100, vertebral < 80 cm/s. The app judges adult values only."),
             tr("Grey: segments not studied from that window. M3, A3 and P3 are drawn only for orientation.")
         ],
@@ -624,7 +637,7 @@ extension TCCD {
             tr("Angle correction: leave it off, because the normal values are uncorrected. If you use it, only with a clear stretch of vessel and never above 60°."),
             tr("If no window is found on one side, try the other.")
         ],
-        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025", "bartels2024", "fda2023"])
+        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025", "bartels2024", "fda2023", "robba2025", "baska2024"])
 }
 
 public enum TCCDReferences {
