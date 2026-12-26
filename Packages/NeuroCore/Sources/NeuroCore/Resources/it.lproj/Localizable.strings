@@ -889,7 +889,6 @@
 "The map is a simplified drawing: variants of the circle of Willis are common." = "La mappa è un disegno semplificato: le varianti del poligono di Willis sono frequenti.";
 "Normal velocities are without angle correction. They fall with age and rise with PaCO2, anaemia and blood pressure." = "Le velocità normali sono senza correzione d'angolo. Si riducono con l'età e aumentano con PaCO2, anemia e pressione arteriosa.";
 "If no window is found on one side, try the other." = "Se da un lato la finestra non si trova, provare dall'altro.";
-"Circle of Willis, vasospasm, nICP, circulatory arrest" = "Poligono di Willis, vasospasmo, nICP, arresto di circolo";
 "Transcranial Doppler" = "Doppler transcranico";
 "Children: higher upper limits. MCA < 170, ACA < 150, siphon < 130, PCA and basilar < 100, vertebral < 80 cm/s. The app judges adult values only." = "Bambini: limiti superiori più alti. ACM < 170, ACA < 150, sifone < 130, ACP e basilare < 100, vertebrale < 80 cm/s. L'app valuta solo i valori dell'adulto.";
 "toward the right" = "verso destra";
@@ -970,3 +969,7 @@
 "Above the cheekbone, between the outer corner of the eye and the ear, marker toward the eye (cardiac preset: toward the occiput). Landmark: the butterfly-shaped midbrain." = "Sopra l'arcata zigomatica, tra il canto esterno dell'occhio e l'orecchio, marker verso l'occhio (preset cardiologico: verso l'occipite). Punto di repere: il mesencefalo a farfalla.";
 "On the closed eyelid, with gel and without pressing. Reduce the output power first." = "Sulla palpebra chiusa, con gel e senza premere. Ridurre prima la potenza di emissione.";
 "The overall result needs two abnormal signs among optic nerve, nICP and pulsatility. nICP and pulsatility come from the same Doppler trace, so the optic nerve adds more information. B-ICONIC also uses pupillometry (NPi below 3) and was written for head injury." = "Il risultato complessivo richiede due segni patologici tra nervo ottico, nICP e pulsatilità. nICP e pulsatilità derivano dallo stesso tracciato Doppler: il nervo ottico aggiunge quindi più informazioni. B-ICONIC usa anche la pupillometria (NPi sotto 3) ed è stato scritto per il trauma cranico.";
+"Circle of Willis, vasospasm, nICP, optic nerve, circulatory arrest" = "Poligono di Willis, vasospasmo, nICP, nervo ottico, arresto di circolo";
+"CRS-R FAST, GCS, FOUR, RASS + CAM-ICU" = "CRS-R FAST, GCS, FOUR, RASS + CAM-ICU";
+"Stroke, haemorrhage, spinal cord, post-anoxic coma" = "Ictus, emorragie, midollo spinale, coma post-anossico";
+"Arteries, vasospasm, nICP, optic nerve" = "Arterie, vasospasmo, nICP, nervo ottico";

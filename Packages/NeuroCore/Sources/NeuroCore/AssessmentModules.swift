@@ -25,9 +25,18 @@ public enum ModuleSection: String, Sendable, CaseIterable {
     case doppler = "Transcranial Doppler"
     case brainDeath = "Brain death"
     public var title: String { tr(rawValue) }
+    /// What the tile on the main page contains.
+    public var subtitle: String {
+        switch self {
+        case .consciousness: return tr("CRS-R FAST, GCS, FOUR, RASS + CAM-ICU")
+        case .pathology: return tr("Stroke, haemorrhage, spinal cord, post-anoxic coma")
+        case .doppler: return tr("Arteries, vasospasm, nICP, optic nerve")
+        case .brainDeath: return tr("International or Italy (DM 11/04/2008)")
+        }
+    }
 }
 
-/// Rows of the "Pathologies" section: named by disease, with the score underneath.
+/// Tiles of the "Pathologies" submenu: named by disease, with the score underneath.
 /// A pathology with more than one module opens a submenu.
 public enum Pathology: String, Sendable, CaseIterable, Identifiable {
     case stroke, intracerebralHaemorrhage, subarachnoidHaemorrhage, spinalCordInjury, postAnoxicComa
@@ -93,7 +102,7 @@ public enum ModuleRegistry {
         .init(id: .isncsci, title: tr("ASIA / ISNCSCI"), subtitle: tr("Spinal cord injury: levels and AIS A–E"), isAvailable: true, payloadVersion: 1, referenceIDs: ["rupp2021", "isncsciItalian"]),
         .init(id: .postAnoxic, title: tr("Post-anoxic coma"), subtitle: tr("ERC-ESICM 2025 prognostication checklist"), isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
         .init(id: .brainDeath, title: tr("Brain death criteria"), subtitle: tr("International or Italy (DM 11/04/2008)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["greer2023", "dm2008"]),
-        .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, circulatory arrest"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"])
+        .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, optic nerve, circulatory arrest"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"])
     ]
 }
 

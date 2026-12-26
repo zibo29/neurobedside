@@ -100,59 +100,112 @@ struct AddPatientView: View {
     }
 }
 
+/// Main page of a patient: four large tiles, no scrolling, and the history folded at the bottom.
 struct PatientDetailView: View {
     let patient: Patient
+    @State private var showHistory = false
 
     var body: some View {
-        List {
-            ForEach(ModuleSection.allCases, id: \.self) { section in
-                Section(section.title) {
-                    if section == .pathology {
-                        ForEach(Pathology.allCases) { p in
-                            NavigationLink { pathologyView(p) } label: { ModuleRow(title: p.title, subtitle: p.subtitle) }
-                        }
-                    } else {
-                        ForEach(ModuleRegistry.modules.filter { $0.section == section }) { moduleLink($0) }
-                    }
-                }
-            }
-            Section("History") {
-                if patient.assessments.isEmpty {
-                    Text("No assessments yet").foregroundStyle(.secondary)
-                }
-                ForEach(patient.sortedAssessments) { a in
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text(a.module.flatMap(ModuleRegistry.descriptor)?.title ?? a.moduleRaw).font(.headline)
-                            Spacer()
-                            Text(a.date, format: .dateTime.day().month().hour().minute())
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Text(a.summary).font(.subheadline)
-                        if !a.examiner.isEmpty {
-                            Text("Examiner: \(a.examiner)").font(.caption).foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                MenuGrid {
+                    ForEach(ModuleSection.allCases, id: \.self) { section in
+                        NavigationLink { sectionView(section) } label: {
+                            MenuTile(title: section.title, subtitle: section.subtitle, systemImage: section.systemImage, large: true)
                         }
                     }
                 }
+                history
             }
+            .padding()
         }
+        .oledBackground()
         .navigationTitle(patient.label)
     }
 
-    private func moduleLink(_ m: AssessmentModuleDescriptor) -> some View {
-        NavigationLink { moduleView(m.id) } label: { ModuleRow(title: m.title, subtitle: m.subtitle) }
+    // MARK: History
+
+    private var history: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { withAnimation(.snappy) { showHistory.toggle() } } label: {
+                HStack(spacing: 12) {
+                    IconBadge(systemImage: "clock.arrow.circlepath")
+                    Text("History").font(.headline)
+                    Spacer(minLength: 0)
+                    Text(verbatim: "\(patient.assessments.count)").font(.headline).monospacedDigit().foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down").rotationEffect(.degrees(showHistory ? 180 : 0)).foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(showHistory ? Text("Open") : Text("Closed"))
+            .bedsideCard()
+            if showHistory {
+                if patient.assessments.isEmpty {
+                    Text("No assessments yet").foregroundStyle(.secondary).padding(.horizontal)
+                }
+                LazyVStack(alignment: .leading, spacing: 10) {
+                    ForEach(patient.sortedAssessments) { historyRow($0) }
+                }
+            }
+        }
     }
 
-    /// One module opens directly; more than one opens a submenu.
-    @ViewBuilder private func pathologyView(_ p: Pathology) -> some View {
-        if p.modules.count == 1, let only = p.modules.first {
+    private func historyRow(_ a: AssessmentRecord) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(a.module.flatMap(ModuleRegistry.descriptor)?.title ?? a.moduleRaw).font(.headline)
+                Spacer()
+                Text(a.date, format: .dateTime.day().month().hour().minute())
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Text(a.summary).font(.subheadline)
+            if !a.examiner.isEmpty {
+                Text("Examiner: \(a.examiner)").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .bedsideCard()
+    }
+
+    // MARK: Submenus
+
+    /// A section with one module opens it directly.
+    @ViewBuilder private func sectionView(_ section: ModuleSection) -> some View {
+        switch section {
+        case .pathology:
+            submenu(section.title) {
+                ForEach(Pathology.allCases) { p in
+                    NavigationLink { pathologyView(p) } label: {
+                        MenuTile(title: p.title, subtitle: p.subtitle, systemImage: p.systemImage)
+                    }
+                }
+            }
+        case .consciousness, .doppler, .brainDeath:
+            moduleMenu(section.title, ModuleRegistry.modules.filter { $0.section == section }.map(\.id))
+        }
+    }
+
+    private func pathologyView(_ p: Pathology) -> some View { moduleMenu(p.title, p.modules) }
+
+    @ViewBuilder private func moduleMenu(_ title: String, _ modules: [AssessmentModuleID]) -> some View {
+        if modules.count == 1, let only = modules.first {
             moduleView(only)
         } else {
-            List(p.modules.compactMap(ModuleRegistry.descriptor)) { moduleLink($0) }
-                .oledBackground()
-                .navigationTitle(p.title)
-                .navigationBarTitleDisplayMode(.inline)
+            submenu(title) {
+                ForEach(modules.compactMap(ModuleRegistry.descriptor)) { m in
+                    NavigationLink { moduleView(m.id) } label: {
+                        MenuTile(title: m.title, subtitle: m.subtitle, systemImage: m.id.systemImage)
+                    }
+                }
+            }
         }
+    }
+
+    private func submenu<Tiles: View>(_ title: String, @ViewBuilder tiles: () -> Tiles) -> some View {
+        ScrollView { MenuGrid(content: tiles).padding() }
+            .oledBackground()
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder private func moduleView(_ id: AssessmentModuleID) -> some View {
@@ -173,13 +226,81 @@ struct PatientDetailView: View {
     }
 }
 
-private struct ModuleRow: View {
+/// Two columns of tiles; one column with the largest text sizes.
+private struct MenuGrid<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 12) {
+            content()
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct MenuTile: View {
     let title: String
     let subtitle: String
+    let systemImage: String
+    var large = false
     var body: some View {
-        VStack(alignment: .leading) {
-            Text(title).font(.headline)
-            Text(subtitle).font(.caption).foregroundStyle(.secondary)
+        VStack(spacing: 8) {
+            Image(systemName: systemImage)
+                .font(.system(size: large ? 40 : 32))
+                .foregroundStyle(Color.accentColor)
+                .frame(height: large ? 50 : 40)
+            Text(verbatim: title).font(large ? .title3.bold() : .headline)
+                .lineLimit(2).minimumScaleFactor(0.75)
+            Text(verbatim: subtitle).font(.caption).foregroundStyle(.secondary)
+                .lineLimit(3).minimumScaleFactor(0.85)
+        }
+        .multilineTextAlignment(.center)
+        .padding(12)
+        .frame(maxWidth: .infinity, minHeight: large ? 180 : 150)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension ModuleSection {
+    var systemImage: String {
+        switch self {
+        case .consciousness: return "brain.head.profile"
+        case .pathology: return "cross.case.fill"
+        case .doppler: return "waveform.path.ecg"
+        case .brainDeath: return "list.bullet.clipboard.fill"
+        }
+    }
+}
+
+extension Pathology {
+    var systemImage: String {
+        switch self {
+        case .stroke: return "brain"
+        case .intracerebralHaemorrhage: return "drop.fill"
+        case .subarachnoidHaemorrhage: return "drop.halffull"
+        case .spinalCordInjury: return "figure.stand"
+        case .postAnoxicComa: return "bolt.heart.fill"
+        }
+    }
+}
+
+extension AssessmentModuleID {
+    var systemImage: String {
+        switch self {
+        case .crsrFast: return "hand.point.up.left.fill"
+        case .gcs: return "eye.fill"
+        case .four: return "4.circle.fill"
+        case .sedationDelirium: return "moon.zzz.fill"
+        case .nihss: return "list.number"
+        case .strokeBP: return "gauge.with.dots.needle.67percent"
+        case .ichScore: return Pathology.intracerebralHaemorrhage.systemImage
+        case .modifiedFisher: return Pathology.subarachnoidHaemorrhage.systemImage
+        case .isncsci: return Pathology.spinalCordInjury.systemImage
+        case .postAnoxic: return Pathology.postAnoxicComa.systemImage
+        case .brainDeath: return ModuleSection.brainDeath.systemImage
+        case .tccd: return ModuleSection.doppler.systemImage
         }
     }
 }
