@@ -594,3 +594,5 @@
 "PCom" = "ACoP";
 "ACom" = "ACoA";
 "BA" = "AB";
+"Check the values: they are outside the plausible range." = "Controlla i valori: sono fuori dall'intervallo plausibile.";
+"Calculated: %@" = "Calcolata: %@";

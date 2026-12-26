@@ -21,10 +21,44 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
 
 public enum ModuleSection: String, Sendable, CaseIterable {
     case consciousness = "Consciousness"
-    case pathology = "Pathology scores"
+    case pathology = "Pathologies"
     case doppler = "Transcranial Doppler"
     case brainDeath = "Brain death"
     public var title: String { tr(rawValue) }
+}
+
+/// Rows of the "Pathologies" section: named by disease, with the score underneath.
+/// A pathology with more than one module opens a submenu.
+public enum Pathology: String, Sendable, CaseIterable, Identifiable {
+    case stroke, intracerebralHaemorrhage, subarachnoidHaemorrhage, spinalCordInjury, postAnoxicComa
+    public var id: String { rawValue }
+    public var modules: [AssessmentModuleID] {
+        switch self {
+        case .stroke: return [.nihss, .strokeBP]
+        case .intracerebralHaemorrhage: return [.ichScore]
+        case .subarachnoidHaemorrhage: return [.modifiedFisher]
+        case .spinalCordInjury: return [.isncsci]
+        case .postAnoxicComa: return [.postAnoxic]
+        }
+    }
+    public var title: String {
+        switch self {
+        case .stroke: return tr("Stroke")
+        case .intracerebralHaemorrhage: return tr("Intracerebral haemorrhage")
+        case .subarachnoidHaemorrhage: return tr("Subarachnoid haemorrhage")
+        case .spinalCordInjury: return tr("Spinal cord injury")
+        case .postAnoxicComa: return tr("Post-anoxic coma")
+        }
+    }
+    public var subtitle: String {
+        switch self {
+        case .stroke: return tr("NIHSS and blood pressure target")
+        case .intracerebralHaemorrhage: return tr("ICH score, 0–6")
+        case .subarachnoidHaemorrhage: return tr("Modified Fisher scale, 0–4")
+        case .spinalCordInjury: return tr("ASIA / ISNCSCI: levels and AIS A–E")
+        case .postAnoxicComa: return tr("ERC-ESICM 2025 prognostication checklist")
+        }
+    }
 }
 
 public struct AssessmentModuleDescriptor: Identifiable, Sendable {
@@ -45,6 +79,8 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
 }
 
 public enum ModuleRegistry {
+    public static func descriptor(_ id: AssessmentModuleID) -> AssessmentModuleDescriptor? { modules.first { $0.id == id } }
+
     public static let modules: [AssessmentModuleDescriptor] = [
         .init(id: .crsrFast, title: "CRS-R FAST", subtitle: tr("Is the patient conscious? (~6–10 min)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["bodien2023"]),
         .init(id: .gcs, title: "Glasgow Coma Scale", subtitle: tr("E, V, M with NT and GCS-P"), isAvailable: true, payloadVersion: 1, referenceIDs: ["teasdale2014"]),

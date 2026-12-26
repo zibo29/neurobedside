@@ -138,8 +138,13 @@ public struct StrokeBPPayload: Codable, Sendable, Equatable {
         }
     }
 
+    /// Outside any pressure seen in practice: typing error.
+    public var isImplausible: Bool {
+        !(40...300).contains(sbp ?? 120) || !(20...200).contains(dbp ?? 80)
+    }
+
     public var verdict: StrokeBP.Verdict? {
-        guard let scenario, let sbp, let dbp, sbp > dbp else { return nil }
+        guard !isImplausible, let scenario, let sbp, let dbp, sbp > dbp else { return nil }
         if sbp >= Double(scenario.limit.sbp) || dbp >= Double(scenario.limit.dbp) { return .aboveLimit }
         if let floor = scenario.doNotLowerBelow, sbp < Double(floor) { return .lowSystolic }
         return .withinLimit
@@ -149,7 +154,7 @@ public struct StrokeBPPayload: Codable, Sendable, Equatable {
         guard let scenario else { return tr("Stroke blood pressure: incomplete") }
         var s = trf("%@: BP < %d/%d mmHg", scenario.title, scenario.limit.sbp, scenario.limit.dbp)
         if let tici, thrombectomy == .done { s += " · TICI \(tici.rawValue)" }
-        if let sbp, let dbp { s += trf(" · measured %d/%d", Int(sbp), Int(dbp)) }
+        if !isImplausible, let sbp, let dbp { s += trf(" · measured %d/%d", Int(sbp), Int(dbp)) }
         return s
     }
 }

@@ -10,6 +10,8 @@ struct NumberBoxRow<Field: Hashable>: View {
     let field: Field
     let focus: FocusState<Field?>.Binding
     var wholeNumber = false
+    /// Calculated value, shown in grey while the box is empty.
+    var suggestion: Double? = nil
     @State private var text = ""
     private var focused: Bool { focus.wrappedValue == field }
 
@@ -18,7 +20,10 @@ struct NumberBoxRow<Field: Hashable>: View {
             Text(label).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             ZStack {
-                if text.isEmpty && !focused {
+                if text.isEmpty, let suggestion {
+                    Text(verbatim: Self.format(suggestion)).font(.title3).monospacedDigit().foregroundStyle(.secondary)
+                        .accessibilityLabel(Text("Calculated: \(Self.format(suggestion))"))
+                } else if text.isEmpty && !focused {
                     Image(systemName: "square.and.pencil").foregroundStyle(Color.accentColor).accessibilityHidden(true)
                 }
                 TextField("", text: $text)

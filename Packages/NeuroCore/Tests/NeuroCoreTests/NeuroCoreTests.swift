@@ -808,11 +808,23 @@ final class StrokeBPTests: XCTestCase {
         XCTAssertEqual(p.verdict, .lowSystolic)
         p.tici = .t2a
         XCTAssertEqual(p.verdict, .withinLimit)                             // no floor from trials here
+        p.sbp = 85160
+        XCTAssertTrue(p.isImplausible)
+        XCTAssertNil(p.verdict)
         p.sbp = 70
         XCTAssertNil(p.verdict)                                             // systolic below diastolic: typing error
     }
     func testReferences() {
         for r in StrokeReferences.all { XCTAssertNotNil(Bibliography.reference(r.id)) }
+    }
+}
+
+final class PathologyMenuTests: XCTestCase {
+    func testEveryPathologyModuleIsReachableOnce() {
+        let inMenu = Pathology.allCases.flatMap(\.modules)
+        let inSection = ModuleRegistry.modules.filter { $0.section == .pathology }.map(\.id)
+        XCTAssertEqual(inMenu.count, Set(inMenu).count)
+        XCTAssertEqual(Set(inMenu), Set(inSection))
     }
 }
 
@@ -847,6 +859,10 @@ final class TCCDTests: XCTestCase {
         XCTAssertNil(M(psv: 40, edv: 100).mean)
         XCTAssertTrue(M(psv: 100, edv: 40, machineMean: 120).isInconsistent)
         XCTAssertNil(M(psv: 0, edv: 0).mean)
+        // A mean typed later still gives the ratio, but no PI with the old PSV and EDV.
+        XCTAssertEqual(M(psv: 100, edv: 40, machineMean: 160).mean, 160)
+        XCTAssertNil(M(psv: 100, edv: 40, machineMean: 160).pulsatilityIndex)
+        XCTAssertNil(M(machineMean: 6060).mean)
     }
 
     func testNormalVelocities() {
@@ -900,6 +916,11 @@ final class TCCDTests: XCTestCase {
         XCTAssertEqual(TCCD.piFinding(1.6, edv: 25), .raised)
         XCTAssertEqual(TCCD.piFinding(1.6, edv: 15), .lowFlow)
         XCTAssertEqual(TCCD.midlineShift(right: 62, left: 74), 6, accuracy: 0.001)
+        var p = TCCDPayload()
+        p.midlineRight = 62; p.midlineLeft = 74
+        XCTAssertEqual(p.midlineShiftToward, .right)
+        p.midlineLeft = 62
+        XCTAssertNil(p.midlineShiftToward)
     }
 
     func testArrest() {

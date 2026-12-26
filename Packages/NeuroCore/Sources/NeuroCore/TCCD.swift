@@ -10,6 +10,7 @@ public enum TCCD {
         public var id: String { rawValue }
         public var other: Side { self == .right ? .left : .right }
         public var title: String { self == .right ? tr("Right side") : tr("Left side") }
+        public var towardTitle: String { self == .right ? tr("toward the right") : tr("toward the left") }
         public var mcaTitle: String { self == .right ? tr("Right MCA") : tr("Left MCA") }
     }
 
@@ -127,7 +128,7 @@ public enum TCCD {
         /// What the opposite colour, or another vessel nearby, can mean.
         public var hint: String {
             switch self {
-            case .mca: return tr("Blue at this depth is often a cortical vein, not the artery.")
+            case .mca: return tr("Blue at this depth is often a vein (deep middle cerebral or cortical), not the artery.")
             case .aca: return tr("Red A1: reversed flow, a collateral through the anterior communicating artery. Look for carotid stenosis or occlusion.")
             case .mcaM2: return tr("Less deep than M1. Red at first, then blue as the branches curve away: this is the shape of the vessel, not reversed flow.")
             case .acaA2: return tr("Runs forward and upward near the midline: tilt the probe forward. Hard to see in many patients.")
@@ -176,7 +177,9 @@ public enum TCCD {
             self.psv = psv; self.edv = edv; self.machineMean = machineMean
         }
         public var isEmpty: Bool { psv == nil && edv == nil && machineMean == nil }
-        /// True when the values contradict each other (typing error).
+        /// Above any velocity seen in practice: typing error.
+        public var isImplausible: Bool { [psv, edv, machineMean].contains { ($0 ?? 0) > 500 } }
+        /// True when the values contradict each other (typing error, or a mean measured at another time).
         public var isInconsistent: Bool {
             if let psv, let edv, psv <= edv { return true }
             guard let machineMean else { return false }
@@ -189,13 +192,14 @@ public enum TCCD {
             guard let psv, let edv, psv > edv else { return nil }
             return (psv + 2 * edv) / 3
         }
+        /// The typed mean counts even if PSV and EDV do not match it, so the ratios still work.
         public var mean: Double? {
-            guard !isInconsistent, let m = machineMean ?? calculatedMean, m > 0 else { return nil }
+            guard !isImplausible, let m = machineMean ?? calculatedMean, m > 0 else { return nil }
             return m
         }
         /// Gosling pulsatility index: (PSV − EDV) / mean
         public var pulsatilityIndex: Double? {
-            guard let psv, let edv, let mean else { return nil }
+            guard !isInconsistent, let psv, let edv, let mean else { return nil }
             return (psv - edv) / mean
         }
     }
@@ -298,7 +302,7 @@ public enum TCCD {
     }
     /// nCPP = MAP × EDV / mean + 14 (Czosnyka 1998); nICP = MAP − nCPP.
     public static func pressure(map: Double, edv: Double, mean: Double) -> PressureEstimate? {
-        guard map > 0, mean > 0, edv >= 0, edv <= mean else { return nil }
+        guard (20...250).contains(map), mean > 0, edv >= 0, edv <= mean else { return nil }
         let cpp = map * edv / mean + 14
         return PressureEstimate(cpp: cpp, icp: map - cpp)
     }
@@ -411,12 +415,17 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
 
     public func pressure(_ side: TCCD.Side) -> TCCD.PressureEstimate? {
         let m = self[.init(.mca, side)]
-        guard let map, let edv = m.edv, let mean = m.mean else { return nil }
+        guard let map, !m.isInconsistent, let edv = m.edv, let mean = m.mean else { return nil }
         return TCCD.pressure(map: map, edv: edv, mean: mean)
     }
     public var midlineShift: Double? {
         guard let midlineRight, let midlineLeft else { return nil }
         return TCCD.midlineShift(right: midlineRight, left: midlineLeft)
+    }
+    /// Side toward which the third ventricle is displaced: away from the longer distance.
+    public var midlineShiftToward: TCCD.Side? {
+        guard let midlineRight, let midlineLeft, midlineRight != midlineLeft else { return nil }
+        return midlineRight > midlineLeft ? .left : .right
     }
 
     // MARK: Circulatory arrest
@@ -445,7 +454,7 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
             if let sviri { s += trf(", Sviri %.1f", sviri) }
             parts.append(s)
         }
-        if let midlineShift { parts.append(trf("Midline shift %.1f mm", midlineShift)) }
+        if let midlineShift { parts.append([trf("Midline shift %.1f mm", midlineShift), midlineShiftToward?.towardTitle].compactMap { $0 }.joined(separator: " ")) }
         if !arrest.isEmpty { parts.append(arrestVerdict.title) }
         if parts.isEmpty { return measurements.isEmpty ? tr("TCCD: no measurements") : trf("TCCD: %d vessels measured", measurements.count) }
         return parts.joined(separator: " · ")

@@ -123,7 +123,7 @@ struct TCCDView: View {
         VStack(alignment: .leading, spacing: 14) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
                 ForEach(TCCD.Window.allCases) { w in
-                    ChoiceTile(title: w.title, selected: window == w) { window = w; selected = nil }
+                    ChoiceTile(title: w.title, selected: window == w, showsCheck: false) { window = w; selected = nil }
                 }
             }
             if window.hasSide {
@@ -217,17 +217,18 @@ struct TCCDView: View {
         inconsistency(site)
     }
 
-    /// Shows the mean read on the machine, or the calculated one. Typing here replaces it.
+    /// The mean read on the machine. While it is empty the calculated one is shown in grey and used.
     private func meanEntry(_ site: TCCD.Site, label: LocalizedStringKey) -> some View {
-        let value = Binding<Double?>(
-            get: { payload[site].machineMean ?? payload[site].calculatedMean?.rounded() },
-            set: { payload[site].machineMean = $0 })
-        return NumberBoxRow(label: label, unit: "cm/s", value: value,
-                            field: Field.site(site, .mean), focus: $focus, wholeNumber: true)
+        NumberBoxRow(label: label, unit: "cm/s", value: $payload[site].machineMean,
+                     field: Field.site(site, .mean), focus: $focus, wholeNumber: true,
+                     suggestion: payload[site].calculatedMean?.rounded())
     }
 
     @ViewBuilder private func inconsistency(_ site: TCCD.Site) -> some View {
-        if payload[site].isInconsistent {
+        if payload[site].isImplausible {
+            Label("Check the values: they are outside the plausible range.", systemImage: "exclamationmark.triangle.fill")
+                .font(.callout).foregroundStyle(.orange)
+        } else if payload[site].isInconsistent {
             Label("Check the values: the mean must be between diastole and systolic peak.", systemImage: "exclamationmark.triangle.fill")
                 .font(.callout).foregroundStyle(.orange)
         }
@@ -293,6 +294,7 @@ struct TCCDView: View {
                 NumberBoxRow(label: "From the left", unit: "mm", value: $payload.midlineLeft, field: Field.midlineLeft, focus: $focus)
                 if let s = payload.midlineShift {
                     result("Midline shift", s.formatted(.number.precision(.fractionLength(1))), unit: "mm")
+                    if let side = payload.midlineShiftToward { Label(side.towardTitle, systemImage: side == .right ? "arrow.left" : "arrow.right").font(.callout.weight(.semibold)) }
                     if s >= TCCD.significantShift { verdict("Significant: confirm with CT", "exclamationmark.triangle.fill", .red) }
                 }
             }
@@ -466,7 +468,7 @@ private struct WillisSegment: Identifiable {
         out += paired("A1", .aca, [(13, 44), (9, 36), (3.5, 34)], (11.5, 32))
         out += paired("A2", .acaA2, [(3.5, 34), (3, 28), (3, 21)], (9, 26))
         out += paired("A3", nil, [(3, 21), (3, 14), (6, 9)], (10.5, 13))
-        out += paired("PCom", nil, [(13, 48), (9, 56), (11, 63)], (0, 57))
+        out += paired("PCom", nil, [(13, 48), (9, 56), (11, 63)], (16.3, 57))
         out += paired("P1", .pcaP1, [(0, 69), (6, 69), (11, 63)], (7, 73))
         out += paired("P2", .pcaP2, [(11, 63), (18, 66), (18, 76)], (23, 70))
         out += paired("P3", nil, [(18, 76), (18, 84), (13, 90)], (20.5, 87))
@@ -600,7 +602,7 @@ struct WillisMap: View {
             .accessibilityAction { selected = isSelected ? nil : site }
         } else {
             ZStack {
-                shape.stroke(Color.gray.opacity(0.55), style: StrokeStyle(lineWidth: 2.6 * k, lineCap: .round))
+                shape.stroke(Color.gray.opacity(0.35), style: StrokeStyle(lineWidth: 1.8 * k, lineCap: .round))
                 if window == .temporal && (s.vessel == nil || s.vessel?.window == .temporal) { label(s, k).foregroundStyle(Color.secondary) }
             }
             .allowsHitTesting(false)

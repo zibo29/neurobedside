@@ -107,7 +107,10 @@ struct StrokeBPView: View {
         VStack(alignment: .leading, spacing: 10) {
             NumberBoxRow(label: "Systolic now", unit: "mmHg", value: $payload.sbp, field: Field.sbp, focus: $focus, wholeNumber: true)
             NumberBoxRow(label: "Diastolic now", unit: "mmHg", value: $payload.dbp, field: Field.dbp, focus: $focus, wholeNumber: true)
-            if let sbp = payload.sbp, let dbp = payload.dbp, sbp <= dbp {
+            if focus == nil && payload.isImplausible {
+                Label("Check the values: they are outside the plausible range.", systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout).foregroundStyle(.orange)
+            } else if let sbp = payload.sbp, let dbp = payload.dbp, sbp <= dbp {
                 Label("Check the values: systolic must be higher than diastolic.", systemImage: "exclamationmark.triangle.fill")
                     .font(.callout).foregroundStyle(.orange)
             }

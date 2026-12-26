@@ -213,3 +213,6 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - **Midline shift**: half the difference of the two distances; ≥ 5 mm significant.
 - **Circulatory arrest**: oscillating flow, systolic spikes, or no signal with a proven window, in both MCAs and one posterior vessel, repeated after 30 min.
   Any forward flow = pattern not met. The screen states only that the pattern is compatible; it does not feed the brain death checklist.
+- Build 16: a typed mean is used for the ratios even if older PSV/EDV do not match it (PI and nICP then need matching values). Values outside a plausible
+  range are flagged and not judged (velocity > 500 cm/s, systolic 40–300, diastolic 20–200, MAP 20–250 mmHg: app limits for typing errors, not clinical).
+  Midline shift also shows the direction: away from the side with the longer distance. The section "Pathologies" is named by disease; Stroke opens a submenu.

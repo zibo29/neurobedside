@@ -508,7 +508,7 @@
 "Does one pound weigh more than two?" = "Un chilo pesa più di due chili?";
 "Can you use a hammer to pound a nail?" = "Si può usare il martello per piantare un chiodo?";
 "Consciousness" = "Coscienza";
-"Pathology scores" = "Punteggi per patologia";
+"Pathologies" = "Patologie";
 
 /* 0.1.2 – Modified Fisher, ISNCSCI/ASIA, brain death. Working translation (not validated) except ISNCSCI terms from the Italian worksheet and Italy brain-death terms from DM 11/04/2008. */
 "Brain death" = "Morte encefalica";
@@ -801,7 +801,7 @@
 "Vertebral artery, extracranial (V3)" = "Arteria vertebrale extracranica (V3)";
 "Basilar artery" = "Arteria basilare";
 "Internal carotid artery in the neck" = "Carotide interna nel collo";
-"Blue at this depth is often a cortical vein, not the artery." = "Un segnale blu a questa profondità è spesso una vena corticale, non l'arteria.";
+"Blue at this depth is often a vein (deep middle cerebral or cortical), not the artery." = "Un segnale blu a questa profondità è spesso una vena (cerebrale media profonda o corticale), non l'arteria.";
 "Red A1: reversed flow, a collateral through the anterior communicating artery. Look for carotid stenosis or occlusion." = "A1 rossa: flusso invertito, circolo collaterale dalla comunicante anteriore. Cercare una stenosi o un'occlusione carotidea.";
 "Less deep than M1. Red at first, then blue as the branches curve away: this is the shape of the vessel, not reversed flow." = "Più superficiale di M1. Prima rossa, poi blu dove i rami curvano: dipende dal decorso del vaso, non da un'inversione di flusso.";
 "Runs forward and upward near the midline: tilt the probe forward. Hard to see in many patients." = "Decorre in avanti e in alto vicino alla linea mediana: inclinare la sonda in avanti. In molti pazienti si vede con difficoltà.";
@@ -897,3 +897,13 @@
 "Circle of Willis, vasospasm, nICP, circulatory arrest" = "Poligono di Willis, vasospasmo, nICP, arresto di circolo";
 "Transcranial Doppler" = "Doppler transcranico";
 "Children: higher upper limits. MCA < 170, ACA < 150, siphon < 130, PCA and basilar < 100, vertebral < 80 cm/s. The app judges adult values only." = "Bambini: limiti superiori più alti. ACM < 170, ACA < 150, sifone < 130, ACP e basilare < 100, vertebrale < 80 cm/s. L'app valuta solo i valori dell'adulto.";
+"toward the right" = "verso destra";
+"toward the left" = "verso sinistra";
+"Stroke" = "Ictus";
+"Intracerebral haemorrhage" = "Emorragia intracerebrale";
+"Subarachnoid haemorrhage" = "Emorragia subaracnoidea";
+"Spinal cord injury" = "Lesione midollare";
+"NIHSS and blood pressure target" = "NIHSS e target pressorio";
+"ICH score, 0–6" = "ICH score, 0–6";
+"Modified Fisher scale, 0–4" = "Scala di Fisher modificata, 0–4";
+"ASIA / ISNCSCI: levels and AIS A–E" = "ASIA / ISNCSCI: livelli e AIS A–E";

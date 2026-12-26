@@ -107,8 +107,12 @@ struct PatientDetailView: View {
         List {
             ForEach(ModuleSection.allCases, id: \.self) { section in
                 Section(section.title) {
-                    ForEach(ModuleRegistry.modules.filter { $0.section == section }) { m in
-                        NavigationLink { moduleView(m.id) } label: { ModuleRow(module: m) }
+                    if section == .pathology {
+                        ForEach(Pathology.allCases) { p in
+                            NavigationLink { pathologyView(p) } label: { ModuleRow(title: p.title, subtitle: p.subtitle) }
+                        }
+                    } else {
+                        ForEach(ModuleRegistry.modules.filter { $0.section == section }) { moduleLink($0) }
                     }
                 }
             }
@@ -119,7 +123,7 @@ struct PatientDetailView: View {
                 ForEach(patient.sortedAssessments) { a in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
-                            Text(ModuleRegistry.modules.first { $0.id == a.module }?.title ?? a.moduleRaw).font(.headline)
+                            Text(a.module.flatMap(ModuleRegistry.descriptor)?.title ?? a.moduleRaw).font(.headline)
                             Spacer()
                             Text(a.date, format: .dateTime.day().month().hour().minute())
                                 .font(.caption).foregroundStyle(.secondary)
@@ -133,6 +137,22 @@ struct PatientDetailView: View {
             }
         }
         .navigationTitle(patient.label)
+    }
+
+    private func moduleLink(_ m: AssessmentModuleDescriptor) -> some View {
+        NavigationLink { moduleView(m.id) } label: { ModuleRow(title: m.title, subtitle: m.subtitle) }
+    }
+
+    /// One module opens directly; more than one opens a submenu.
+    @ViewBuilder private func pathologyView(_ p: Pathology) -> some View {
+        if p.modules.count == 1, let only = p.modules.first {
+            moduleView(only)
+        } else {
+            List(p.modules.compactMap(ModuleRegistry.descriptor)) { moduleLink($0) }
+                .oledBackground()
+                .navigationTitle(p.title)
+                .navigationBarTitleDisplayMode(.inline)
+        }
     }
 
     @ViewBuilder private func moduleView(_ id: AssessmentModuleID) -> some View {
@@ -154,11 +174,12 @@ struct PatientDetailView: View {
 }
 
 private struct ModuleRow: View {
-    let module: AssessmentModuleDescriptor
+    let title: String
+    let subtitle: String
     var body: some View {
         VStack(alignment: .leading) {
-            Text(module.title).font(.headline)
-            Text(module.subtitle).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.headline)
+            Text(subtitle).font(.caption).foregroundStyle(.secondary)
         }
     }
 }
