@@ -672,6 +672,10 @@ public enum TCCDReferences {
         id: "baska2024",
         citation: "Baska A, Sporysz-Janiec K, Figura M, Andruszkiewicz P, Zawadka M. Transcranial sonography: practical use in the intensive care unit. Anaesthesiol Intensive Ther. 2024;56(5):267-276.",
         doi: "10.5114/ait.2024.146640", status: .verified, note: "Pulsatility passages read in the full text: below 0.5 suggests a narrowing upstream, above 1.2 one downstream.")
+    public static let pansell2023 = Reference(
+        id: "pansell2023",
+        citation: "Pansell J, Bell M, Rudberg P, Friman O, Cooray C. Optic nerve sheath diameter in intracranial hypertension: measurement external or internal of the dura mater? J Neuroimaging. 2023;33(1):58-66.",
+        doi: "10.1111/jon.13062", status: .verified, note: "Abstract read: median 6.7 mm outside and 5.2 mm inside the dura; the two are not interchangeable.")
     public static let connolly2018 = Reference(
         id: "connolly2018",
         citation: "Connolly F, Schreiber SJ, Leithner C, Bohner G, Vajkoczy P, Valdueza JM. Assessment of intracranial venous blood flow after subarachnoid hemorrhage: a new approach to diagnose vasospasm with transcranial color-coded duplex sonography. J Neurosurg. 2018;129(5):1136-1142.",
@@ -754,5 +758,5 @@ public enum TCCDReferences {
         status: .partiallyVerified, note: "Table and section on ophthalmic use read: MI 0.23 or less, TI 1 or less.")
     public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
                              czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025,
-                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005, baska2024]
+                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005, baska2024, pansell2023]
 }

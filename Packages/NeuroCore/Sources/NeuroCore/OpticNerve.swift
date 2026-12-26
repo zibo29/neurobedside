@@ -77,7 +77,7 @@ extension TCCD {
             tr("Patient supine, eyes closed, gaze straight ahead. Plenty of gel, no pressure on the eye: rest the hand on the forehead or cheek."),
             tr("Linear probe across the closed upper eyelid. Tilt it until the nerve leaves the globe in the centre of the screen, sharp along its whole length."),
             tr("Start from the retina and go 3 mm deeper along the nerve."),
-            tr("There, measure the sheath at 90° to the nerve, between the inner edges of the two dark lines."),
+            tr("There, measure at 90° to the nerve: bright band and nerve together, between the inner edges of the two dark lines (dura). Leave the dark lines out."),
             tr("Record each eye separately. Repeat the measurement, always with the same technique and position.")
         ],
         whatCounts: [
@@ -88,13 +88,14 @@ extension TCCD {
         ],
         pitfalls: [
             tr("Do not use it with a skull-base fracture or an eye injury. Never press on an injured globe."),
+            tr("Including the dark lines gives a larger value (median 6.7 instead of 5.2 mm in one study): the limits here are for the inner edges."),
             tr("After subarachnoid haemorrhage the sheath can stay enlarged after ICP has fallen."),
             tr("Shadows from the lens or the retina and the central retinal artery can look like the edge of the sheath: change the angle slightly, and check with a brief colour Doppler."),
             tr("At 5.9 mm sensitivity and specificity are about 83%: about one patient in six is misclassified."),
             tr("The overall result needs two abnormal signs among optic nerve, nICP and pulsatility. nICP and pulsatility come from the same Doppler trace, so the optic nerve adds more information. B-ICONIC also uses pupillometry (NPi below 3) and was written for head injury."),
             tr("Adult values only. In children the upper limit is about 4.5 mm, 4.0 mm under one year.")
         ],
-        referenceIDs: ["robba2025", "hirzallah2024", "robba2018", "robba2026", "melo2025", "aspide2020", "sonic2025"])
+        referenceIDs: ["robba2025", "hirzallah2024", "robba2018", "robba2026", "melo2025", "aspide2020", "pansell2023", "sonic2025"])
 
     // MARK: Machine settings
 

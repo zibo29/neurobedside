@@ -461,6 +461,8 @@ struct TCCDView: View {
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) { ForEach(TCCD.Side.allCases) { eye($0) } }
+                Label("Measure the bright band and the nerve, up to the inner edge of the two dark lines.", systemImage: "arrow.left.and.right")
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
                 NumberBoxRow(label: "Right eye", unit: "mm", value: $payload.sheathRight, field: Field.sheath(.right), focus: $focus)
                 NumberBoxRow(label: "Left eye", unit: "mm", value: $payload.sheathLeft, field: Field.sheath(.left), focus: $focus)
                 ForEach(TCCD.Side.allCases) { side in

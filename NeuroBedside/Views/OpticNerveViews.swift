@@ -46,54 +46,58 @@ struct MachineSetupPanel: View {
     }
 }
 
-/// Schematic eye and optic nerve seen from above. The sheath widens with the value typed; the bar marks where to measure.
+/// Optic nerve as it looks on ultrasound, in both light and dark mode: black globe, dark nerve, bright band around it, and the
+/// dura as a dark line on each side. The bar ends on the inner edges of the dark lines. Below the globe everything is to scale.
 struct OpticNerveDrawing: View {
     let diameter: Double?
     let tint: Color
 
     var body: some View {
         Canvas { context, size in
-            let u = min(size.width / 95, size.height / 100)         // drawing space 95 × 100
+            let u = min(size.width / 95, size.height / 100)         // drawing space 95 × 100, 5 units = 1 mm
             let mid = size.width / 2
             func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: mid + x * u, y: y * u) }
-            let half = CGFloat(min(max(diameter ?? 5, 3), 9)) * 2.2  // half width of the sheath at the measuring point
-            let retina: CGFloat = 52, level: CGFloat = 70
+            let half = CGFloat(min(max(diameter ?? 5, 3.5), 9)) * 2.5
+            let retina: CGFloat = 44, level: CGFloat = 59            // 3 mm apart
+            func sheath(_ w: CGFloat) -> Path {
+                Path { s in
+                    s.move(to: p(-w * 0.8, retina - 4))
+                    s.addQuadCurve(to: p(-w, level), control: p(-w, retina + 4))
+                    s.addLine(to: p(-w * 0.93, 101))
+                    s.addLine(to: p(w * 0.93, 101))
+                    s.addLine(to: p(w, level))
+                    s.addQuadCurve(to: p(w * 0.8, retina - 4), control: p(w, retina + 4))
+                    s.closeSubpath()
+                }
+            }
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(white: 0.42)))
+            context.fill(sheath(half + 3), with: .color(Color(white: 0.06)))       // dura
+            context.fill(sheath(half), with: .color(Color(white: 0.88)))           // fluid
+            context.fill(Path(CGRect(x: mid - 7.5 * u, y: (retina - 4) * u, width: 15 * u, height: 64 * u)), with: .color(Color(white: 0.3)))
 
-            var sheath = Path()
-            sheath.move(to: p(-half * 0.7, retina - 2))
-            sheath.addQuadCurve(to: p(-half, level), control: p(-half, retina + 6))
-            sheath.addLine(to: p(-half * 0.9, 98))
-            sheath.addLine(to: p(half * 0.9, 98))
-            sheath.addLine(to: p(half, level))
-            sheath.addQuadCurve(to: p(half * 0.7, retina - 2), control: p(half, retina + 6))
-            context.fill(sheath, with: .color(tint.opacity(0.25)))
-            context.stroke(sheath, with: .color(tint), lineWidth: 1.5)
+            let globe = Path(ellipseIn: CGRect(x: mid - 30 * u, y: -8 * u, width: 60 * u, height: (retina + 8) * u))
+            context.fill(globe, with: .color(Color(white: 0.04)))
+            context.stroke(globe, with: .color(Color(white: 0.9)), lineWidth: 2)
+            let lens = Path(ellipseIn: CGRect(x: mid - 11 * u, y: -1 * u, width: 22 * u, height: 10 * u))
+            context.stroke(lens, with: .color(Color(white: 0.7)), lineWidth: 1.5)
 
-            var nerve = Path()
-            nerve.addRect(CGRect(x: mid - 5.5 * u, y: (retina - 2) * u, width: 11 * u, height: (100 - retina) * u))
-            context.fill(nerve, with: .color(.secondary.opacity(0.45)))
-
-            let globe = Path(ellipseIn: CGRect(x: mid - 27 * u, y: 2 * u, width: 54 * u, height: (retina - 2) * u))
-            context.fill(globe, with: .color(Color(white: 0.96)))
-            context.stroke(globe, with: .color(Color(white: 0.5)), lineWidth: 2)
-            let lens = Path(ellipseIn: CGRect(x: mid - 10 * u, y: 5 * u, width: 20 * u, height: 8 * u))
-            context.stroke(lens, with: .color(Color(white: 0.5)), lineWidth: 1.5)
-
-            // Width at 3 mm
+            // Diameter
             var bar = Path()
             bar.move(to: p(-half, level)); bar.addLine(to: p(half, level))
             for x in [-half, half] { bar.move(to: p(x, level - 4)); bar.addLine(to: p(x, level + 4)) }
-            context.stroke(bar, with: .color(.primary), lineWidth: 2.5)
+            context.stroke(bar, with: .color(tint), lineWidth: 3)
             // Distance from the retina
             var ruler = Path()
-            ruler.move(to: p(25, retina)); ruler.addLine(to: p(25, level))
-            for y in [retina, level] { ruler.move(to: p(22.5, y)); ruler.addLine(to: p(27.5, y)) }
-            context.stroke(ruler, with: .color(.secondary), lineWidth: 1.5)
-            context.draw(Text(verbatim: "3 mm").font(.caption2.weight(.semibold)).foregroundStyle(.secondary), at: p(38, (retina + level) / 2 + 3))
+            ruler.move(to: p(31, retina)); ruler.addLine(to: p(31, level))
+            for y in [retina, level] { ruler.move(to: p(28.5, y)); ruler.addLine(to: p(33.5, y)) }
+            context.stroke(ruler, with: .color(.white), lineWidth: 1.5)
+            context.draw(Text(verbatim: "3 mm").font(.system(size: 6.8 * u, weight: .semibold)).foregroundStyle(.white), at: p(37.5, level + 8))
             if let diameter {
-                context.draw(Text(verbatim: diameter.formatted(.number.precision(.fractionLength(1)))).font(.headline.monospacedDigit()), at: p(-34, level))
+                context.draw(Text(verbatim: diameter.formatted(.number.precision(.fractionLength(1)))).font(.system(size: 9.5 * u, weight: .bold).monospacedDigit())
+                    .foregroundStyle(.white), at: p(-37, level))
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 

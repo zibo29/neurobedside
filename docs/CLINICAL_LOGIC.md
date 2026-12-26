@@ -276,3 +276,5 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
   Fp–C–O line. Reference between Cz and Pz (ACNS 2016). Reduced set of 10 around the head (Westover 2020; names of the electrodes inferred from the description of the montage).
   The map shows the patient's left on the left, as EEG diagrams do; the Doppler map is the opposite, as CT. Plausible tape lengths (25–45 and 45–70 cm) are an app choice.
 - Pulsatility bar: the last band is red only for low flow; the basilar text no longer mentions sides. Bibliography in About is folded (Dave).
+- Build 32, optic nerve drawing (Dave: it did not match the text): now drawn as on ultrasound, with the dura as two dark lines and the bar between their inner edges.
+  Below the globe it is to scale (5 units = 1 mm, 3 mm behind the retina). Outside the dura the value is larger (median 6.7 vs 5.2 mm, Pansell 2023).
