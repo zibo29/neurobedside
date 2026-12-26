@@ -131,8 +131,8 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 ## Brain death checklist (0.1.2)
 - Region selector: International (Greer 2023 via IBCC 2025) or Italy (DM 11/04/2008). Adults; the app never declares death.
 - International: prerequisites (cause, T ≥ 36 °C, SBP ≥ 100/MAP ≥ 75, labs, drugs ≥ 5 half-lives, no NMB, ≥ 24 h after
-  arrest/rewarming), coma + 7 brainstem tests, apnea test PaCO2 ≥ 60 and pH ≤ 7.30 (+ ≥ 20 above baseline in chronic
-  hypercapnia), ancillary test when the exam or apnea test cannot be completed. **[partially verified via IBCC]**
+  arrest/rewarming), coma + 7 brainstem tests, apnea test PaCO2 ≥ 60, ≥ 20 above baseline and pH < 7.30
+  (Greer 2023, 25f), ancillary test when the exam or apnea test cannot be completed. **[partially verified via IBCC]**
 - Italy (decree text checked): reflexes listed in art. 3b (fotomotore, corneale, trigemino, facciale, oculo-vestibolare,
   faringeo, carenale); apnea PaCO2 ≥ 60 mmHg and pH ≤ 7.40; EEG silence at start and end; observation ≥ 6 h; anoxic
   injury: start ≥ 24 h after the insult unless absent flow; flow study required for age < 1 year, CNS-depressant drugs,
@@ -148,7 +148,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 
 - 0.1.2 (9): apnea test on ECMO (Greer 2023 recommendation 26, read in full; Ihle 2020; Sady 2020; Saritas Nakip 2022).
   V-V: arterial sample only. V-A: distal arterial AND post-oxygenator PaCO2 and pH must both be within the region's limits;
-  one sample outside = test not valid, one missing = incomplete. In chronic hypercapnia both must also be ≥ 20 above baseline.
+  one sample outside = test not valid, one missing = incomplete. International: both must also be ≥ 20 above baseline.
   Applied to Italy too, although DM 2008 does not mention ECMO (needs clinician review).
 - 0.1.2 (9): "i" on "Absent cerebral blood flow documented?". International from Greer 2023 recommendations 27–33
   (scan, 4-vessel angiography, TCD in adults; not CTA, MRA, EEG, evoked potentials). Italy: DM 2008 names no test and refers to
@@ -157,8 +157,10 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   "Residual neuromuscular blockade" are answered Absent / Present (stored value unchanged: true = criterion satisfied).
   The apnea test is "valid" or "not valid yet" instead of "target reached / not reached". A valid test is not a positive one:
   breathing effort is a separate question.
-- OPEN: Greer 2023 full text asks for pH **<** 7.30 and a PaCO2 rise ≥ 20 mmHg over baseline in **every** patient; the app (from IBCC)
-  uses pH ≤ 7.30 and the +20 rule only in chronic hypercapnia. Not changed: waiting for the project owner's decision.
+- 0.1.2 (12), Dave's choice (2026-12-26): International apnea limits follow Greer 2023, recommendation 25f, in every patient: PaCO2 ≥ 60
+  **and** ≥ 20 mmHg above baseline, pH **<** 7.30 (before: pH ≤ 7.30, and +20 only in chronic hypercapnia, from IBCC). The
+  baseline PaCO2 is therefore required. Chronic hypercapnia: the baseline is the usual PaCO2 (24b, 25f.2); if it is not known an
+  ancillary test is also required (24c, 25f.3). Italy is unchanged (DM 2008: PaCO2 ≥ 60, pH ≤ 7.40).
 
 ### ISNCSCI validation against reference cases (0.1.2 build 6)
 - Reference: Rick Hansen Institute ISNCSCI algorithm validation set (82 cases: InStep module, ASIA special article,

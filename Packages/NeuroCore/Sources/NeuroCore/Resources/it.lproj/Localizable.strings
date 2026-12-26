@@ -581,7 +581,7 @@
 "Carinal (cough) reflex" = "Riflesso carenale";
 "Carinal reflex absent (cough to tracheal suction)." = "Riflesso carenale assente (tosse all'aspirazione tracheale).";
 "Pre-oxygenate with FiO2 1.0 for ≥ 10 min, until PaO2 > 200 mmHg." = "Preossigenare con FiO2 1,0 per ≥ 10 min, fino a PaO2 > 200 mmHg.";
-"Baseline PaCO2 35–45 mmHg (unless chronic hypercapnia)." = "PaCO2 basale 35–45 mmHg (salvo ipercapnia cronica).";
+"Baseline PaCO2 35–45 mmHg; in chronic hypercapnia, the patient's usual PaCO2 (estimated if not known)." = "PaCO2 basale 35–45 mmHg; in caso di ipercapnia cronica, la PaCO2 abituale del paziente (stimata se non nota).";
 "Disconnect or CPAP with O2 via catheter or T-piece; watch chest and abdomen for any breathing effort." = "Disconnettere dal ventilatore (O2 da catetere tracheale o raccordo a T) oppure usare la CPAP; osservare torace e addome alla ricerca di atti respiratori.";
 "Abort if SBP < 100 / MAP < 75 mmHg despite treatment, SpO2 < 85% for > 30 s, or arrhythmia: draw a gas, reconnect and consider an ancillary test." = "Interrompere se PAS < 100 / PAM < 75 mmHg nonostante la terapia, SpO2 < 85% per > 30 s o aritmie: eseguire un EGA, ricollegare il ventilatore e valutare un'indagine strumentale.";
 "Draw an arterial gas at about 10 min. If the test is not valid yet and the patient is stable, continue and repeat the gas." = "Eseguire un EGA arterioso dopo circa 10 min. Se il test non è ancora valido e il paziente è stabile, proseguire e ripetere l'EGA.";
@@ -594,6 +594,9 @@
 "Anoxic injury: less than 24 h since the insult" = "Danno anossico: meno di 24 h dall'insulto";
 "Breathing effort during the apnea test" = "Atti respiratori durante il test di apnea";
 "Apnea test: breathing effort?" = "Test di apnea: atti respiratori?";
+"Apnea test: baseline PaCO2" = "Test di apnea: PaCO2 basale";
+"Apnea test: usual PaCO2 known?" = "Test di apnea: PaCO2 abituale nota?";
+"Chronic hypercapnia with unknown usual PaCO2" = "Ipercapnia cronica con PaCO2 abituale non nota";
 "Apnea test: final PaCO2 and pH" = "Test di apnea: PaCO2 e pH finali";
 "Apnea test not valid yet: continue or repeat it" = "Test di apnea non ancora valido: proseguire o ripeterlo";
 "EEG activity present" = "Attività elettrica cerebrale presente";

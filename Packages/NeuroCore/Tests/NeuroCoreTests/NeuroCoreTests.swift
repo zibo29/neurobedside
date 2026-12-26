@@ -380,6 +380,34 @@ final class BrainDeathTests: XCTestCase {
         p.finalPH = 7.25; p.chronicHypercapnia = true; p.baselinePaCO2 = 50   // rise 15 < 20
         XCTAssertNotEqual(p.status, .criteriaMet)
     }
+    func testInternationalApneaLimitsFollowAAN2023() {
+        var p = complete(.international)
+        p.finalPH = 7.30                                    // strictly below 7.30
+        XCTAssertEqual(p.apneaTestValid, false)
+        p.finalPH = 7.29
+        XCTAssertEqual(p.apneaTestValid, true)
+        p.baselinePaCO2 = 45; p.finalPaCO2 = 64             // ≥ 60 but a rise of 19, without chronic hypercapnia
+        XCTAssertEqual(p.apneaTestValid, false)
+        p.finalPaCO2 = 65
+        XCTAssertEqual(p.apneaTestValid, true)
+        p.baselinePaCO2 = nil
+        XCTAssertNil(p.apneaTestValid)
+        XCTAssertEqual(p.status, .incomplete([tr("Apnea test: baseline PaCO2")]))
+        var i = complete(.italy)                            // the decree: pH 7.40 included, no rise required
+        i.baselinePaCO2 = nil; i.finalPaCO2 = 60; i.finalPH = 7.40
+        XCTAssertEqual(i.status, .criteriaMet)
+    }
+    func testChronicHypercapniaWithUnknownUsualPaCO2NeedsAncillaryTest() {
+        var p = complete(.international)
+        p.chronicHypercapnia = true; p.baselinePaCO2 = 50; p.finalPaCO2 = 72
+        XCTAssertEqual(p.status, .incomplete([tr("Apnea test: usual PaCO2 known?")]))
+        p.usualPaCO2Known = true
+        XCTAssertEqual(p.status, .criteriaMet)
+        p.usualPaCO2Known = false
+        XCTAssertEqual(p.status, .needsInstrumental([tr("Chronic hypercapnia with unknown usual PaCO2")]))
+        p.flowStudyAbsent = true
+        XCTAssertEqual(p.status, .criteriaMet)
+    }
     func testVAECMONeedsBothSamples() {
         for region in BrainDeath.Region.allCases {
             var p = complete(region)
@@ -415,7 +443,7 @@ final class BrainDeathTests: XCTestCase {
     }
     func testBrainDeathRecordsFromBeforeECMOStillOpen() throws {
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(complete(.italy))) as? [String: Any])
-        for k in ["ecmo", "postOxyPaCO2", "postOxyPH"] { XCTAssertNil(json[k]); json[k] = nil }
+        for k in ["ecmo", "postOxyPaCO2", "postOxyPH", "usualPaCO2Known"] { XCTAssertNil(json[k]); json[k] = nil }
         let old = try JSONDecoder().decode(BrainDeathPayload.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertEqual(old, complete(.italy))
         var new = complete(.italy); new.ecmo = .va; new.postOxyPaCO2 = 61; new.postOxyPH = 7.3

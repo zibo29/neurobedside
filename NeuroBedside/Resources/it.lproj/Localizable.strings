@@ -382,7 +382,7 @@
 "Grades" = "Gradi";
 "ISNCSCI grades" = "Punteggi ISNCSCI";
 "IVH without SAH is not covered by the modified Fisher scale." = "L'EIV senza ESA non è contemplata dalla scala di Fisher modificata.";
-"Valid test, international: PaCO2 ≥ 60 mmHg and pH ≤ 7.30; with chronic hypercapnia also ≥ 20 mmHg above baseline." = "Test valido, criteri internazionali: PaCO2 ≥ 60 mmHg e pH ≤ 7,30; in caso di ipercapnia cronica anche aumento ≥ 20 mmHg rispetto al basale.";
+"Valid test, international: PaCO2 ≥ 60 mmHg and ≥ 20 mmHg above baseline, pH < 7.30 (AAN 2023). In chronic hypercapnia the baseline is the usual PaCO2; if it is not known, an ancillary test is also required." = "Test valido, criteri internazionali: PaCO2 ≥ 60 mmHg e aumento ≥ 20 mmHg rispetto al basale, pH < 7,30 (AAN 2023). Nell'ipercapnia cronica il basale è la PaCO2 abituale; se non è nota, serve anche un'indagine strumentale.";
 "Valid test in Italy: PaCO2 ≥ 60 mmHg and pH ≤ 7.40 off the ventilator (DM 2008, art. 3)." = "Test valido in Italia: PaCO2 ≥ 60 mmHg e pH ≤ 7,40 in assenza di ventilazione artificiale (DM 2008, art. 3).";
 "L" = "S";
 "R" = "D";
@@ -523,3 +523,4 @@
 "Findings of absent flow" = "Reperti di assenza di flusso";
 "Not compatible with:" = "Incompatibile con:";
 "Not compatible with M6" = "Incompatibile con M6";
+"Usual PaCO2 known?" = "PaCO2 abituale nota?";

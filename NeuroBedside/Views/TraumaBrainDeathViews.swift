@@ -468,6 +468,7 @@ struct BrainDeathView: View {
         if payload.apneaNotPossible { return Progress(done: 1, total: 1, ok: true) }
         var p = Progress()
         p.add(payload.apneaTestValid)
+        if region == .international && payload.chronicHypercapnia { p.add(payload.usualPaCO2Known) }
         p.add(payload.breathingObserved, good: false)
         return p
     }
@@ -591,6 +592,9 @@ struct BrainDeathView: View {
                 ecmoCard
                 if region == .international {
                     FlagTile(title: "Chronic hypercapnia (COPD, OHS)", systemImage: "carbon.dioxide.cloud.fill", on: $payload.chronicHypercapnia)
+                    if payload.chronicHypercapnia {
+                        QuestionCard(title: "Usual PaCO2 known?", systemImage: "clock.arrow.circlepath", value: $payload.usualPaCO2Known)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     NumberBoxRow(label: "Baseline PaCO2", unit: "mmHg", value: $payload.baselinePaCO2, field: .base, focus: $focus)
@@ -620,7 +624,7 @@ struct BrainDeathView: View {
                 if region == .italy {
                     Text("Valid test in Italy: PaCO2 ≥ 60 mmHg and pH ≤ 7.40 off the ventilator (DM 2008, art. 3).")
                 } else {
-                    Text("Valid test, international: PaCO2 ≥ 60 mmHg and pH ≤ 7.30; with chronic hypercapnia also ≥ 20 mmHg above baseline.")
+                    Text("Valid test, international: PaCO2 ≥ 60 mmHg and ≥ 20 mmHg above baseline, pH < 7.30 (AAN 2023). In chronic hypercapnia the baseline is the usual PaCO2; if it is not known, an ancillary test is also required.")
                 }
             }
             .font(.caption).foregroundStyle(.secondary)

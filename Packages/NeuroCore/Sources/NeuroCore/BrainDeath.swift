@@ -23,9 +23,11 @@ public enum BrainDeath {
             case .italy: return tr("DM 11 April 2008 · L. 578/1993")
             }
         }
-        /// Apnea test thresholds: PaCO2 at least, pH at most.
+        /// Apnea test limits. International: Greer 2023, recommendation 25f (pH strictly below 7.30, and PaCO2 also
+        /// ≥ 20 mmHg above baseline in every patient). Italy: DM 2008, art. 3 (pH 7.40 included, no rise required).
         public var apneaPaCO2: Double { 60 }
-        public var apneaPH: Double { self == .italy ? 7.40 : 7.30 }
+        public var apneaPaCO2Rise: Double? { self == .italy ? nil : 20 }
+        public func apneaPHMet(_ ph: Double) -> Bool { self == .italy ? ph <= 7.40 : ph < 7.30 }
     }
 
     public struct Check: Identifiable, Sendable, Hashable {
@@ -101,7 +103,7 @@ public enum BrainDeath {
 
     public static let apneaPrerequisites: [String] = [
         tr("Pre-oxygenate with FiO2 1.0 for ≥ 10 min, until PaO2 > 200 mmHg."),
-        tr("Baseline PaCO2 35–45 mmHg (unless chronic hypercapnia)."),
+        tr("Baseline PaCO2 35–45 mmHg; in chronic hypercapnia, the patient's usual PaCO2 (estimated if not known)."),
         tr("Disconnect or CPAP with O2 via catheter or T-piece; watch chest and abdomen for any breathing effort."),
         tr("Abort if SBP < 100 / MAP < 75 mmHg despite treatment, SpO2 < 85% for > 30 s, or arrhythmia: draw a gas, reconnect and consider an ancillary test."),
         tr("Draw an arterial gas at about 10 min. If the test is not valid yet and the patient is stable, continue and repeat the gas.")
@@ -210,6 +212,9 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
     public var finalPaCO2: Double?
     public var finalPH: Double?
     public var chronicHypercapnia = false
+    /// International, chronic hypercapnia only: is the patient's usual PaCO2 known? If not, an ancillary test is also needed
+    /// (Greer 2023, 25f.3). Optional, so records saved before build 12 still open.
+    public var usualPaCO2Known: Bool?
     public var breathingObserved: Bool?
     public var apneaNotPossible = false
     // Optional, so records saved before build 9 still open.
@@ -244,12 +249,10 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
 
     private func withinLimits(paco2: Double?, ph: Double?) -> Bool? {
         guard let paco2, let ph else { return nil }
-        var ok = paco2 >= protocolChoice.apneaPaCO2 && ph <= protocolChoice.apneaPH
-        if protocolChoice == .international && chronicHypercapnia {
-            guard let base = baselinePaCO2 else { return nil }
-            ok = ok && paco2 - base >= 20
-        }
-        return ok
+        guard paco2 >= protocolChoice.apneaPaCO2 && protocolChoice.apneaPHMet(ph) else { return false }
+        guard let rise = protocolChoice.apneaPaCO2Rise else { return true }
+        guard let base = baselinePaCO2 else { return nil }
+        return paco2 - base >= rise
     }
 
     /// Reasons why an instrumental test (flow study / ancillary) is required.
@@ -261,6 +264,9 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
         }
         switch protocolChoice {
         case .international:
+            if !apneaNotPossible && chronicHypercapnia && usualPaCO2Known == false {
+                r.append(tr("Chronic hypercapnia with unknown usual PaCO2"))
+            }
             if examIncomplete { r.append(tr("Part of the exam cannot be done or a confounder cannot be removed")) }
         case .italy:
             if ageUnderOneYear { r.append(tr("Child under 1 year")) }
@@ -307,11 +313,13 @@ public struct BrainDeathPayload: Codable, Sendable, Equatable {
 
         if !apneaNotPossible {
             if breathingObserved == nil { missing.append(tr("Apnea test: breathing effort?")) }
+            if p == .international && chronicHypercapnia && usualPaCO2Known == nil { missing.append(tr("Apnea test: usual PaCO2 known?")) }
             switch apneaTestValid {
             case .none:
                 let circuit = ecmo?.needsPostOxygenatorSample == true
-                if !circuit || withinLimits(paco2: finalPaCO2, ph: finalPH) == nil { missing.append(tr("Apnea test: final PaCO2 and pH")) }
-                if circuit && withinLimits(paco2: postOxyPaCO2, ph: postOxyPH) == nil { missing.append(tr("Apnea test: post-oxygenator PaCO2 and pH")) }
+                if p.apneaPaCO2Rise != nil && baselinePaCO2 == nil { missing.append(tr("Apnea test: baseline PaCO2")) }
+                if finalPaCO2 == nil || finalPH == nil { missing.append(tr("Apnea test: final PaCO2 and pH")) }
+                if circuit && (postOxyPaCO2 == nil || postOxyPH == nil) { missing.append(tr("Apnea test: post-oxygenator PaCO2 and pH")) }
             case .some(false): return .incomplete([tr("Apnea test not valid yet: continue or repeat it")])
             case .some(true): break
             }

@@ -31,7 +31,7 @@ public enum NeuroTraumaReferences {
         citation: "Greer DM, Kirschen MP, Lewis A, et al. Pediatric and adult brain death/death by neurologic criteria determination: consensus guideline (AAN/AAP/CNS/SCCM). Neurology. 2023;101(24):1112-1132.",
         doi: "10.1212/WNL.0000000000207740",
         status: .verified,
-        note: "PubMed 37821233, PMC10791061. Recommendations 25–33 (apnea test, apnea test on ECMO, ancillary tests) read in the full text on 18 Dec 2026. The app's general thresholds still follow the IBCC summary: the full text asks for pH < 7.30 and a PaCO2 rise ≥ 20 mmHg in every patient. Prerequisites and exam used through IBCC.")
+        note: "PubMed 37821233, PMC10791061. Recommendations 25–33 (apnea test, apnea test on ECMO, ancillary tests) read in the full text on 18 Dec 2026. Apnea limits from recommendation 25f, re-checked on 26 Dec 2026. Prerequisites and exam used through IBCC.")
     public static let ihle2020 = Reference(
         id: "ihle2020",
         citation: "Ihle JF, Burrell AJC, Philpot SJ, et al. A protocol that mandates postoxygenator and arterial blood gases to confirm brain death on venoarterial extracorporeal membrane oxygenation. ASAIO J. 2020;66:e23-e28.",
