@@ -245,6 +245,7 @@ struct SeizureView: View {
                     .accessibilityLabel(m == 0 ? Text("Now") : Text("\(m) minutes ago"))
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)      // five buttons in one row
             if let start = payload.startedAt {
                 DatePicker("Started at", selection: Binding(get: { start }, set: { payload.startedAt = $0 }), in: ...(payload.stoppedAt ?? .now))
                     .font(.callout)
@@ -528,6 +529,7 @@ struct TwoHelps2BView: View {
         }
         .buttonStyle(.plain)
         .disabled(!available).opacity(available ? 1 : 0.45)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)      // larger text would break inside the words
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
