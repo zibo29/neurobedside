@@ -45,7 +45,9 @@ struct PatientListView: View {
                     }
                 }
                 .onDelete { idx in
-                    idx.map { patients[$0] }.forEach(context.delete)
+                    let removed = idx.map { patients[$0] }
+                    removed.forEach { LocalStore.setDraft(nil, for: $0.id) }
+                    removed.forEach(context.delete)
                     try? context.save()
                 }
             }

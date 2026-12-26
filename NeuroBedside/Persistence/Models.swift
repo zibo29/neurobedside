@@ -53,9 +53,26 @@ final class AssessmentRecord {
 }
 
 enum LocalStore {
+    private static let directory = URL.applicationSupportDirectory.appending(path: "NeuroBedside", directoryHint: .isDirectory)
+
+    // MARK: Seizure in progress
+
+    /// Kept until it is saved, also if the app is closed. Same folder and protection as the database, no backup.
+    private static func draftURL(_ patient: UUID) -> URL { directory.appending(path: "seizure-\(patient.uuidString).json") }
+    static func draft(for patient: UUID) -> SeizurePayload? {
+        (try? Data(contentsOf: draftURL(patient))).flatMap { try? JSONDecoder().decode(SeizurePayload.self, from: $0) }
+    }
+    static func setDraft(_ payload: SeizurePayload?, for patient: UUID) {
+        guard let payload, let data = try? JSONEncoder().encode(payload) else {
+            try? FileManager.default.removeItem(at: draftURL(patient))
+            return
+        }
+        try? data.write(to: draftURL(patient), options: [.atomic, .completeFileProtection])
+    }
+
     /// Local-only store: no CloudKit, file protection "complete", excluded from iCloud/iTunes backup.
     static func makeContainer() -> ModelContainer {
-        let dir = URL.applicationSupportDirectory.appending(path: "NeuroBedside", directoryHint: .isDirectory)
+        let dir = directory
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true,
                                                  attributes: [.protectionKey: FileProtectionType.complete])
         var dirForBackup = dir

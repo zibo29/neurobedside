@@ -69,19 +69,11 @@ struct SeizureView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @AppStorage("lastExaminer") private var examiner = ""
-    @State private var payload: SeizurePayload
+    @State private var payload = SeizurePayload()
     @State private var page = Seizure.Phase.checks
     @State private var showAlternatives = false
     @FocusState private var focus: Field?
     private enum Field { case weight }
-
-    /// Leaving the page during a seizure must not lose the clock. Memory only, cleared on save.
-    private static var drafts: [UUID: SeizurePayload] = [:]
-
-    init(patient: Patient) {
-        self.patient = patient
-        _payload = State(initialValue: Self.drafts[patient.id] ?? SeizurePayload())
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -112,9 +104,13 @@ struct SeizureView: View {
         }
         .oledBackground()
         .onAppear {
-            if let phase = payload.phase(at: .now), payload.stoppedAt == nil { page = phase }
+            // Leaving the page or the app during a seizure must not lose the clock. Read here and not in init: the
+            // menu creates this view before the draft exists.
+            guard payload.isEmpty, let draft = LocalStore.draft(for: patient.id) else { return }
+            payload = draft
+            if let phase = draft.phase(at: .now), draft.stoppedAt == nil { page = phase }
         }
-        .onChange(of: payload) { _, new in Self.drafts[patient.id] = new.isEmpty ? nil : new }
+        .onChange(of: payload) { _, new in LocalStore.setDraft(new.isEmpty ? nil : new, for: patient.id) }
         .navigationTitle("Seizure")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -143,7 +139,7 @@ struct SeizureView: View {
     private func save() {
         LocalStore.save(payload, module: .seizure, summary: payload.summary, examiner: examiner, patient: patient, context: context)
         payload = SeizurePayload()
-        Self.drafts[patient.id] = nil
+        LocalStore.setDraft(nil, for: patient.id)
         dismiss()
     }
 
@@ -221,6 +217,7 @@ struct SeizureView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: "\(p.title), \(p.window)"))
         .accessibilityAddTraits(page == p ? .isSelected : [])
+        .accessibilityRemoveTraits(page == p ? [] : .isSelected)
     }
 
     // MARK: Cards
