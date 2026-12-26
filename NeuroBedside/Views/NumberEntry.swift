@@ -58,12 +58,13 @@ struct NumberBoxRow<Field: Hashable>: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = field }
-        .onChange(of: focused) { _, now in
-            // Select the old value, so that typing replaces it instead of adding digits to it.
-            guard now, !text.isEmpty else { return }
-            DispatchQueue.main.async {
-                UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
-            }
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+            // Select the old value, so that typing replaces it instead of adding digits to it. At once, for a digit typed
+            // immediately, and again after the tap has placed the cursor, unless something was typed in the meantime.
+            guard let box = note.object as? UITextField, [.numberPad, .decimalPad].contains(box.keyboardType),
+                  let old = box.text, !old.isEmpty else { return }
+            box.selectAll(nil)
+            DispatchQueue.main.async { if box.isFirstResponder, box.text == old { box.selectAll(nil) } }
         }
         .onAppear { if text.isEmpty { written = value; text = Self.format(value) } }
         .onChange(of: text) { _, new in

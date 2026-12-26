@@ -17,6 +17,9 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
     case brainDeath
     /// Transcranial colour-coded Doppler.
     case tccd
+    case seizure
+    case twoHelps2b
+    case ceeg
 }
 
 public enum ModuleSection: String, Sendable, CaseIterable {
@@ -29,7 +32,7 @@ public enum ModuleSection: String, Sendable, CaseIterable {
     public var subtitle: String {
         switch self {
         case .consciousness: return tr("CRS-R FAST, GCS, FOUR, RASS + CAM-ICU")
-        case .pathology: return tr("Stroke, haemorrhage, spinal cord, post-anoxic coma")
+        case .pathology: return tr("Stroke, haemorrhage, spinal cord, post-anoxic coma, epilepsy")
         case .doppler: return tr("Arteries, vasospasm, nICP, optic nerve")
         case .brainDeath: return tr("International or Italy (DM 11/04/2008)")
         }
@@ -39,7 +42,7 @@ public enum ModuleSection: String, Sendable, CaseIterable {
 /// Tiles of the "Pathologies" submenu: named by disease, with the score underneath.
 /// A pathology with more than one module opens a submenu.
 public enum Pathology: String, Sendable, CaseIterable, Identifiable {
-    case stroke, intracerebralHaemorrhage, subarachnoidHaemorrhage, spinalCordInjury, postAnoxicComa
+    case stroke, intracerebralHaemorrhage, subarachnoidHaemorrhage, spinalCordInjury, postAnoxicComa, epilepsy
     public var id: String { rawValue }
     public var modules: [AssessmentModuleID] {
         switch self {
@@ -48,6 +51,7 @@ public enum Pathology: String, Sendable, CaseIterable, Identifiable {
         case .subarachnoidHaemorrhage: return [.modifiedFisher]
         case .spinalCordInjury: return [.isncsci]
         case .postAnoxicComa: return [.postAnoxic]
+        case .epilepsy: return [.seizure, .twoHelps2b, .ceeg]
         }
     }
     public var title: String {
@@ -57,6 +61,7 @@ public enum Pathology: String, Sendable, CaseIterable, Identifiable {
         case .subarachnoidHaemorrhage: return tr("Subarachnoid haemorrhage")
         case .spinalCordInjury: return tr("Spinal cord injury")
         case .postAnoxicComa: return tr("Post-anoxic coma")
+        case .epilepsy: return tr("Epilepsy")
         }
     }
     public var subtitle: String {
@@ -66,6 +71,7 @@ public enum Pathology: String, Sendable, CaseIterable, Identifiable {
         case .subarachnoidHaemorrhage: return tr("Modified Fisher scale, 0–4")
         case .spinalCordInjury: return tr("ASIA / ISNCSCI: levels and AIS A–E")
         case .postAnoxicComa: return tr("ERC-ESICM 2025 prognostication checklist")
+        case .epilepsy: return tr("Status epilepticus, 2HELPS2B, continuous EEG")
         }
     }
 }
@@ -75,7 +81,7 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
     public var section: ModuleSection {
         switch id {
         case .gcs, .four, .crsrFast, .sedationDelirium: return .consciousness
-        case .nihss, .strokeBP, .ichScore, .modifiedFisher, .isncsci, .postAnoxic: return .pathology
+        case .nihss, .strokeBP, .ichScore, .modifiedFisher, .isncsci, .postAnoxic, .seizure, .twoHelps2b, .ceeg: return .pathology
         case .brainDeath: return .brainDeath
         case .tccd: return .doppler
         }
@@ -102,7 +108,10 @@ public enum ModuleRegistry {
         .init(id: .isncsci, title: tr("ASIA / ISNCSCI"), subtitle: tr("Spinal cord injury: levels and AIS A–E"), isAvailable: true, payloadVersion: 1, referenceIDs: ["rupp2021", "isncsciItalian"]),
         .init(id: .postAnoxic, title: tr("Post-anoxic coma"), subtitle: tr("ERC-ESICM 2025 prognostication checklist"), isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
         .init(id: .brainDeath, title: tr("Brain death criteria"), subtitle: tr("International or Italy (DM 11/04/2008)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["greer2023", "dm2008"]),
-        .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, optic nerve, circulatory arrest"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"])
+        .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, optic nerve, circulatory arrest"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"]),
+        .init(id: .seizure, title: tr("Seizure and status epilepticus"), subtitle: tr("Clock, steps and drug doses by weight"), isAvailable: true, payloadVersion: 1, referenceIDs: ["aes2016", "lice2020"]),
+        .init(id: .twoHelps2b, title: "2HELPS2B", subtitle: tr("Risk of seizures from 1 hour of EEG, 0–7"), isAvailable: true, payloadVersion: 1, referenceIDs: ["struck2017", "struck2020"]),
+        .init(id: .ceeg, title: tr("Continuous EEG"), subtitle: tr("Where to place the electrodes"), isAvailable: true, payloadVersion: 1, referenceIDs: ["seeck2017", "herman2015b"])
     ]
 }
 

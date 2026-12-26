@@ -1041,3 +1041,117 @@ final class TCCDTests: XCTestCase {
         }
     }
 }
+
+final class EpilepsyTests: XCTestCase {
+    private func drug(_ id: Seizure.DrugID) -> Seizure.Drug { Seizure.drug(id)! }
+
+    func testDosesByWeight() {
+        XCTAssertEqual(drug(.levetiracetam).amount(weight: 70), 4200...4200)
+        XCTAssertEqual(drug(.levetiracetam).amount(weight: 90), 4500...4500)       // maximum dose
+        XCTAssertEqual(drug(.valproate).amount(weight: 70), 2800...2800)
+        XCTAssertEqual(drug(.valproate).amount(weight: 100), 3000...3000)
+        XCTAssertEqual(drug(.fosphenytoin).amount(weight: 100), 1500...1500)
+        XCTAssertEqual(drug(.lorazepam).amount(weight: 40), 4...4)
+        XCTAssertEqual(drug(.lorazepam).amount(weight: 100), 4...4)
+        XCTAssertEqual(drug(.diazepam).amount(weight: 100), 10...10)
+        XCTAssertEqual(drug(.midazolamIM).amount(weight: nil), 10...10)            // fixed dose, no weight needed
+        XCTAssertNil(drug(.levetiracetam).amount(weight: nil))
+        XCTAssertNil(drug(.levetiracetam).amount(weight: 39))                      // adults only
+        XCTAssertNil(drug(.levetiracetam).amount(weight: 700))                     // typing error
+        XCTAssertNotNil(drug(.propofol).infusionText(weight: 70))
+        XCTAssertNil(drug(.propofol).infusionText(weight: nil))
+        XCTAssertNil(drug(.levetiracetam).infusionText(weight: 70))
+    }
+
+    func testEveryDrugIsListedOnce() {
+        XCTAssertEqual(Seizure.all.map(\.id).count, Seizure.DrugID.allCases.count)
+        XCTAssertEqual(Set(Seizure.all.map(\.id)), Set(Seizure.DrugID.allCases))
+        XCTAssertTrue(Seizure.drugs(.checks).isEmpty)
+        for d in Seizure.all { XCTAssertEqual(d.infusion != nil, d.phase == .third) }
+    }
+
+    func testClock() {
+        XCTAssertEqual(Seizure.Phase.at(minutes: 0), .checks)
+        XCTAssertEqual(Seizure.Phase.at(minutes: 4.9), .checks)
+        XCTAssertEqual(Seizure.Phase.at(minutes: 5), .first)
+        XCTAssertEqual(Seizure.Phase.at(minutes: 20), .second)
+        XCTAssertEqual(Seizure.Phase.at(minutes: 40), .third)
+        XCTAssertEqual(Seizure.Phase.at(minutes: 600), .third)
+        var p = SeizurePayload()
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertNil(p.phase(at: start))
+        p.startedAt = start
+        XCTAssertEqual(p.phase(at: start.addingTimeInterval(25 * 60)), .second)
+        p.stoppedAt = start.addingTimeInterval(10 * 60)
+        XCTAssertEqual(p.minutes(at: start.addingTimeInterval(9000)), 10)          // the clock stops with the seizure
+    }
+
+    func testRepeatsAndRefractory() throws {
+        var p = SeizurePayload()
+        XCTAssertTrue(p.isEmpty)
+        p.given.append(.init(drug: .lorazepam, at: .now, amount: "4 mg"))
+        XCTAssertTrue(p.canRecord(drug(.lorazepam)))
+        p.given.append(.init(drug: .lorazepam, at: .now, amount: "4 mg"))
+        XCTAssertFalse(p.canRecord(drug(.lorazepam)))
+        XCTAssertFalse(p.isRefractory)
+        p.given.append(.init(drug: .valproate, at: .now, amount: "2800 mg"))
+        XCTAssertTrue(p.isRefractory)
+        p.stoppedAt = .now
+        XCTAssertFalse(p.isRefractory)
+        XCTAssertEqual(try JSONDecoder().decode(SeizurePayload.self, from: JSONEncoder().encode(p)).given.count, 3)
+    }
+
+    func test2HELPS2B() {
+        var p = TwoHelps2BPayload()
+        XCTAssertNil(p.score)
+        p.toggleNone()
+        XCTAssertEqual(p.score, 0)
+        p.toggle(.plus)                                                            // not possible without LPD, BIPD or LRDA
+        XCTAssertEqual(p.score, 0)
+        p.toggle(.lateralized)
+        XCTAssertEqual(p.score, 1)
+        XCTAssertFalse(p.noneConfirmed)
+        p.toggle(.plus)
+        XCTAssertEqual(p.score, 2)
+        p.toggle(.lateralized)                                                     // "plus" goes with it
+        XCTAssertNil(p.score)
+        for i in [TwoHelps2B.Item.lateralized, .plus, .frequency, .discharges, .priorSeizure, .birds] { p.toggle(i) }
+        XCTAssertEqual(p.score, 7)
+        XCTAssertEqual((0...7).map(TwoHelps2B.percent), [5, 12, 27, 50, 73, 88, 95, 95])
+        XCTAssertEqual(TwoHelps2B.risk(0), .low)
+        XCTAssertEqual(TwoHelps2B.risk(1), .medium)
+        XCTAssertEqual(TwoHelps2B.risk(2), .high)
+    }
+
+    func testElectrodes() {
+        XCTAssertEqual(CEEG.Electrode.allCases.count, 19)
+        XCTAssertEqual(CEEG.Montage.reduced.electrodes.count, 10)
+        XCTAssertEqual(CEEG.Electrode.c3.side, .left)
+        XCTAssertEqual(CEEG.Electrode.fp2.side, .right)
+        XCTAssertNil(CEEG.Electrode.cz.side)
+        XCTAssertLessThan(CEEG.Electrode.t7.position.x, 0)                         // left of the patient on the left
+        XCTAssertGreaterThan(CEEG.Electrode.t8.position.x, 0)
+        XCTAssertGreaterThan(CEEG.Electrode.fp1.position.y, 0)
+        for m in CEEG.Montage.allCases {
+            for e in m.electrodes { XCTAssertTrue(m.steps.contains(e.step), e.rawValue) }
+        }
+    }
+
+    func testElectrodeDistances() {
+        var p = CEEGPayload()
+        let cz = CEEG.marks(.midline).first { $0.name == "Cz" }!
+        XCTAssertNil(p.distance(cz, .midline))
+        p[.midline] = 36
+        XCTAssertEqual(p.distance(cz, .midline)!, 18, accuracy: 0.001)
+        p[.midline] = 360
+        XCTAssertTrue(p.isImplausible(.midline))
+        XCTAssertNil(p.distance(cz, .midline))
+    }
+
+    func testReferences() {
+        for g in [Seizure.guide, TwoHelps2B.guide, CEEG.guide] {
+            for id in g.referenceIDs { XCTAssertNotNil(Bibliography.reference(id), id) }
+        }
+        XCTAssertEqual(Set(EpilepsyReferences.all.map(\.id)).count, EpilepsyReferences.all.count)
+    }
+}

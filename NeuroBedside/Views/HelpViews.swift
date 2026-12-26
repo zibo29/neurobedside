@@ -115,6 +115,7 @@ struct AboutView: View {
         refs += NeuroTraumaReferences.all
         refs += StrokeReferences.all
         refs += TCCDReferences.all
+        refs += EpilepsyReferences.all
         return refs
     }
     @Environment(\.dismiss) private var dismiss
@@ -144,8 +145,12 @@ struct AboutView: View {
                         ReferenceLine(ids: ["schiff2015", "claassen2019", "bodien2025"])
                     }
                 }
-                Section("Bibliography") {
-                    ForEach(allReferences, id: \.id) { ReferenceRow(reference: $0) }
+                Section {
+                    DisclosureGroup {
+                        ForEach(allReferences, id: \.id) { ReferenceRow(reference: $0) }
+                    } label: {
+                        Label("Bibliography (\(allReferences.count))", systemImage: "books.vertical.fill")
+                    }
                 }
                 Section { VersionFooter() }
             }

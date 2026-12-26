@@ -306,11 +306,13 @@ public enum TCCD {
             }
         }
         /// What the number means.
-        public var meaning: String {
+        public func meaning(in vessel: Vessel) -> String {
             switch self {
             case .low: return tr("Low resistance downstream: dilated vessels, as with high PaCO2 or hyperaemia. Below 0.5 look for a narrowing upstream.")
             case .normal: return tr("Normal resistance downstream. On its own it does not exclude high ICP.")
-            case .raised: return tr("More resistance downstream: rising ICP, low PaCO2, or a narrowing further along the artery. If only one side is high, think of a local cause.")
+            case .raised: return vessel == .basilar      // one midline artery: no side to compare
+                ? tr("More resistance downstream: rising ICP, low PaCO2, or a narrowing further along the artery.")
+                : tr("More resistance downstream: rising ICP, low PaCO2, or a narrowing further along the artery. If only one side is high, think of a local cause.")
             case .lowFlow: return tr("Very little flow in diastole: perfusion may be at risk because of high ICP. Check the optic nerve and the other signs now.")
             }
         }

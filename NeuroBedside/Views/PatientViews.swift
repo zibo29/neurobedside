@@ -222,6 +222,9 @@ struct PatientDetailView: View {
         case .isncsci: ISNCSCIView(patient: patient)
         case .brainDeath: BrainDeathView(patient: patient)
         case .tccd: TCCDView(patient: patient)
+        case .seizure: SeizureView(patient: patient)
+        case .twoHelps2b: TwoHelps2BView(patient: patient)
+        case .ceeg: CEEGView(patient: patient)
         }
     }
 }
@@ -283,6 +286,7 @@ extension Pathology {
         case .subarachnoidHaemorrhage: return "drop.halffull"
         case .spinalCordInjury: return "figure.stand"
         case .postAnoxicComa: return "bolt.heart.fill"
+        case .epilepsy: return "bolt.fill"
         }
     }
 }
@@ -302,6 +306,9 @@ extension AssessmentModuleID {
         case .postAnoxic: return Pathology.postAnoxicComa.systemImage
         case .brainDeath: return ModuleSection.brainDeath.systemImage
         case .tccd: return ModuleSection.doppler.systemImage
+        case .seizure: return "timer"
+        case .twoHelps2b: return "chart.bar.fill"
+        case .ceeg: return "circle.grid.3x3.fill"
         }
     }
 }

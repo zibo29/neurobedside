@@ -330,8 +330,8 @@ struct TCCDView: View {
         if let finding = TCCD.piFinding(pi, edv: edv, in: vessel) {
             Divider()
             Label(finding.title, systemImage: "waveform.path.ecg").font(.callout.weight(.semibold)).foregroundStyle(finding.tint)
-            PulsatilityScale(value: pi, tint: finding.tint)
-            Text(finding.meaning).font(.callout).fixedSize(horizontal: false, vertical: true)
+            PulsatilityScale(value: pi, tint: finding.tint, lowFlow: finding == .lowFlow)
+            Text(finding.meaning(in: vessel)).font(.callout).fixedSize(horizontal: false, vertical: true)
             Text(vessel == .mca ? TCCD.piCutoffs : TCCD.piNormalRange).font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -657,6 +657,8 @@ extension TCCD.PIFinding {
 private struct PulsatilityScale: View {
     let value: Double
     let tint: Color
+    /// The last band is red only for low flow, which also needs a low diastolic velocity.
+    let lowFlow: Bool
     private struct Band { let from, to: Double; let width: CGFloat; let color: Color }
     private static let bands = [
         Band(from: 0.2, to: TCCD.lowPI, width: 0.22, color: .teal),
@@ -678,7 +680,7 @@ private struct PulsatilityScale: View {
             let w = geo.size.width
             HStack(spacing: 0) {
                 ForEach(Self.bands.indices, id: \.self) { i in
-                    Rectangle().fill(Self.bands[i].color.opacity(0.55)).frame(width: w * Self.bands[i].width)
+                    Rectangle().fill((i == Self.bands.count - 1 && !lowFlow ? Color.orange : Self.bands[i].color).opacity(0.55)).frame(width: w * Self.bands[i].width)
                 }
             }
             .frame(height: 12).clipShape(Capsule()).offset(y: 14)

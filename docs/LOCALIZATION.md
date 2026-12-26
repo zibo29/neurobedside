@@ -44,3 +44,4 @@ word-for-word with its validated Italian version (and permission obtained where 
   "Attenzione", "Come evocare" → "Esecuzione"; brain death, ECMO, flow study, post-anoxic and ASIA tips rewritten in clinical
   register). Still a working translation: clinician review needed.
 - Modified Fisher: working translation (ESA = emorragia subaracnoidea, EIV = emorragia intraventricolare).
+- 0.1.2 build 31: epilepsy (seizure, 2HELPS2B, continuous EEG): working translation, clinician review needed. EEG acronyms (LPD, BIPD, LRDA, GRDA, BIRDs) kept in English.

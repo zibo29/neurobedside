@@ -259,3 +259,20 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - Build 29: the pulsatility bar, meaning and cut-offs are on the arteries page, in the card of the artery (Dave). The nICP page keeps the number and its one-line finding,
   because it is one of the three signs of the combined result. No judgement for ophthalmic, V3 and neck ICA; "low flow" only for the MCA.
 - Build 30: the pulsatility bar, meaning and cut-offs are on both pages, arteries and nICP (Dave).
+
+## Epilepsy (build 31)
+- **Clock and steps**: 0–5, 5–20, 20–40, > 40 min (AES 2016). The clock runs from the start typed by the user. It is kept in memory if the page is left, not if the app is closed.
+- **Doses** (adults 40–250 kg; outside this range no amount is calculated):
+  midazolam IM 10 mg; lorazepam 0.1 mg/kg max 4 mg; diazepam 0.15–0.2 mg/kg max 10 mg; rectal diazepam 0.2–0.5 mg/kg max 20 mg; levetiracetam 60 mg/kg max 4500 mg;
+  valproate 40 mg/kg max 3000 mg; fosphenytoin 20 mg PE/kg max 1500 mg PE; phenobarbital 15 mg/kg (AES 2016). Buccal or nasal midazolam 10 mg and lacosamide 200–400 mg (LICE 2020).
+  Phenytoin 15–20 mg/kg joins LICE (15–18) and Rossetti 2024 (20). Brivaracetam 2 mg/kg (Rossetti 2024); the 300 mg cap comes from a case series in the Caricato slides.
+  Infusion in 10 min for the second-line drugs: ESETT. Fosphenytoin 150 mg PE/min: IBCC.
+- **Anaesthetics**: LICE 2020 ranges. Propofol infusion stops at 5 mg/kg/h (LICE caution above 5; Rossetti 2–5), although LICE lists up to 12. Ketamine: sources differ
+  (NICU slide 0.6–1.8, LICE 0.3–5, Rossetti 2–15 mg/kg/h); the app shows LICE and says to start low.
+- **Not used**: clonazepam 0.15 mg/kg in the Rossetti flowchart (probable misprint).
+- **Refractory** = one benzodiazepine and one second-line drug given and seizure not stopped. The app shows it only as "if the seizure continues".
+- **2HELPS2B**: points and risk from Struck 2017, EEG duration (1, 12, 24 h) from Struck 2020. "Plus" can be chosen only with LPD, BIPD or LRDA. A score of 0 needs "None of these".
+- **cEEG electrodes**: percentages from Seeck 2017 (IFCN). The circumference is measured whole, so its steps are 5, 15, 25, 35 and 45% from Fpz on each side. F3, F4, P3, P4 halfway on the
+  Fp–C–O line. Reference between Cz and Pz (ACNS 2016). Reduced set of 10 around the head (Westover 2020; names of the electrodes inferred from the description of the montage).
+  The map shows the patient's left on the left, as EEG diagrams do; the Doppler map is the opposite, as CT. Plausible tape lengths (25–45 and 45–70 cm) are an app choice.
+- Pulsatility bar: the last band is red only for low flow; the basilar text no longer mentions sides. Bibliography in About is folded (Dave).
