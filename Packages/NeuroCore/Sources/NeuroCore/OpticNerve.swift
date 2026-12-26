@@ -89,6 +89,7 @@ extension TCCD {
         pitfalls: [
             tr("Do not use it with a skull-base fracture or an eye injury. Never press on an injured globe."),
             tr("Including the dark lines gives a larger value (median 6.7 instead of 5.2 mm in one study): do not mix the two methods."),
+            tr("Between the inner edges, 5.3 mm was the best cut-off for ICP of 20 mmHg or more in 100 ICU patients, but with sensitivity 60% and specificity 68%: the sheath alone does not decide."),
             tr("After subarachnoid haemorrhage the sheath can stay enlarged after ICP has fallen."),
             tr("Shadows from the lens or the retina and the central retinal artery can look like the edge of the sheath: change the angle slightly, and check with a brief colour Doppler."),
             tr("At 5.9 mm sensitivity and specificity are about 83%: about one patient in six is misclassified."),

@@ -278,3 +278,5 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - Pulsatility bar: the last band is red only for low flow; the basilar text no longer mentions sides. Bibliography in About is folded (Dave).
 - Build 32, optic nerve drawing (Dave: it did not match the text): now drawn as on ultrasound, with the dura as two dark lines and the bar between their inner edges.
   Below the globe it is to scale (5 units = 1 mm, 3 mm behind the retina). Outside the dura the value is larger (median 6.7 vs 5.2 mm, Pansell 2023).
+- Build 34: Pansell 2023 read in full (Dave). The drawing agrees with its Figure 2. Inner-edge cut-offs 5.3 mm (ICP ≥ 20: sensitivity .60, specificity .68) and 5.4 mm (ICP ≥ 22: .50, .74)
+  fall in the 5–6 mm borderline band, which stays unchanged. The ratio to the eye diameter (AUROC .69–.76) is not in the app.

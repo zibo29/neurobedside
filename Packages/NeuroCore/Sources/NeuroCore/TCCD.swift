@@ -675,7 +675,7 @@ public enum TCCDReferences {
     public static let pansell2023 = Reference(
         id: "pansell2023",
         citation: "Pansell J, Bell M, Rudberg P, Friman O, Cooray C. Optic nerve sheath diameter in intracranial hypertension: measurement external or internal of the dura mater? J Neuroimaging. 2023;33(1):58-66.",
-        doi: "10.1111/jon.13062", status: .verified, note: "Abstract read: median 6.7 mm outside and 5.2 mm inside the dura; the two are not interchangeable.")
+        doi: "10.1111/jon.13062", status: .verified, note: "Full text read: median 6.7 mm outside and 5.2 mm inside the dura, not interchangeable. Best inner cut-off 5.3 mm for ICP of 20 mmHg or more, AUROC 0.64.")
     public static let connolly2018 = Reference(
         id: "connolly2018",
         citation: "Connolly F, Schreiber SJ, Leithner C, Bohner G, Vajkoczy P, Valdueza JM. Assessment of intracranial venous blood flow after subarachnoid hemorrhage: a new approach to diagnose vasospasm with transcranial color-coded duplex sonography. J Neurosurg. 2018;129(5):1136-1142.",

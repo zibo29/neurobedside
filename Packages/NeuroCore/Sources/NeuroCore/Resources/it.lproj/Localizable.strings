@@ -1138,3 +1138,4 @@
 "Where to place the electrodes" = "Dove posizionare gli elettrodi";
 "More resistance downstream: rising ICP, low PaCO2, or a narrowing further along the artery." = "Maggiore resistenza a valle: PIC in aumento, PaCO2 bassa o stenosi più distale.";
 "IV" = "EV";
+"Between the inner edges, 5.3 mm was the best cut-off for ICP of 20 mmHg or more in 100 ICU patients, but with sensitivity 60% and specificity 68%: the sheath alone does not decide." = "Tra i margini interni, in 100 pazienti di terapia intensiva il miglior cut-off per una PIC di almeno 20 mmHg era 5,3 mm, ma con sensibilità 60% e specificità 68%: la guaina da sola non è decisiva.";
