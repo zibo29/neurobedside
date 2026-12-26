@@ -224,7 +224,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 ### Optic nerve sheath, combined ICP screen and machine settings (0.1.2 build 19)
 - **Purpose (Dave)**: nICP and the optic nerve sheath are proxies for high ICP. They raise or lower the suspicion and point to the next step, CT or invasive monitoring.
 - **Sheath**: > 6 mm enlarged (B-ICONIC statement 28); rise ≥ 0.5 mm from the first saved exam of the same eye (statement 32). < 5 mm not enlarged and
-  5–6 mm borderline are an **app choice**: B-ICONIC gives no separate rule-out value; published cut-offs are 4.8–6 mm and the SoNIC 2025 slides use < 5 mm as
+  5–6 mm borderline are an **app choice, confirmed by Dave on 2026-12-26**: B-ICONIC gives no separate rule-out value; published cut-offs are 4.8–6 mm and the SoNIC 2025 slides use < 5 mm as
   the lowest band. The worse eye counts. Values outside 2–10 mm are treated as typing errors. Not used with skull-base fracture or eye injury (statement 11).
   Measured 3 mm behind the retina, internal diameter, 90° to the nerve (Hirzallah 2024, as reproduced on the slides).
 - **Combined result**: signs = optic nerve, nICP, pulsatility (PI > 1.3 with EDV < 20 cm/s). Two abnormal = suspected (statements 4 and 22). One abnormal, any
@@ -234,3 +234,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   Image depth 7–8 cm for the orbital and submandibular windows is **derived** from the vessel depths, not from a source. Wall filter about 100 Hz comes from one example
   screen in the Gritti slides. Gate 5–10 mm (Show Me The POCUS); Bartels asks for 10–15 mm, the Gritti example shows 2 mm. Angle correction off because the normal
   values are uncorrected. Eye: linear probe ≥ 7.5 MHz, MI ≤ 0.23, TI ≤ 1 (FDA 2023, Hirzallah 2024); depth 3–4 cm from a POCUS Journal checklist (doi 10.24908/pocusj.v11i02.20719).
+
+### Patient page (0.1.2 build 20)
+Four large tiles (Consciousness, Pathologies, Transcranial Doppler, Brain death) so that nothing is hidden by scrolling; sections with several scales open a
+submenu of tiles. History is at the bottom, folded each time the page is opened from the patient list (Dave, 2026-12-26).
