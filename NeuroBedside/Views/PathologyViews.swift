@@ -43,6 +43,11 @@ struct NIHSSView: View {
                 Label("Score what the patient does on the first attempt, not what you think they can do. Record as you go; do not go back to change scores.",
                       systemImage: "lightbulb")
                     .font(.caption).foregroundStyle(.secondary)
+                NavigationLink { StrokeBPView(patient: patient) } label: {
+                    Label("Blood pressure target", systemImage: "heart.text.square.fill").font(.callout.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
                 TextField("Notes (reason for any UN)", text: $notes, axis: .vertical).textFieldStyle(.roundedBorder)
                 ExaminerInline()
                 PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill") {

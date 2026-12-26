@@ -128,6 +128,15 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - Scoring unchanged in (5). Extra test: the worked example of the Catalyst University video (C6, AIS A, ZPP R C7/T1, L C6/C8);
   it is an educational example, not one of the published ISNCSCI test cases.
 
+## Blood pressure in ischaemic stroke (0.1.2 build 13)
+- Inputs: thrombolysis (not done / about to start / done), thrombectomy (not done / planned or in progress / done), final TICI.
+- Limits, strictly below: no reperfusion 220/120 (first 48–72 h, permissive); before the bolus 185/110; after thrombolysis, during and
+  for 24 h after thrombectomy 180/105. After thrombolysis or TICI 2b–3: do not actively lower systolic below 140.
+  Sources: ESO 2025 update (Sandset 2026, abstract verified) and AHA/ASA 2026 section 4.3 (**partially verified**, secondary summaries).
+- The table supplied with the request (Qaryouti 2023) has the before/after thrombolysis rows swapped, against its own text; the
+  guideline values are used. Its 120–160 (TICI 2b–3) and 120–180 (TICI ≤ 2a) ranges are only mentioned in the info sheet.
+- After TICI 0–2a there is no trial-based target: 180/105 with a note to avoid drops. **[INFERENCE for the note]**
+
 ## Brain death checklist (0.1.2)
 - Region selector: International (Greer 2023 via IBCC 2025) or Italy (DM 11/04/2008). Adults; the app never declares death.
 - International: prerequisites (cause, T ≥ 36 °C, SBP ≥ 100/MAP ≥ 75, labs, drugs ≥ 5 half-lives, no NMB, ≥ 24 h after

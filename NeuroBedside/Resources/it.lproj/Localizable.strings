@@ -524,3 +524,22 @@
 "Not compatible with:" = "Incompatibile con:";
 "Not compatible with M6" = "Incompatibile con M6";
 "Usual PaCO2 known?" = "PaCO2 abituale nota?";
+
+/* 0.1.2 build 13: blood pressure in ischaemic stroke */
+"Stroke: blood pressure" = "Ictus: pressione arteriosa";
+"Blood pressure target" = "Target pressorio";
+"Thrombolysis" = "Trombolisi";
+"Thrombectomy" = "Trombectomia";
+"Final TICI grade" = "Grado TICI finale";
+"TICI grades" = "Gradi TICI";
+"All targets" = "Tutti i target";
+"mmHg" = "mmHg";
+"Do not lower the systolic pressure below %lld mmHg" = "Non ridurre la PAS sotto %lld mmHg";
+"Answer the questions above to see the target." = "Rispondi alle domande qui sopra per vedere il target.";
+"Systolic now" = "PAS attuale";
+"Diastolic now" = "PAD attuale";
+"Check the values: systolic must be higher than diastolic." = "Controlla i valori: la sistolica deve essere maggiore della diastolica.";
+"Above the limit" = "Sopra il limite";
+"Within the limit" = "Entro il limite";
+"Systolic below 140: do not lower further" = "PAS sotto 140: non ridurla ulteriormente";
+"Some reviews suggest a systolic pressure of 120–160 mmHg after TICI 2b–3 and 120–180 mmHg after TICI 2a or lower. The app follows the 2026 guidelines, which advise against lowering it below 140 mmHg after successful reperfusion." = "Alcune revisioni propongono una PAS di 120–160 mmHg dopo TICI 2b–3 e di 120–180 mmHg dopo TICI ≤ 2a. L'app segue le linee guida 2026, che sconsigliano di ridurla sotto 140 mmHg dopo una riperfusione efficace.";

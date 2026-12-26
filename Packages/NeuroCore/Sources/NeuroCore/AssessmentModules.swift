@@ -8,6 +8,7 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
     case four
     case crsrFast
     case nihss
+    case strokeBP
     case ichScore
     case sedationDelirium
     case postAnoxic
@@ -31,7 +32,7 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
     public var section: ModuleSection {
         switch id {
         case .gcs, .four, .crsrFast, .sedationDelirium: return .consciousness
-        case .nihss, .ichScore, .modifiedFisher, .isncsci, .postAnoxic: return .pathology
+        case .nihss, .strokeBP, .ichScore, .modifiedFisher, .isncsci, .postAnoxic: return .pathology
         case .brainDeath: return .brainDeath
         case .tccd: return .future
         }
@@ -50,6 +51,7 @@ public enum ModuleRegistry {
         .init(id: .four, title: "FOUR Score", subtitle: tr("Eye, Motor, Brainstem, Respiration"), isAvailable: true, payloadVersion: 1, referenceIDs: ["wijdicks2005"]),
         .init(id: .sedationDelirium, title: "RASS + CAM-ICU", subtitle: tr("Sedation and delirium – confounder check"), isAvailable: true, payloadVersion: 1, referenceIDs: ["sessler2002", "ely2001", "camIcuItalian"]),
         .init(id: .nihss, title: "NIHSS", subtitle: tr("NIH Stroke Scale, 0–42"), isAvailable: true, payloadVersion: 1, referenceIDs: ["brott1989", "nihssItalian"]),
+        .init(id: .strokeBP, title: tr("Stroke: blood pressure"), subtitle: tr("Target by thrombolysis, thrombectomy and TICI"), isAvailable: true, payloadVersion: 1, referenceIDs: ["sandset2026", "prabhakaran2026"]),
         .init(id: .ichScore, title: "ICH score", subtitle: tr("Intracerebral haemorrhage grading, 0–6"), isAvailable: true, payloadVersion: 1, referenceIDs: ["hemphill2001"]),
         .init(id: .modifiedFisher, title: tr("Modified Fisher scale"), subtitle: tr("SAH on CT, grade 0–4 (vasospasm risk)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["frontera2006"]),
         .init(id: .isncsci, title: tr("ASIA / ISNCSCI"), subtitle: tr("Spinal cord injury: levels and AIS A–E"), isAvailable: true, payloadVersion: 1, referenceIDs: ["rupp2021", "isncsciItalian"]),

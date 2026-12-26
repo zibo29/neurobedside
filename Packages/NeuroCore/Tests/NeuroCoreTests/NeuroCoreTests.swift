@@ -771,3 +771,47 @@ final class ISNCSCINonKeyTests: XCTestCase {
         XCTAssertEqual(p.result.nli, "C6")
     }
 }
+
+final class StrokeBPTests: XCTestCase {
+    private func payload(_ l: StrokeBP.Thrombolysis?, _ e: StrokeBP.Thrombectomy?, _ t: StrokeBP.TICI? = nil) -> StrokeBPPayload {
+        var p = StrokeBPPayload(); p.thrombolysis = l; p.thrombectomy = e; p.tici = t
+        return p
+    }
+    func testScenarioAndLimits() {
+        XCTAssertNil(payload(.no, nil).scenario)
+        XCTAssertNil(payload(.given, .done).scenario)                       // TICI still missing
+        XCTAssertEqual(payload(.no, .no).scenario, .noReperfusion)
+        XCTAssertEqual(payload(.planned, .no).scenario, .beforeThrombolysis)
+        XCTAssertEqual(payload(.planned, .planned).scenario, .beforeThrombolysis)
+        XCTAssertEqual(payload(.given, .no).scenario, .afterThrombolysis)
+        XCTAssertEqual(payload(.given, .planned).scenario, .duringThrombectomy)
+        for t in StrokeBP.TICI.allCases {
+            let ok = ["2b", "2c", "3"].contains(t.rawValue)
+            XCTAssertEqual(payload(.no, .done, t).scenario, ok ? .reperfused : .notReperfused)
+        }
+        // Before the bolus the limit is the HIGHER one: some published tables have the two rows swapped.
+        XCTAssertEqual(StrokeBP.Scenario.beforeThrombolysis.limit.sbp, 185)
+        XCTAssertEqual(StrokeBP.Scenario.beforeThrombolysis.limit.dbp, 110)
+        XCTAssertEqual(StrokeBP.Scenario.afterThrombolysis.limit.sbp, 180)
+        XCTAssertEqual(StrokeBP.Scenario.afterThrombolysis.limit.dbp, 105)
+    }
+    func testVerdict() {
+        var p = payload(.given, .done, .t3)
+        XCTAssertNil(p.verdict)
+        p.sbp = 180; p.dbp = 90
+        XCTAssertEqual(p.verdict, .aboveLimit)                              // strictly below 180
+        p.sbp = 160; p.dbp = 105
+        XCTAssertEqual(p.verdict, .aboveLimit)
+        p.dbp = 80
+        XCTAssertEqual(p.verdict, .withinLimit)
+        p.sbp = 135
+        XCTAssertEqual(p.verdict, .lowSystolic)
+        p.tici = .t2a
+        XCTAssertEqual(p.verdict, .withinLimit)                             // no floor from trials here
+        p.sbp = 70
+        XCTAssertNil(p.verdict)                                             // systolic below diastolic: typing error
+    }
+    func testReferences() {
+        for r in StrokeReferences.all { XCTAssertNotNil(Bibliography.reference(r.id)) }
+    }
+}

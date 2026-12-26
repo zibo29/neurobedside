@@ -102,3 +102,11 @@ Licensing: the ISNCSCI worksheet is CC BY-NC-ND 4.0. The app uses its terms and 
 ask ASIA before any commercial or public release. Source PDFs stay in the git-ignored resources/articles.
 | rhiCases | Rick Hansen Institute. ISNCSCI algorithm validation test cases (thbland/core, spec/domain/isncsci-validation-tests.ts, 2018) | used for testing only, not redistributed |
 | kirshblum2021 | Kirshblum S, Schmidt Read M, Rupp R. Classification challenges of the 2019 revised ISNCSCI. Spinal Cord. 2022;60(1):11-17. doi:10.1038/s41393-021-00648-y (CC BY 4.0) | verified (text and figures; supplement not read) |
+
+## Added in build 13 (stroke blood pressure)
+
+| Key | Citation | Status |
+|---|---|---|
+| sandset2026 | Sandset EC, Palaiodimou L, Jahr SH, et al. Eur Stroke J. 2026;11(5):aakag004. PMID 42095756. doi:10.1093/esj/aakag004 | verified (abstract) |
+| prabhakaran2026 | Prabhakaran S, Gonzalez NR, Zachrison KS, et al. Stroke. 2026;57(8):e316-e436. PMID 41582814. doi:10.1161/STR.0000000000000513 | partially verified (secondary summaries) |
+| qaryouti2023 | Qaryouti D, Greene-Chandos D. Crit Care Clin. 2023;39:55-70 | partially verified; table rows swapped |
