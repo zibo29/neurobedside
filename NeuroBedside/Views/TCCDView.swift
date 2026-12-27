@@ -245,6 +245,7 @@ struct TCCDView: View {
                 if window == .temporal { Text("As on the screen: probe at the top, front of the head on the left.") } else { Text("As on the screen: probe at the top.") }
             } icon: { Image(systemName: "rectangle.inset.filled.and.person.filled") }
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)       // keeps the legend on the first screen
             legend
             if let selected, let flow = flow(of: selected) {
                 siteCard(selected, flow)
@@ -822,7 +823,7 @@ private struct WillisSegment: Identifiable {
 
     static let all: [WillisSegment] = {
         var out: [WillisSegment] = []
-        out += paired("ICA neck", .icaNeck, [(30, 104), (31, 93), (28, 86)], (21, 99))
+        out += paired("ICA neck", .icaNeck, [(30, 104), (31, 93), (28, 86)], (19, 99))
         // Before the siphon, so that the whole bend of the siphon stays visible.
         out += paired("OA", .ophthalmic, [(20, 63), (26, 46), (20.5, 21)], (29, 33))
         out += paired("ICA siphon", .icaSiphon, [(28, 86), (22, 76), (23, 70), (24, 64), (17, 62)], (38, 74))
@@ -847,6 +848,11 @@ private struct WillisSegment: Identifiable {
     }()
 }
 
+private extension TCCD.Window {
+    /// The screen shows only the side of the probe.
+    var isOneSided: Bool { self == .orbital || self == .submandibular }
+}
+
 /// The map as the ultrasound screen shows it: probe at the top. In the temporal window the front of the head is on the left
 /// for both sides, because the marker of the probe points to the front (Bartels, EFSUMB Course Book ch. 42, 2024).
 struct DopplerScreen {
@@ -856,19 +862,23 @@ struct DopplerScreen {
     var size: CGSize {
         switch window {
         case .temporal: return CGSize(width: 120, height: 100)
-        case .orbital: return CGSize(width: 100, height: 90)
+        case .orbital: return CGSize(width: 100, height: 74)
         case .suboccipital: return CGSize(width: 100, height: 64)
-        case .submandibular: return CGSize(width: 100, height: 74)
+        case .submandibular: return CGSize(width: 100, height: 60)
         }
     }
     /// From the drawing space to the screen.
     func map(_ p: CGPoint) -> CGPoint {
         switch window {
         case .temporal: return CGPoint(x: p.y, y: probeSide == .right ? p.x : 100 - p.x)
-        case .orbital: return p
-        case .suboccipital, .submandibular: return CGPoint(x: p.x, y: 128 - p.y)
+        case .orbital: return CGPoint(x: centred(p.x, 21), y: p.y * 0.8)
+        case .suboccipital: return CGPoint(x: p.x, y: 128 - p.y)
+        case .submandibular: return CGPoint(x: centred(p.x, 30), y: 16 + (104 - p.y) * 2)
         }
     }
+    /// Brings a vertical line of the probe side, `dx` from the midline, to the middle of the screen.
+    private func centred(_ x: CGFloat, _ dx: CGFloat) -> CGFloat { x + (probeSide == .right ? dx : -dx) }
+
     fileprivate func map(_ s: WillisSegment) -> WillisSegment {
         var out = s
         out.points = s.points.map { map($0) }
@@ -877,12 +887,10 @@ struct DopplerScreen {
     }
     /// Arteries of other windows are drawn in grey for orientation only where they help.
     fileprivate func shows(_ s: WillisSegment) -> Bool {
-        guard let other = s.vessel?.window, other != window else { return true }
         switch window {
-        case .temporal: return false
-        case .orbital: return true
-        case .suboccipital: return other == .temporal
-        case .submandibular: return other != .suboccipital
+        case .temporal: return s.vessel.map { $0.window == .temporal } ?? true
+        case .suboccipital: return s.vessel.map { [.temporal, .suboccipital].contains($0.window) } ?? true
+        case .orbital, .submandibular: return s.vessel?.window == window && s.side == probeSide      // one side only
         }
     }
 }
@@ -966,9 +974,11 @@ struct WillisMap: View {
             return Path(ellipseIn: CGRect(x: c.x - w, y: c.y - h, width: 2 * w, height: 2 * h))
         }
         return ZStack {
-            ellipse(50, 64, 46, 58).stroke(Color(white: 0.5), lineWidth: 2)
-            ForEach([30.0, 70.0], id: \.self) { x in
-                ellipse(x, 14, 7.5, 7.5).stroke(Color(white: 0.5), lineWidth: 1.5)
+            if !window.isOneSided { ellipse(50, 64, 46, 58).stroke(Color(white: 0.5), lineWidth: 2) }
+            if window != .submandibular {
+                ForEach(window == .orbital ? [probeSide == .right ? 30.0 : 70.0] : [30.0, 70.0], id: \.self) { x in
+                    ellipse(x, 14, 7.5, 7.5).stroke(Color(white: 0.5), lineWidth: 1.5)
+                }
             }
             if window == .temporal {
                 ForEach([44.0, 56.0], id: \.self) { x in ellipse(x, 88, 7, 8).fill(Color(white: 0.06)) }
@@ -984,6 +994,8 @@ struct WillisMap: View {
                 name(probeSide == .right ? "Left" : "Right", 90, 82, k)
                 name("Front", 12, 5, k)
                 name("Back", 107, 5, k)
+            } else if window.isOneSided {
+                name(probeSide == .right ? "Right" : "Left", 12, 6, k)
             } else {
                 name("Right", 10, 5, k)
                 name("Left", 90, 5, k)
@@ -1002,9 +1014,9 @@ struct WillisMap: View {
         func middle(_ y: CGFloat) -> CGPoint { screen.map(CGPoint(x: 50, y: y)) }
         switch window {
         case .temporal: return (side(47, 60), side(-46, 60))
-        case .orbital: return (side(20, 3), side(21, 90))
+        case .orbital: return (side(21, 3), side(21, 92))
         case .suboccipital: return (middle(124), middle(66))
-        case .submandibular: return (side(37, 122), side(26, 50))
+        case .submandibular: return (side(30, 110.5), side(30, 82))
         }
     }
 
@@ -1015,8 +1027,7 @@ struct WillisMap: View {
         let half: CGFloat
         switch window {
         case .temporal, .suboccipital: half = 0.72
-        case .orbital: half = 0.3
-        case .submandibular: half = 0.5
+        case .orbital, .submandibular: half = 0.5
         }
         return ZStack {
             Path { p in

@@ -307,4 +307,6 @@ Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83)
 - Dave (2026-12-27): the map follows the real TCCD view, turned by 90 degrees. Probe at the top in every window.
 - Temporal: front of the head on the left for BOTH sides, because the marker points to the front (Bartels, EFSUMB Course Book ch. 42, 2024). The near side is at the top.
 - Suboccipital: the sources do not say which vertebral artery is on which side of the screen; the map keeps the patient's right on the left. **[app choice]**
+- Orbital and submandibular (build 39): only the side of the probe, in the middle of the screen.
+- Marker to the eye, and to the occiput with a cardiac preset: NICU 2025 vol. 1 p. 31. Screenshots in the sources disagree on front left or right, because it depends on marker and preset.
 - This replaces the CT orientation used up to build 37.

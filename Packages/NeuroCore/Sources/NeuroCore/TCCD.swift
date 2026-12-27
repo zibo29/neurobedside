@@ -634,6 +634,7 @@ extension TCCD {
         ],
         pitfalls: [
             tr("The map is a simplified drawing: variants of the circle of Willis are common."),
+            tr("In the temporal window point the marker of the probe to the patient's eye. A cardiac preset mirrors the image: point the marker to the occiput, or change preset."),
             tr("Normal velocities are without angle correction. They fall with age and rise with PaCO2, anaemia and blood pressure."),
             tr("Healthy young adults can have an MCA mean just above 80 cm/s; over 60 years about 60 cm/s is expected."),
             tr("Angle correction: leave it off, because the normal values are uncorrected. If you use it, only with a clear stretch of vessel and never above 60°."),

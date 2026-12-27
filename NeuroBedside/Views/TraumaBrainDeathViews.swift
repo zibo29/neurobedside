@@ -55,6 +55,7 @@ struct IconBadge: View {
             .foregroundStyle(OnFill(tint))
             .frame(width: 44, height: 44)
             .background(tint, in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityHidden(true)       // decorative: the text beside it says the same
     }
 }
 
