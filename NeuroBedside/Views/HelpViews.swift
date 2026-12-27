@@ -116,6 +116,8 @@ struct AboutView: View {
         refs += StrokeReferences.all
         refs += TCCDReferences.all
         refs += EpilepsyReferences.all
+        refs += ESUSReferences.all
+        refs += AntithromboticReferences.all
         return refs
     }
     @Environment(\.dismiss) private var dismiss

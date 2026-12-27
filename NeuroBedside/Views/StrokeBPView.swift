@@ -114,11 +114,26 @@ struct StrokeBPView: View {
                 Label("Check the values: systolic must be higher than diastolic.", systemImage: "exclamationmark.triangle.fill")
                     .font(.callout).foregroundStyle(.orange)
             }
+            if let map = payload.meanPressure {
+                Text("Mean pressure \(Int(map.rounded())) mmHg").font(.callout).foregroundStyle(.secondary)
+            }
             switch payload.verdict {
             case .aboveLimit?: verdict("Above the limit", "arrow.up.circle.fill", .red)
             case .withinLimit?: verdict("Within the limit", "checkmark.circle.fill", .green)
             case .lowSystolic?: verdict("Systolic below 140: do not lower further", "arrow.down.circle.fill", .orange)
+            case .lowForThrombectomy?: verdict("Below 140: raise it for the procedure", "arrow.down.circle.fill", .orange)
+            case .low?: verdict("Low for an acute stroke: look for the cause", "arrow.down.circle.fill", .orange)
+            case .hypotension?: verdict("Hypotension: correct it now", "exclamationmark.triangle.fill", .red)
             case nil: EmptyView()
+            }
+            if payload.verdict?.needsCorrection == true, let s = payload.scenario {
+                ForEach(Array(StrokeBP.lowPressureSteps(s).enumerated()), id: \.offset) { i, step in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(verbatim: "\(i + 1)").font(.callout.bold()).monospacedDigit().foregroundStyle(.secondary)
+                        Text(verbatim: step).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                ReferenceLine(ids: ["powers2019", "sandset2021", "talke2014"])
             }
         }
         .bedsideCard()
@@ -142,6 +157,11 @@ struct StrokeBPView: View {
                         }
                     }
                 } header: { Text("All targets") }
+                Section {
+                    Text("Hypotension must be corrected to protect the brain and the other organs. The guidelines give no number: the app warns below 90 systolic or 65 mean, and suggests looking for a cause below 120. During thrombectomy it warns below 140.")
+                        .font(.callout)
+                    ReferenceLine(ids: ["powers2019", "sandset2021", "leonardibee2002", "talke2014"])
+                } header: { Text("Low pressure") }
                 Section {
                     ForEach(StrokeBP.TICI.allCases) { t in
                         HStack(alignment: .firstTextBaseline) {

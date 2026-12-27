@@ -20,6 +20,8 @@ public enum AssessmentModuleID: String, Codable, CaseIterable, Sendable {
     case seizure
     case twoHelps2b
     case ceeg
+    case esus
+    case antithrombotics
 }
 
 public enum ModuleSection: String, Sendable, CaseIterable {
@@ -27,6 +29,7 @@ public enum ModuleSection: String, Sendable, CaseIterable {
     case pathology = "Pathologies"
     case doppler = "Transcranial Doppler"
     case brainDeath = "Brain death"
+    case surgery = "Surgery"
     public var title: String { tr(rawValue) }
     /// What the tile on the main page contains.
     public var subtitle: String {
@@ -35,6 +38,7 @@ public enum ModuleSection: String, Sendable, CaseIterable {
         case .pathology: return tr("Stroke, haemorrhage, spinal cord, post-anoxic coma, epilepsy")
         case .doppler: return tr("Arteries, vasospasm, nICP, optic nerve")
         case .brainDeath: return tr("International or Italy (DM 11/04/2008)")
+        case .surgery: return tr("Anticoagulants and antiplatelets: reverse or stop")
         }
     }
 }
@@ -46,7 +50,7 @@ public enum Pathology: String, Sendable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var modules: [AssessmentModuleID] {
         switch self {
-        case .stroke: return [.nihss, .strokeBP]
+        case .stroke: return [.nihss, .strokeBP, .esus]
         case .intracerebralHaemorrhage: return [.ichScore]
         case .subarachnoidHaemorrhage: return [.modifiedFisher]
         case .spinalCordInjury: return [.isncsci]
@@ -66,7 +70,7 @@ public enum Pathology: String, Sendable, CaseIterable, Identifiable {
     }
     public var subtitle: String {
         switch self {
-        case .stroke: return tr("NIHSS and blood pressure target")
+        case .stroke: return tr("NIHSS, blood pressure, ESUS and RoPE")
         case .intracerebralHaemorrhage: return tr("ICH score, 0–6")
         case .subarachnoidHaemorrhage: return tr("Modified Fisher scale, 0–4")
         case .spinalCordInjury: return tr("ASIA / ISNCSCI: levels and AIS A–E")
@@ -81,9 +85,10 @@ public struct AssessmentModuleDescriptor: Identifiable, Sendable {
     public var section: ModuleSection {
         switch id {
         case .gcs, .four, .crsrFast, .sedationDelirium: return .consciousness
-        case .nihss, .strokeBP, .ichScore, .modifiedFisher, .isncsci, .postAnoxic, .seizure, .twoHelps2b, .ceeg: return .pathology
+        case .nihss, .strokeBP, .ichScore, .modifiedFisher, .isncsci, .postAnoxic, .seizure, .twoHelps2b, .ceeg, .esus: return .pathology
         case .brainDeath: return .brainDeath
         case .tccd: return .doppler
+        case .antithrombotics: return .surgery
         }
     }
     public let title: String
@@ -111,7 +116,9 @@ public enum ModuleRegistry {
         .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, optic nerve, circulatory arrest"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"]),
         .init(id: .seizure, title: tr("Seizure and status epilepticus"), subtitle: tr("Clock, steps and drug doses by weight"), isAvailable: true, payloadVersion: 1, referenceIDs: ["aes2016", "lice2020"]),
         .init(id: .twoHelps2b, title: "2HELPS2B", subtitle: tr("Risk of seizures from 1 hour of EEG, 0–7"), isAvailable: true, payloadVersion: 1, referenceIDs: ["struck2017", "struck2020"]),
-        .init(id: .ceeg, title: tr("Continuous EEG"), subtitle: tr("Where to place the electrodes"), isAvailable: true, payloadVersion: 1, referenceIDs: ["seeck2017", "herman2015b"])
+        .init(id: .ceeg, title: tr("Continuous EEG"), subtitle: tr("Where to place the electrodes"), isAvailable: true, payloadVersion: 1, referenceIDs: ["seeck2017", "herman2015b"]),
+        .init(id: .esus, title: tr("ESUS and RoPE score"), subtitle: tr("Stroke of undetermined source, patent foramen ovale"), isAvailable: true, payloadVersion: 1, referenceIDs: ["hart2014", "kent2013", "kent2021"]),
+        .init(id: .antithrombotics, title: tr("Anticoagulants and antiplatelets"), subtitle: tr("Urgent reversal, or when to stop before elective surgery"), isAvailable: true, payloadVersion: 1, referenceIDs: ["nicuCoagulation2025", "rossaint2023", "frontera2016"])
     ]
 }
 

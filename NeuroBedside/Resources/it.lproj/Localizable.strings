@@ -669,3 +669,51 @@
 "When did it start?" = "Quando è iniziata?";
 "%lld minutes ago" = "%lld minuti fa";
 "Measure the bright band and the nerve, up to the inner edge of the two dark lines." = "Misurare la banda chiara e il nervo, fino al margine interno delle due linee scure.";
+
+/* Build 37: low pressure in stroke, ESUS, RoPE, TCCD orientation */
+"ESUS criteria" = "Criteri ESUS";
+"What did the tests show?" = "Cosa hanno mostrato gli esami?";
+"No reason for anticoagulants on its own: keep looking for atrial fibrillation." = "Da sola non è un'indicazione agli anticoagulanti: continuare la ricerca della fibrillazione atriale.";
+"RoPE score" = "RoPE score";
+"Another cause was found: RoPE does not apply." = "È presente un'altra causa: il RoPE non è applicabile.";
+"RoPE is for adults, 18 years or older." = "Il RoPE vale per adulti dai 18 anni.";
+"Hypertension" = "Ipertensione arteriosa";
+"Diabetes" = "Diabete";
+"Previous stroke or TIA" = "Ictus o TIA pregressi";
+"Smoker" = "Fumatore";
+"Cortical infarct on CT or MRI" = "Infarto corticale in TC o RM";
+"Patent foramen ovale" = "Forame ovale pervio";
+"Foramen ovale found" = "Forame ovale presente";
+"Large shunt (> 20 bubbles)" = "Shunt ampio (> 20 microbolle)";
+"Atrial septal aneurysm (≥ 10 mm)" = "Aneurisma del setto interatriale (≥ 10 mm)";
+"ESUS and RoPE score" = "ESUS e RoPE score";
+"Minimum tests" = "Esami minimi";
+"Criteria met" = "Criteri soddisfatti";
+"Excluded" = "Esclusa";
+"Probability that a foramen ovale, if present, is the cause of the stroke." = "Probabilità che il forame ovale, se presente, sia la causa dell'ictus.";
+"PASCAL classification" = "Classificazione PASCAL";
+"Over 60 years there is not enough evidence on closure." = "Oltre i 60 anni le evidenze sulla chiusura sono insufficienti.";
+"Data from patients aged 18–60. Decide with the stroke team and the cardiologist." = "Dati su pazienti di 18–60 anni. Decidere con stroke team e cardiologo.";
+"Mean pressure %lld mmHg" = "PAM %lld mmHg";
+"Below 140: raise it for the procedure" = "PAS sotto 140: aumentarla per la procedura";
+"Low for an acute stroke: look for the cause" = "Bassa per un ictus acuto: cercare la causa";
+"Hypotension: correct it now" = "Ipotensione: correggerla subito";
+"Hypotension must be corrected to protect the brain and the other organs. The guidelines give no number: the app warns below 90 systolic or 65 mean, and suggests looking for a cause below 120. During thrombectomy it warns below 140." = "L'ipotensione va corretta per proteggere l'encefalo e gli altri organi. Le linee guida non indicano un valore: l'app avvisa sotto 90 di sistolica o 65 di media e suggerisce di cercare una causa sotto 120. Durante la trombectomia avvisa sotto 140.";
+"Low pressure" = "Pressione bassa";
+"Seen as on CT: the patient's right is on the left of the drawing." = "Vista come in TC: la destra del paziente è a sinistra del disegno.";
+
+/* Build 37: antithrombotics and surgery */
+"Reverse while the theatre is being prepared." = "Eseguire il reversal mentre si prepara la sala operatoria.";
+"Surgery" = "Chirurgia";
+"Type of surgery" = "Tipo di chirurgia";
+"INR" = "INR";
+"IU" = "UI";
+"Heparin in the last 2–3 h" = "Eparina nelle ultime 2–3 h";
+"Last LMWH dose" = "Ultima dose di EBPM";
+"Time since the last dose" = "Tempo dall'ultima dose";
+"Creatinine clearance below 50 mL/min?" = "Clearance della creatinina < 50 mL/min?";
+"Stop" = "Sospendere";
+"Restart" = "Riprendere";
+"Restarting the drugs after a haemorrhage" = "Ripresa degli antitrombotici dopo un'emorragia";
+"Always agree on it with the neurosurgeon." = "Da concordare sempre con il neurochirurgo.";
+"Age" = "Età";

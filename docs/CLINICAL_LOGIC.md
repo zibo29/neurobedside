@@ -135,6 +135,10 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   Sources: ESO 2025 update (Sandset 2026, abstract verified) and AHA/ASA 2026 section 4.3 (**partially verified**, secondary summaries).
 - The table supplied with the request (Qaryouti 2023) has the before/after thrombolysis rows swapped, against its own text; the
   guideline values are used. Its 120–160 (TICI 2b–3) and 120–180 (TICI ≤ 2a) ranges are only mentioned in the info sheet.
+- **Low pressure** (build 37): no stroke guideline gives a number. AHA/ASA 2019 (section 3.2): correct hypotension and hypovolaemia. The app warns below
+  90 systolic or 65 mean (usual bedside definition of hypotension, **[app choice]**), below 120 "look for the cause" (**[app choice]**; IST: early death
+  +17.9% per 10 mmHg below 150), below 140 before and during thrombectomy (SNACC range 140–180, quoted in ESO). Order of the steps: ESO 2021 expert consensus;
+  the list of causes and lying flat are **[INFERENCE]**. After TICI 2b–3 no induced hypertension (ESO 2021, 10/10, for complete reperfusion).
 - After TICI 0–2a there is no trial-based target: 180/105 with a note to avoid drops. **[INFERENCE for the note]**
 
 ## Brain death checklist (0.1.2)
@@ -280,3 +284,21 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
   Below the globe it is to scale (5 units = 1 mm, 3 mm behind the retina). Outside the dura the value is larger (median 6.7 vs 5.2 mm, Pansell 2023).
 - Build 34: Pansell 2023 read in full (Dave). The drawing agrees with its Figure 2. Inner-edge cut-offs 5.3 mm (ICP ≥ 20: sensitivity .60, specificity .68) and 5.4 mm (ICP ≥ 22: .50, .74)
   fall in the 5–6 mm borderline band, which stays unchanged. The ratio to the eye diameter (AUROC .69–.76) is not in the app.
+
+## ESUS, RoPE and PASCAL (build 37)
+- **ESUS** = non-lacunar infarct, no stenosis ≥ 50% in the supplying artery, no major cardioembolic source, no other cause. One finding present excludes it; all four answers are needed to confirm it.
+- **RoPE** (Kent 2013): age 5/4/3/2/1/0 by decade from 18–29 to ≥ 70; 1 point each for the other five items. Attributable fraction with 95% CI from the published table.
+- **PASCAL** (Kent 2021): RoPE ≥ 7 and large shunt (> 20 bubbles) or septal aneurysm (≥ 10 mm). Hazard ratios of closure from the same paper, ages 18–60.
+- RoPE stays usable when ESUS is excluded, with a warning.
+
+## Surgery: anticoagulants and antiplatelets (build 37)
+Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83) and the references it cites. The chapter has no reference list: they were taken from its slides.
+- **From the chapter**: vitamin K with four-factor PCC before craniotomy; idarucizumab 5 g; PCC 50 IU/kg (25–50 in trauma and SAH); protamine; desmopressin 0.3 µg/kg ± tranexamic acid;
+  platelets only when emergency neurosurgery cannot be avoided; INR targets (1.3 spontaneous, 1.5 trauma); reversal within 4 h; elective intervals; restart table.
+- **Not in the chapter, from other sources**: PCC by INR (AHA 2022 and 2019 toolkit); protamine by time for LMWH, fondaparinux, thrombolytics, tirofiban and eptifibatide (NCS/SCCM 2016, AHA toolkit);
+  ticagrelor and prasugrel (NCS/SCCM 2026, Vivas 2026, CHEST 2022); dabigatran 4 days with clearance < 50 and bridging criteria (CHEST 2022); level < 30 ng/mL (Vivas 2026).
+- **Andexanet**: the chapter lists it when available. The app advises against it before urgent surgery, because the European label excludes that use and it makes heparin ineffective.
+- **LMWH**: the chapter gives protamine only within 4 h in trauma and SAH; NCS/SCCM up to 8–12 h. The app shows both.
+- **Xa inhibitors, reduced renal function, elective**: 3 days, the upper end of the 48–72 h of the chapter ("longer" without a number). **[INFERENCE]**
+- **Fondaparinux, elective**: no interval found in the sources; the app says so.
+- PCC doses are capped at 100 kg. Weights outside 40–250 kg and implausible INR or heparin values give no dose.

@@ -241,6 +241,8 @@ struct TCCDView: View {
             WillisMap(window: window, probeSide: probeSide, selected: $selected)
                 .frame(maxWidth: 440)
                 .frame(maxWidth: .infinity)
+            Label("Seen as on CT: the patient's right is on the left of the drawing.", systemImage: "person.fill.viewfinder")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             legend
             if let selected, let flow = flow(of: selected) {
                 siteCard(selected, flow)
@@ -436,7 +438,7 @@ struct TCCDView: View {
                 NumberBoxRow(label: "From the left", unit: "mm", value: $payload.midlineLeft, field: Field.midlineLeft, focus: $focus)
                 if let s = payload.midlineShift {
                     result("Midline shift", s.formatted(.number.precision(.fractionLength(1))), unit: "mm")
-                    if let side = payload.midlineShiftToward { Label(side.towardTitle, systemImage: side == .right ? "arrow.left" : "arrow.right").font(.callout.weight(.semibold)) }
+                    if let side = payload.midlineShiftToward { Label(side.towardTitle, systemImage: "arrow.left.and.right").font(.callout.weight(.semibold)) }
                     if s >= TCCD.significantShift { verdict("Significant: confirm with CT", "exclamationmark.triangle.fill", .red) }
                 }
             }
@@ -916,8 +918,8 @@ struct WillisMap: View {
             }
         }
         .overlay {
-            Text("R").position(x: 4 * k, y: 6 * k)
-            Text("L").position(x: 96 * k, y: 6 * k)
+            Text("Right").fixedSize().position(x: 8 * k, y: 4 * k)
+            Text("Left").fixedSize().position(x: 92 * k, y: 4 * k)
         }
         .font(.caption.bold()).foregroundStyle(.secondary)
         .accessibilityHidden(true)

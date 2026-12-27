@@ -108,6 +108,40 @@ public enum StrokeBP {
         case withinLimit, aboveLimit
         /// Within the limit but systolic below the value under which drugs should not push it.
         case lowSystolic
+        /// Systolic below 140 around a thrombectomy, below the range suggested during the procedure.
+        case lowForThrombectomy
+        /// Systolic below 120: unusual in acute stroke, look for a cause.
+        case low
+        case hypotension
+
+        /// The pressure itself needs attention, whatever the treatment.
+        public var needsCorrection: Bool { [.lowForThrombectomy, .low, .hypotension].contains(self) }
+    }
+
+    /// Usual bedside definition of hypotension. No stroke guideline gives a number (docs/CLINICAL_LOGIC.md).
+    public static let hypotensionSBP = 90.0
+    public static let hypotensionMAP = 65.0
+    /// Alert threshold chosen for the app.
+    public static let lowSBP = 120.0
+    /// Lower end of the range suggested during thrombectomy (Talke 2014).
+    public static let thrombectomySBP = 140.0
+
+    /// What to do when the pressure is low, in order.
+    public static func lowPressureSteps(_ scenario: Scenario) -> [String] {
+        var s = [
+            tr("Stop blood pressure drugs and reduce sedation if possible."),
+            tr("Look for the cause: hypovolaemia, bleeding, arrhythmia, myocardial infarction, aortic dissection, sepsis, drugs."),
+            tr("Isotonic crystalloids if the patient may be hypovolaemic; lay the patient flat if the airway allows it."),
+            tr("Pressure still low: vasopressor, with continuous pressure monitoring. In severe hypotension start it straight away.")
+        ]
+        switch scenario {
+        case .beforeThrombolysis: s.append(tr("Before the bolus, rule out aortic dissection and bleeding."))
+        case .afterThrombolysis: s.append(tr("After thrombolysis, look for bleeding first."))
+        case .duringThrombectomy: s.append(tr("During thrombectomy, keep the systolic pressure between 140 and 180 mmHg and avoid drops."))
+        case .reperfused: s.append(tr("Vessel reopened: restore a normal pressure, without inducing hypertension."))
+        case .noReperfusion, .notReperfused: s.append(tr("Neurological worsening with a low pressure: suspect a haemodynamic cause and call the stroke team."))
+        }
+        return s
     }
 }
 
@@ -143,9 +177,20 @@ public struct StrokeBPPayload: Codable, Sendable, Equatable {
         !(40...300).contains(sbp ?? 120) || !(20...200).contains(dbp ?? 80)
     }
 
+    /// (SBP + 2 × DBP) / 3
+    public var meanPressure: Double? {
+        guard !isImplausible, let sbp, let dbp, sbp > dbp else { return nil }
+        return (sbp + 2 * dbp) / 3
+    }
+
     public var verdict: StrokeBP.Verdict? {
-        guard !isImplausible, let scenario, let sbp, let dbp, sbp > dbp else { return nil }
+        guard !isImplausible, let scenario, let sbp else { return nil }
+        guard let dbp else { return sbp < StrokeBP.hypotensionSBP ? .hypotension : nil }
+        guard sbp > dbp, let meanPressure else { return nil }
+        if sbp < StrokeBP.hypotensionSBP || meanPressure < StrokeBP.hypotensionMAP { return .hypotension }
         if sbp >= Double(scenario.limit.sbp) || dbp >= Double(scenario.limit.dbp) { return .aboveLimit }
+        if sbp < StrokeBP.lowSBP { return .low }
+        if scenario == .duringThrombectomy, sbp < StrokeBP.thrombectomySBP { return .lowForThrombectomy }
         if let floor = scenario.doNotLowerBelow, sbp < Double(floor) { return .lowSystolic }
         return .withinLimit
     }
@@ -155,6 +200,7 @@ public struct StrokeBPPayload: Codable, Sendable, Equatable {
         var s = trf("%@: BP < %d/%d mmHg", scenario.title, scenario.limit.sbp, scenario.limit.dbp)
         if let tici, thrombectomy == .done { s += " · TICI \(tici.rawValue)" }
         if !isImplausible, let sbp, let dbp { s += trf(" · measured %d/%d", Int(sbp), Int(dbp)) }
+        if verdict == .hypotension { s += " · " + tr("hypotension") }
         return s
     }
 }
@@ -177,5 +223,29 @@ public enum StrokeReferences {
         citation: "Qaryouti D, Greene-Chandos D. Neurocritical care aspects of ischemic stroke management. Crit Care Clin. 2023;39:55-70.",
         status: .partiallyVerified,
         note: "Source of the table supplied by Dave. Its thrombolysis rows are swapped (its own text gives < 185/110 before and < 180/105 after). It suggests SBP 120–160 after TICI 2b–3 and 120–180 after TICI ≤ 2a; not used, because the 2026 guidelines advise against lowering below 140 after successful reperfusion.")
-    public static let all = [sandset2026, prabhakaran2026, qaryouti2023]
+    public static let powers2019 = Reference(
+        id: "powers2019",
+        citation: "Powers WJ, Rabinstein AA, Ackerson T, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update. AHA/ASA. Stroke. 2019;50(12):e344-e418.",
+        doi: "10.1161/STR.0000000000000211",
+        status: .verified,
+        note: "Section 3.2 read (p. e360): correct hypotension and hypovolaemia to maintain organ perfusion (class I, expert opinion). No numeric threshold; no trial on treating low pressure in stroke.")
+    public static let sandset2021 = Reference(
+        id: "sandset2021",
+        citation: "Sandset EC, Anderson CS, Bath PM, et al. European Stroke Organisation (ESO) guidelines on blood pressure management in acute ischaemic stroke and intracerebral haemorrhage. Eur Stroke J. 2021;6(2):XLVIII-LXXXIX.",
+        doi: "10.1177/23969873211012133",
+        status: .verified,
+        note: "Expert consensus, 10 of 10: with worsening from a haemodynamic cause, stop pressure-lowering drugs, give IV fluids, use non-drug measures, then consider vasopressors with care. Against induced hypertension after complete reperfusion.")
+    public static let leonardibee2002 = Reference(
+        id: "leonardibee2002",
+        citation: "Leonardi-Bee J, Bath PMW, Phillips SJ, Sandercock PAG. Blood pressure and clinical outcomes in the International Stroke Trial. Stroke. 2002;33(5):1315-1320.",
+        doi: "10.1161/01.STR.0000014509.11540.66",
+        status: .verified,
+        note: "Abstract read: early death rose by 17.9% for every 10 mmHg of systolic pressure below 150, with more coronary events.")
+    public static let talke2014 = Reference(
+        id: "talke2014",
+        citation: "Talke PO, Sharma D, Heyer EJ, et al. SNACC expert consensus statement: anesthetic management of endovascular treatment for acute ischemic stroke. Stroke. 2014;45(8):e138-e150.",
+        doi: "10.1161/STROKEAHA.113.003412",
+        status: .partiallyVerified,
+        note: "Systolic pressure 140–180 mmHg during the procedure, read as quoted in the ESO guidelines 2021 and 2025.")
+    public static let all = [sandset2026, prabhakaran2026, qaryouti2023, powers2019, sandset2021, leonardibee2002, talke2014]
 }

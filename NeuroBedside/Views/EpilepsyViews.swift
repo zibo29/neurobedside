@@ -5,7 +5,7 @@ import NeuroCore
 // MARK: - Shared pieces
 
 /// Pictogram, title and an optional line underneath, at the top of a card.
-private struct CardHeader: View {
+struct CardHeader: View {
     let title: String
     let systemImage: String
     var subtitle: String? = nil

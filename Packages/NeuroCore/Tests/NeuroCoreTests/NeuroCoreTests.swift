@@ -1155,3 +1155,122 @@ final class EpilepsyTests: XCTestCase {
         XCTAssertEqual(Set(EpilepsyReferences.all.map(\.id)).count, EpilepsyReferences.all.count)
     }
 }
+
+final class StrokeLowPressureTests: XCTestCase {
+    private func payload(_ e: StrokeBP.Thrombectomy, _ sbp: Double?, _ dbp: Double?) -> StrokeBPPayload {
+        var p = StrokeBPPayload(); p.thrombolysis = .no; p.thrombectomy = e; p.sbp = sbp; p.dbp = dbp
+        if e == .done { p.tici = .t3 }
+        return p
+    }
+    func testLowPressure() {
+        XCTAssertEqual(payload(.no, 85, 50).verdict, .hypotension)
+        XCTAssertEqual(payload(.no, 85, nil).verdict, .hypotension)          // systolic alone is enough
+        XCTAssertNil(payload(.no, 150, nil).verdict)
+        XCTAssertEqual(payload(.no, 95, 45).verdict, .hypotension)           // mean 62
+        XCTAssertEqual(payload(.no, 90, 60).verdict, .low)
+        XCTAssertEqual(payload(.no, 119, 70).verdict, .low)
+        XCTAssertEqual(payload(.no, 120, 70).verdict, .withinLimit)
+        XCTAssertEqual(payload(.planned, 135, 70).verdict, .lowForThrombectomy)
+        XCTAssertEqual(payload(.planned, 140, 70).verdict, .withinLimit)
+        XCTAssertEqual(payload(.done, 110, 70).verdict, .low)
+        XCTAssertEqual(payload(.done, 130, 70).verdict, .lowSystolic)
+        XCTAssertFalse(StrokeBP.Verdict.lowSystolic.needsCorrection)
+        for s in StrokeBP.Scenario.allCases { XCTAssertEqual(StrokeBP.lowPressureSteps(s).count, 5) }
+    }
+}
+
+final class ESUSTests: XCTestCase {
+    private func rope(age: Double, _ risk: Bool, cortical: Bool) -> Int? {
+        var p = ESUSPayload()
+        p.age = age; p.hypertension = risk; p.diabetes = risk; p.previousStroke = risk; p.smoker = risk; p.corticalInfarct = cortical
+        return p.rope
+    }
+    func testRoPE() {
+        XCTAssertEqual(rope(age: 25, false, cortical: true), 10)
+        XCTAssertEqual(rope(age: 75, true, cortical: false), 0)
+        XCTAssertEqual([18, 29, 30, 40, 50, 60, 69, 70].map { rope(age: $0, true, cortical: false) }, [5, 5, 4, 3, 2, 1, 1, 0])
+        XCTAssertNil(rope(age: 17, false, cortical: true))
+        XCTAssertNil(ESUSPayload().rope)
+        XCTAssertEqual((0...10).map { ESUS.attributable($0).value }, [0, 0, 0, 0, 38, 34, 62, 72, 84, 88, 88])
+    }
+    func testESUS() {
+        var p = ESUSPayload()
+        for f in ESUS.Finding.allCases { XCTAssertNil(p.verdict); p.findings[f.rawValue] = false }
+        XCTAssertEqual(p.verdict, .esus)
+        p.findings["cardiac"] = true
+        XCTAssertEqual(p.verdict, .otherCause([.cardiac]))
+    }
+    func testPASCAL() {
+        var p = ESUSPayload()
+        p.age = 35; p.hypertension = false; p.diabetes = false; p.previousStroke = false; p.smoker = false; p.corticalInfarct = true
+        XCTAssertNil(p.pascal)
+        p.foramenOvale = true; p.largeShunt = true; p.septalAneurysm = false
+        XCTAssertEqual(p.pascal, .probable)
+        p.largeShunt = false
+        XCTAssertEqual(p.pascal, .possible)
+        p.age = 72; p.smoker = true
+        XCTAssertEqual(p.pascal, .unlikely)
+        p.septalAneurysm = true
+        XCTAssertEqual(p.pascal, .possible)
+        for r in ESUSReferences.all.map(\.id) + ESUS.guide.referenceIDs { XCTAssertNotNil(Bibliography.reference(r)) }
+    }
+}
+
+final class AntithromboticsTests: XCTestCase {
+    private typealias A = Antithrombotics
+    func testPCCByINR() {
+        XCTAssertNil(A.pccPerKg(inr: 1.2))
+        XCTAssertEqual(A.pccPerKg(inr: 1.5), 10...20)
+        XCTAssertEqual(A.pccPerKg(inr: 2), 25...25)
+        XCTAssertEqual(A.pccPerKg(inr: 4), 35...35)
+        XCTAssertEqual(A.pccPerKg(inr: 6), 35...35)
+        XCTAssertEqual(A.pccPerKg(inr: 6.1), 50...50)
+        XCTAssertEqual(A.pccPerKg(inr: nil), 25...50)
+    }
+    func testDoses() {
+        var p = AntithromboticsPayload()
+        p.weight = 80; p.inr = 3
+        XCTAssertTrue(A.urgent(.vka, p)[1].amount?.hasPrefix("2000 ") == true)
+        p.weight = 130; p.inr = 8                                             // capped at 100 kg
+        XCTAssertTrue(A.urgent(.vka, p)[1].amount?.hasPrefix("5000 ") == true)
+        XCTAssertTrue(A.urgent(.xaInhibitor, p)[0].amount?.hasPrefix("5000 ") == true)
+        p.inr = 35                                                            // typing error: no dose
+        XCTAssertTrue(p.inrIsImplausible)
+        XCTAssertEqual(A.urgent(.vka, p)[1].kind, .check)
+        p.weight = 70
+        XCTAssertEqual(A.urgent(.aspirin, p)[1].amount, "21 µg")
+        XCTAssertTrue(A.urgent(.fondaparinux, p)[0].amount?.hasPrefix("1400 ") == true)
+        XCTAssertEqual(A.urgent(.thrombolytic, p)[1].amount, "700–1050 mg")
+        p.weight = 20
+        XCTAssertNil(A.urgent(.xaInhibitor, p)[0].amount)
+    }
+    func testProtamine() {
+        XCTAssertEqual(A.protamine(heparinUnits: 3000), 30)
+        XCTAssertEqual(A.protamine(heparinUnits: 9000), 50)
+        XCTAssertEqual(A.protamine(lmwhUnits: 4000, time: .under8), 40)
+        XCTAssertEqual(A.protamine(lmwhUnits: 8000, time: .under8), 50)
+        XCTAssertEqual(A.protamine(lmwhUnits: 6000, time: .from8to12), 30)
+        XCTAssertNil(A.protamine(lmwhUnits: 6000, time: .over12))
+        var p = AntithromboticsPayload()
+        XCTAssertNil(A.urgent(.lmwh, p)[0].amount)                            // dose and time missing
+        p.lmwhUnits = 6000; p.lmwhTime = .from8to12
+        XCTAssertEqual(A.urgent(.lmwh, p)[0].amount, "30 mg")
+    }
+    func testElective() {
+        for d in A.Drug.allCases {
+            XCTAssertFalse(A.urgent(d, AntithromboticsPayload()).isEmpty)
+            XCTAssertEqual(A.elective(d, reducedRenalFunction: nil) == nil, d == .gpInhibitor || d == .thrombolytic)
+            XCTAssertEqual(Set(A.urgent(d, AntithromboticsPayload()).map(\.id)).count, A.urgent(d, AntithromboticsPayload()).count)
+        }
+        XCTAssertNotEqual(A.elective(.dabigatran, reducedRenalFunction: true), A.elective(.dabigatran, reducedRenalFunction: false))
+        var p = AntithromboticsPayload()
+        p.toggle(.gpInhibitor); p.toggle(.aspirin)
+        XCTAssertEqual(p.shown, [.aspirin, .gpInhibitor])
+        p.setting = .elective
+        XCTAssertEqual(p.shown, [.aspirin])
+    }
+    func testReferences() {
+        XCTAssertEqual(Set(AntithromboticReferences.all.map(\.id)).count, AntithromboticReferences.all.count)
+        for r in AntithromboticReferences.all { XCTAssertNotNil(Bibliography.reference(r.id)) }
+    }
+}

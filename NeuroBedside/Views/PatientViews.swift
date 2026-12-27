@@ -102,22 +102,24 @@ struct AddPatientView: View {
     }
 }
 
-/// Main page of a patient: four large tiles, no scrolling, and the history folded at the bottom.
+/// Main page of a patient: four large tiles and a wide one, no scrolling, and the history folded at the bottom.
 struct PatientDetailView: View {
     let patient: Patient
     @State private var showHistory = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 12) {
                 MenuGrid {
-                    ForEach(ModuleSection.allCases, id: \.self) { section in
+                    ForEach(ModuleSection.allCases.filter { $0 != .surgery }, id: \.self) { section in
                         NavigationLink { sectionView(section) } label: {
                             MenuTile(title: section.title, subtitle: section.subtitle, systemImage: section.systemImage, large: true)
                         }
                     }
                 }
-                history
+                NavigationLink { sectionView(.surgery) } label: { WideMenuTile(section: .surgery) }
+                    .buttonStyle(.plain)
+                history.padding(.top, 8)
             }
             .padding()
         }
@@ -182,7 +184,7 @@ struct PatientDetailView: View {
                     }
                 }
             }
-        case .consciousness, .doppler, .brainDeath:
+        case .consciousness, .doppler, .brainDeath, .surgery:
             moduleMenu(section.title, ModuleRegistry.modules.filter { $0.section == section }.map(\.id))
         }
     }
@@ -227,6 +229,8 @@ struct PatientDetailView: View {
         case .seizure: SeizureView(patient: patient)
         case .twoHelps2b: TwoHelps2BView(patient: patient)
         case .ceeg: CEEGView(patient: patient)
+        case .esus: ESUSView(patient: patient)
+        case .antithrombotics: AntithromboticsView(patient: patient)
         }
     }
 }
@@ -269,6 +273,27 @@ private struct MenuTile: View {
     }
 }
 
+/// One tile over the full width, with the pictogram beside the text.
+private struct WideMenuTile: View {
+    let section: ModuleSection
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: section.systemImage).font(.system(size: 32)).foregroundStyle(Color.accentColor).frame(width: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: section.title).font(.title3.bold())
+                Text(verbatim: section.subtitle).font(.caption).foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 80)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+        .contentShape(RoundedRectangle(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 extension ModuleSection {
     var systemImage: String {
         switch self {
@@ -276,6 +301,7 @@ extension ModuleSection {
         case .pathology: return "cross.case.fill"
         case .doppler: return "waveform.path.ecg"
         case .brainDeath: return "list.bullet.clipboard.fill"
+        case .surgery: return "scissors"
         }
     }
 }
@@ -311,6 +337,8 @@ extension AssessmentModuleID {
         case .seizure: return "timer"
         case .twoHelps2b: return "chart.bar.fill"
         case .ceeg: return "circle.grid.3x3.fill"
+        case .esus: return "questionmark.circle.fill"
+        case .antithrombotics: return ModuleSection.surgery.systemImage
         }
     }
 }

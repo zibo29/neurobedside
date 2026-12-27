@@ -88,7 +88,7 @@ struct OpticNerveDrawing: View {
             context.stroke(bar, with: .color(tint), lineWidth: 3)
             // Distance from the retina, with thin lines that tie the ruler to the nerve
             var levels = Path()
-            for y in [retina, level] { levels.move(to: p(y == level ? half + 4 : 0, y)); levels.addLine(to: p(28, y)) }
+            for y in [retina, level] { levels.move(to: p(half + 4, y)); levels.addLine(to: p(28, y)) }
             context.stroke(levels, with: .color(.white.opacity(0.8)), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
             var ruler = Path()
             ruler.move(to: p(31, retina)); ruler.addLine(to: p(31, level))
