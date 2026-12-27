@@ -700,7 +700,8 @@
 "Hypotension: correct it now" = "Ipotensione: correggerla subito";
 "Hypotension must be corrected to protect the brain and the other organs. The guidelines give no number: the app warns below 90 systolic or 65 mean, and suggests looking for a cause below 120. During thrombectomy it warns below 140." = "L'ipotensione va corretta per proteggere l'encefalo e gli altri organi. Le linee guida non indicano un valore: l'app avvisa sotto 90 di sistolica o 65 di media e suggerisce di cercare una causa sotto 120. Durante la trombectomia avvisa sotto 140.";
 "Low pressure" = "Pressione bassa";
-"Seen as on CT: the patient's right is on the left of the drawing." = "Vista come in TC: la destra del paziente è a sinistra del disegno.";
+"As on the screen: probe at the top, front of the head on the left." = "Come sullo schermo: sonda in alto, parte anteriore del capo a sinistra.";
+"As on the screen: probe at the top." = "Come sullo schermo: sonda in alto.";
 
 /* Build 37: antithrombotics and surgery */
 "Reverse while the theatre is being prepared." = "Eseguire il reversal mentre si prepara la sala operatoria.";

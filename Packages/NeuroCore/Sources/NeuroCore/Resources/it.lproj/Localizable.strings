@@ -1233,8 +1233,8 @@
 "Thrombin time and aPTT" = "Tempo di trombina e aPTT";
 "Normal thrombin time = no dabigatran left. Repeat at 12–24 h: the effect can return." = "Tempo di trombina normale = dabigatran assente. Ripetere a 12–24 h: l'effetto può ricomparire.";
 "50 IU/kg in spontaneous haemorrhage; 25–50 in head injury or subarachnoid haemorrhage." = "50 UI/kg nell'emorragia spontanea; 25–50 nel trauma cranico o nell'emorragia subaracnoidea.";
-"Andexanet before surgery" = "Andexanet prima dell'intervento";
-"The European label excludes it before urgent surgery: it makes heparin ineffective. More thrombosis than PCC. Never combine the two." = "La scheda tecnica europea lo esclude prima della chirurgia urgente: rende inefficace l'eparina. Più eventi trombotici rispetto al CCP. Mai associare i due farmaci.";
+"Andexanet, where available: not first choice" = "Andexanet, se disponibile: non di prima scelta";
+"High cost and more thrombotic events than usual care, mostly PCC. It makes heparin ineffective: the European label excludes it before urgent surgery. Never combine it with PCC." = "Costo elevato e più eventi trombotici rispetto alla terapia abituale, per lo più CCP. Rende inefficace l'eparina: la scheda tecnica europea lo esclude prima della chirurgia urgente. Non associarlo al CCP.";
 "Anti-Xa level of the drug, if quickly available" = "Dosaggio anti-Xa del farmaco, se disponibile in tempi rapidi";
 "Below 30 ng/mL surgery is possible without reversal. PCC does not change the level: judge the bleeding." = "Sotto 30 ng/mL si può operare senza reversal. Il CCP non modifica il dosaggio: valutare il sanguinamento.";
 "Stop the infusion and give protamine" = "Sospendere l'infusione e somministrare protamina";

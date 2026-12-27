@@ -165,8 +165,8 @@ public enum Antithrombotics {
         case .xaInhibitor:
             return [Step(kind: .give, title: tr("Four-factor PCC"), amount: units(50...50, weight: w, cap: pccMaxWeight),
                          detail: tr("50 IU/kg in spontaneous haemorrhage; 25–50 in head injury or subarachnoid haemorrhage.")),
-                    Step(kind: .avoid, title: tr("Andexanet before surgery"),
-                         detail: tr("The European label excludes it before urgent surgery: it makes heparin ineffective. More thrombosis than PCC. Never combine the two.")),
+                    Step(kind: .note, title: tr("Andexanet, where available: not first choice"),
+                         detail: tr("High cost and more thrombotic events than usual care, mostly PCC. It makes heparin ineffective: the European label excludes it before urgent surgery. Never combine it with PCC.")),
                     Step(kind: .check, title: tr("Anti-Xa level of the drug, if quickly available"),
                          detail: tr("Below 30 ng/mL surgery is possible without reversal. PCC does not change the level: judge the bleeding.")),
                     charcoal]

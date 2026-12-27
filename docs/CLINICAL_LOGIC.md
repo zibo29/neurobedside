@@ -278,7 +278,7 @@ submenu of tiles. History is at the bottom, folded each time the page is opened 
 - **2HELPS2B**: points and risk from Struck 2017, EEG duration (1, 12, 24 h) from Struck 2020. "Plus" can be chosen only with LPD, BIPD or LRDA. A score of 0 needs "None of these".
 - **cEEG electrodes**: percentages from Seeck 2017 (IFCN). The circumference is measured whole, so its steps are 5, 15, 25, 35 and 45% from Fpz on each side. F3, F4, P3, P4 halfway on the
   Fp–C–O line. Reference between Cz and Pz (ACNS 2016). Reduced set of 10 around the head (Westover 2020; names of the electrodes inferred from the description of the montage).
-  The map shows the patient's left on the left, as EEG diagrams do; the Doppler map is the opposite, as CT. Plausible tape lengths (25–45 and 45–70 cm) are an app choice.
+  The map shows the patient's left on the left, as EEG diagrams do; the Doppler map follows the ultrasound screen (build 38). Plausible tape lengths (25–45 and 45–70 cm) are an app choice.
 - Pulsatility bar: the last band is red only for low flow; the basilar text no longer mentions sides. Bibliography in About is folded (Dave).
 - Build 32, optic nerve drawing (Dave: it did not match the text): now drawn as on ultrasound, with the dura as two dark lines and the bar between their inner edges.
   Below the globe it is to scale (5 units = 1 mm, 3 mm behind the retina). Outside the dura the value is larger (median 6.7 vs 5.2 mm, Pansell 2023).
@@ -297,8 +297,14 @@ Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83)
   platelets only when emergency neurosurgery cannot be avoided; INR targets (1.3 spontaneous, 1.5 trauma); reversal within 4 h; elective intervals; restart table.
 - **Not in the chapter, from other sources**: PCC by INR (AHA 2022 and 2019 toolkit); protamine by time for LMWH, fondaparinux, thrombolytics, tirofiban and eptifibatide (NCS/SCCM 2016, AHA toolkit);
   ticagrelor and prasugrel (NCS/SCCM 2026, Vivas 2026, CHEST 2022); dabigatran 4 days with clearance < 50 and bridging criteria (CHEST 2022); level < 30 ng/mL (Vivas 2026).
-- **Andexanet**: the chapter lists it when available. The app advises against it before urgent surgery, because the European label excludes that use and it makes heparin ineffective.
+- **Andexanet**: listed "where available, not first choice" (Dave, 2026-12-27; cost), with the warning that the European label excludes it before urgent surgery and that it makes heparin ineffective.
 - **LMWH**: the chapter gives protamine only within 4 h in trauma and SAH; NCS/SCCM up to 8–12 h. The app shows both.
 - **Xa inhibitors, reduced renal function, elective**: 3 days, the upper end of the 48–72 h of the chapter ("longer" without a number). **[INFERENCE]**
 - **Fondaparinux, elective**: no interval found in the sources; the app says so.
 - PCC doses are capped at 100 kg. Weights outside 40–250 kg and implausible INR or heparin values give no dose.
+
+### TCCD map as on the ultrasound screen (build 38)
+- Dave (2026-12-27): the map follows the real TCCD view, turned by 90 degrees. Probe at the top in every window.
+- Temporal: front of the head on the left for BOTH sides, because the marker points to the front (Bartels, EFSUMB Course Book ch. 42, 2024). The near side is at the top.
+- Suboccipital: the sources do not say which vertebral artery is on which side of the screen; the map keeps the patient's right on the left. **[app choice]**
+- This replaces the CT orientation used up to build 37.
