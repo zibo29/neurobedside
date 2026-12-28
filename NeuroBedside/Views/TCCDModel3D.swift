@@ -194,8 +194,17 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
 
     private final class Tag: UILabel {
         var site: TCCD.Site?
-        var point = SIMD3<Float>.zero
+        /// Places on the artery where the name can stand, best first.
+        var points: [SIMD3<Float>] = []
+        /// Index of the place in use: kept while it is free, so that the names don't jump.
+        var place = 0
         var activate: () -> Void = {}
+        var tint = UIColor.white { didSet { style() } }
+        var isShown = true { didSet { if isShown != oldValue { style() } } }
+        private func style() {
+            textColor = isShown ? tint : .clear
+            layer.shadowOpacity = isShown ? 1 : 0
+        }
         override func accessibilityActivate() -> Bool { activate(); return true }
     }
 
@@ -578,11 +587,11 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
             guard let l = lines(site).first, !l.isEmpty else { return nil }
             let t = Tag()
             t.site = site
-            t.point = l[l.count / 2]
+            t.points = [l[l.count / 2], l[l.count / 4], l[l.count * 3 / 4]]
             t.text = Self.label(site.vessel)
             t.font = .systemFont(ofSize: 13, weight: .bold)
             t.layer.shadowColor = UIColor.black.cgColor
-            t.layer.shadowRadius = 2; t.layer.shadowOpacity = 1; t.layer.shadowOffset = .zero
+            t.layer.shadowRadius = 2; t.layer.shadowOffset = .zero
             t.sizeToFit()
             t.isAccessibilityElement = true
             t.accessibilityLabel = [site.vessel.title, site.side?.title].compactMap { $0 }.joined(separator: ", ")
@@ -597,7 +606,7 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     private func markTags() {
         for t in tags {
             let on = t.site == selected
-            t.textColor = on ? .systemYellow : .white
+            t.tint = on ? .systemYellow : .white
             t.accessibilityTraits = on ? [.button, .selected] : .button
         }
         dirty = true
@@ -610,15 +619,37 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         return CGPoint(x: bounds.midX + CGFloat(c.x * k), y: bounds.midY - CGFloat(c.y * k))
     }
 
-    /// The selected artery first, then the side of the probe; names that would overlap stay hidden.
+    /// The selected artery first, then the side of the probe. A name without a free place is not drawn.
     private func placeTags() {
-        var used: [CGRect] = []
+        var used = [CGRect(x: bounds.width - 60, y: 0, width: 60, height: 60)]        // button of the layers
         func rank(_ t: Tag) -> Int { t.site == selected ? 0 : t.site?.side == probeSide ? 1 : 2 }
         for t in tags.sorted(by: { rank($0) < rank($1) }) {
-            guard layers.names, let p = onScreen(t.point) else { t.isHidden = true; continue }
-            let r = CGRect(x: p.x + 8, y: p.y - t.bounds.height / 2, width: t.bounds.width, height: t.bounds.height)
-            t.isHidden = !bounds.contains(r) || used.contains { $0.intersects(r.insetBy(dx: -5, dy: -4)) }
-            if !t.isHidden { t.frame = r; used.append(r) }
+            let size = t.bounds.size, at = t.points.map(onScreen)
+            /// On the right, on the left, above and below each of the points.
+            func frame(_ i: Int) -> CGRect? {
+                guard let p = at[i / 4] else { return nil }
+                switch i % 4 {
+                case 0: return CGRect(origin: CGPoint(x: p.x + 8, y: p.y - size.height / 2), size: size)
+                case 1: return CGRect(origin: CGPoint(x: p.x - 8 - size.width, y: p.y - size.height / 2), size: size)
+                case 2: return CGRect(origin: CGPoint(x: p.x - size.width / 2, y: p.y - 8 - size.height), size: size)
+                default: return CGRect(origin: CGPoint(x: p.x - size.width / 2, y: p.y + 8), size: size)
+                }
+            }
+            func isFree(_ i: Int) -> Bool {
+                guard let r = frame(i), bounds.contains(r) else { return false }
+                return !used.contains { $0.intersects(r.insetBy(dx: -4, dy: -1)) }
+            }
+            let place = ([t.place] + Array(0..<at.count * 4)).first(where: isFree)
+            if let place, let r = frame(place) {
+                t.place = place
+                t.frame = r
+                if layers.names { used.append(r) }
+            } else if let p = at[0] {
+                t.center = p
+            }
+            // Transparent and not hidden, so that VoiceOver still finds the artery.
+            t.isShown = layers.names && place != nil
+            t.isHidden = place == nil && !(at[0].map { bounds.contains($0) } ?? false)
         }
     }
 

@@ -70,13 +70,14 @@ struct TCCDMap2D: View {
                 ForEach(style == .ultrasound ? active : items) { name($0, k, u) }
                 sideNames(geo.size, u)
                 UnevenRoundedRectangle(bottomLeadingRadius: 2 * u, bottomTrailingRadius: 2 * u).fill(Color.white)
-                    .frame(width: 16 * u, height: d.probe[1] * k)
-                    .position(x: d.probe[0] * k, y: d.probe[1] * k / 2)
+                    .frame(width: 16 * u, height: (d.probe[1] + 1.6) * k)          // down to the first echoes
+                    .position(x: d.probe[0] * k, y: (d.probe[1] + 1.6) * k / 2)
                     .accessibilityHidden(true)
                 ForEach(active) { button($0, k) }
             }
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { tap($0.location, active, k) })
+            .accessibilityElement(children: .contain)       // a window with one artery is not merged with the map
         }
         .aspectRatio(d.width / d.height, contentMode: .fit)
         .background(Color.black)
