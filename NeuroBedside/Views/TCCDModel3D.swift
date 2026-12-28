@@ -176,7 +176,7 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         switch w {
         case .temporal:
             return Scan(probe: [-70.5, 4, 9], target: [70, 1, 2], right: [0, -0.2, -1], half: 0.76, length: 142,
-                        viewer: [-0.62, 0.5, 0.62], centre: [-8, -2, 2], height: 190)
+                        viewer: [-0.62, 0.5, 0.62], centre: [-8, -2, 2], height: 165)
         case .orbital:
             return Scan(probe: [-31, -15, 68], target: [-13, -5, 6], right: [1, 0, 0], half: 0.56, length: 80,
                         viewer: [-0.75, 0.35, 0.6], centre: [-16, -8, 30], height: 130)
@@ -616,7 +616,7 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     private func markTags() {
         for t in tags {
             let on = t.site == selected
-            t.tint = on ? .systemYellow : t.site?.side == nil || t.site?.side == probeSide ? .white : UIColor(white: 0.78, alpha: 1)
+            t.tint = on ? .systemYellow : isOpposite(t) ? UIColor(white: 0.82, alpha: 1) : .white
             t.accessibilityTraits = on ? [.button, .selected] : .button
         }
         dirty = true
@@ -629,6 +629,9 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         return CGPoint(x: bounds.midX + CGFloat(c.x * k), y: bounds.midY - CGFloat(c.y * k))
     }
 
+    /// Seen through the opposite temporal window: names in grey.
+    private func isOpposite(_ t: Tag) -> Bool { window3D?.hasSide == true && t.site?.side != nil && t.site?.side != probeSide }
+
     /// A place for a name: 3 points of the artery × 4 distances × 8 directions.
     private struct Spot { let place: Int; let frame: CGRect; let anchor, end: CGPoint; let score: CGFloat }
     private static let directions: [CGVector] = [.init(dx: 1, dy: 0), .init(dx: -1, dy: 0), .init(dx: 0, dy: -1), .init(dx: 0, dy: 1),
@@ -636,28 +639,35 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     private static let preference: [CGFloat] = [0, 1, 2, 2, 3, 3, 3, 3]
     private static let distances: [CGFloat] = [9, 20, 34, 50]
 
-    /// Puts each name close to its artery and off the others: first the selected artery, then the side of the probe.
+    /// Puts each name close to its artery and off the others: first the selected artery, then the side of the probe,
+    /// where A1 and the terminal ICA come first because they have the least room.
     private func placeTags() {
         let arteries = tags.map { $0.artery.compactMap(onScreen) }
         var used = [CGRect(x: bounds.width - 60, y: 0, width: 60, height: 60)]        // button of the layers
         let path = CGMutablePath()
-        func rank(_ t: Tag) -> Int { t.site == selected ? 0 : t.site?.side == nil || t.site?.side == probeSide ? 1 : 2 }
+        var lines: [(from: CGPoint, to: CGPoint)] = []
+        func rank(_ t: Tag) -> Int {
+            if t.site == selected { return 0 }
+            if isOpposite(t) { return 4 }
+            return t.site?.vessel == .aca ? 1 : t.site?.vessel == .icaTerminal ? 2 : 3
+        }
         let order = tags.indices.sorted { (rank(tags[$0]), $0) < (rank(tags[$1]), $1) }
         for i in order {
             let t = tags[i], anchors = t.anchors.map(onScreen)
             var best: Spot?, current: Spot?
             for place in 0..<(anchors.count * Self.distances.count * Self.directions.count) {
                 let limit = place == t.place ? CGFloat.infinity : best?.score ?? .infinity
-                guard let s = spot(place, tag: i, anchors: anchors, arteries: arteries, used: used, below: limit) else { continue }
+                guard let s = spot(place, tag: i, anchors: anchors, arteries: arteries, used: used, lines: lines, below: limit) else { continue }
                 if place == t.place { current = s }
                 if s.score < best?.score ?? .infinity { best = s }
             }
-            if let c = current, let b = best, !moving, c.score < b.score + 12 { best = c }
+            if let c = current, let b = best, !moving, c.score < b.score + 16 { best = c }
             if let s = best {
                 t.place = s.place
                 t.frame = s.frame
                 if layers.names {
                     used.append(s.frame)
+                    lines.append((s.anchor, s.end))
                     path.move(to: s.anchor)
                     path.addLine(to: s.end)
                     path.addEllipse(in: CGRect(x: s.anchor.x - 1.5, y: s.anchor.y - 1.5, width: 3, height: 3))
@@ -676,7 +686,8 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     }
 
     /// nil when the place is outside the view, on another name, or worse than `below`.
-    private func spot(_ place: Int, tag: Int, anchors: [CGPoint?], arteries: [[CGPoint]], used: [CGRect], below: CGFloat) -> Spot? {
+    private func spot(_ place: Int, tag: Int, anchors: [CGPoint?], arteries: [[CGPoint]], used: [CGRect],
+                      lines: [(from: CGPoint, to: CGPoint)], below: CGFloat) -> Spot? {
         let way = place % Self.directions.count, rest = place / Self.directions.count
         let step = rest % Self.distances.count, which = rest / Self.distances.count
         let d = Self.distances[step]
@@ -690,17 +701,40 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         let r = CGRect(x: centre.x - size.width / 2, y: centre.y - size.height / 2, width: size.width, height: size.height)
         guard bounds.insetBy(dx: 2, dy: 2).contains(r), !used.contains(where: { $0.intersects(r.insetBy(dx: -4, dy: -1)) }) else { return nil }
         let end = CGPoint(x: min(max(a.x, r.minX), r.maxX), y: min(max(a.y, r.minY), r.maxY))
-        let wide = r.insetBy(dx: -4, dy: -3)
-        let line = ([0.35, 0.65, 1] as [CGFloat]).map { CGPoint(x: a.x + (end.x - a.x) * $0, y: a.y + (end.y - a.y) * $0) }
+        let wide = r.insetBy(dx: -4, dy: -3), near = r.insetBy(dx: -2, dy: -1)
+        func along(_ from: CGPoint, _ to: CGPoint, _ steps: [CGFloat]) -> [CGPoint] {
+            steps.map { CGPoint(x: from.x + (to.x - from.x) * $0, y: from.y + (to.y - from.y) * $0) }
+        }
+        // Lines that cross, a line over another name (`used` starts with the button), a name over a line.
+        let whole = along(a, end, [0, 0.2, 0.4, 0.6, 0.8, 1])
+        for l in lines {
+            if Self.cross(a, end, l.from, l.to) { score += 25 }
+            if along(l.from, l.to, [0, 0.25, 0.5, 0.75, 1]).contains(where: { near.contains($0) }) { score += 25 }
+        }
+        for u in used.dropFirst() {
+            let name = u.insetBy(dx: -2, dy: -1)
+            if whole.contains(where: { name.contains($0) }) { score += 25 }
+        }
+        guard score < below else { return nil }
+        let line = along(a, end, [0.35, 0.65, 1])
+        var touching = false
         var covered = 0, own = 0, crossed = [false, false, false]
         for (j, points) in arteries.enumerated() {
             for p in points {
                 if wide.contains(p) { if j == tag { own += 1 } else { covered += 1 } }
-                if j != tag { for k in 0..<3 where hypot(line[k].x - p.x, line[k].y - p.y) < 5 { crossed[k] = true } }
+                guard j != tag else { continue }
+                if hypot(a.x - p.x, a.y - p.y) < 6 { touching = true }
+                if crossed.contains(false) { for k in 0..<3 where hypot(line[k].x - p.x, line[k].y - p.y) < 5 { crossed[k] = true } }
             }
         }
-        score += CGFloat(12 * min(4, covered) + 4 * min(4, own) + 8 * crossed.filter { $0 }.count)
+        score += CGFloat(12 * min(4, covered) + 4 * min(4, own) + 14 * crossed.filter { $0 }.count)
+        if touching { score += 10 }
         return score < below ? Spot(place: place, frame: r, anchor: a, end: end, score: score) : nil
+    }
+
+    private static func cross(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint, _ d: CGPoint) -> Bool {
+        func turn(_ p: CGPoint, _ q: CGPoint, _ r: CGPoint) -> CGFloat { (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x) }
+        return turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0
     }
 
     private func choose(_ s: TCCD.Site?) { onSelect(s == selected ? nil : s) }
