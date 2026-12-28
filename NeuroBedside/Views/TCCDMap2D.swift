@@ -73,11 +73,12 @@ struct TCCDMap2D: View {
                     .frame(width: 16 * u, height: (d.probe[1] + 1.6) * k)          // down to the first echoes
                     .position(x: d.probe[0] * k, y: (d.probe[1] + 1.6) * k / 2)
                     .accessibilityHidden(true)
+                // On its own layer: a gesture on the ZStack merges a window with one artery into a frame as large as the map.
+                Color.clear.contentShape(Rectangle())
+                    .gesture(SpatialTapGesture().onEnded { tap($0.location, active, k) })
+                    .accessibilityHidden(true)
                 ForEach(active) { button($0, k) }
             }
-            .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { tap($0.location, active, k) })
-            .accessibilityElement(children: .contain)       // a window with one artery is not merged with the map
         }
         .aspectRatio(d.width / d.height, contentMode: .fit)
         .background(Color.black)

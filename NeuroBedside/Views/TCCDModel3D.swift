@@ -194,9 +194,10 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
 
     private final class Tag: UILabel {
         var site: TCCD.Site?
-        /// Places on the artery where the name can stand, best first.
-        var points: [SIMD3<Float>] = []
-        /// Index of the place in use: kept while it is free, so that the names don't jump.
+        /// The artery, and the points of it where the line of the name can end, best first.
+        var artery: [SIMD3<Float>] = []
+        var anchors: [SIMD3<Float>] = []
+        /// Index of the spot in use: kept while it is good enough, so that the names don't jump.
         var place = 0
         var activate: () -> Void = {}
         var tint = UIColor.white { didSet { style() } }
@@ -226,6 +227,8 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     private var moving = false, dirty = true, placed = false
     private var runs: [Run] = []
     private var tags: [Tag] = []
+    /// Thin lines from the names to the arteries.
+    private let leaders = CAShapeLayer()
     private var link: CADisplayLink?
     private var lastTime: CFTimeInterval = 0, clock: Float = 0
     private static let halfField: Float = 13 * .pi / 180
@@ -240,6 +243,12 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         view.accessibilityElementsHidden = true
         view.isUserInteractionEnabled = false
         addSubview(view)
+        leaders.strokeColor = UIColor(white: 1, alpha: 0.85).cgColor
+        leaders.fillColor = UIColor.white.cgColor
+        leaders.lineWidth = 1
+        leaders.shadowColor = UIColor.black.cgColor
+        leaders.shadowOpacity = 0.9; leaders.shadowRadius = 1; leaders.shadowOffset = .zero
+        layer.addSublayer(leaders)
         build()
         addGestures()
     }
@@ -587,7 +596,8 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
             guard let l = lines(site).first, !l.isEmpty else { return nil }
             let t = Tag()
             t.site = site
-            t.points = [l[l.count / 2], l[l.count / 4], l[l.count * 3 / 4]]
+            t.artery = lines(site).flatMap { $0 }
+            t.anchors = [l[l.count / 2], l[l.count / 4], l[l.count * 3 / 4]]
             t.text = Self.label(site.vessel)
             t.font = .systemFont(ofSize: 13, weight: .bold)
             t.layer.shadowColor = UIColor.black.cgColor
@@ -606,7 +616,7 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     private func markTags() {
         for t in tags {
             let on = t.site == selected
-            t.tint = on ? .systemYellow : .white
+            t.tint = on ? .systemYellow : t.site?.side == nil || t.site?.side == probeSide ? .white : UIColor(white: 0.78, alpha: 1)
             t.accessibilityTraits = on ? [.button, .selected] : .button
         }
         dirty = true
@@ -619,38 +629,78 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         return CGPoint(x: bounds.midX + CGFloat(c.x * k), y: bounds.midY - CGFloat(c.y * k))
     }
 
-    /// The selected artery first, then the side of the probe. A name without a free place is not drawn.
+    /// A place for a name: 3 points of the artery × 4 distances × 8 directions.
+    private struct Spot { let place: Int; let frame: CGRect; let anchor, end: CGPoint; let score: CGFloat }
+    private static let directions: [CGVector] = [.init(dx: 1, dy: 0), .init(dx: -1, dy: 0), .init(dx: 0, dy: -1), .init(dx: 0, dy: 1),
+                                                 .init(dx: 0.75, dy: -0.7), .init(dx: -0.75, dy: -0.7), .init(dx: 0.75, dy: 0.7), .init(dx: -0.75, dy: 0.7)]
+    private static let preference: [CGFloat] = [0, 1, 2, 2, 3, 3, 3, 3]
+    private static let distances: [CGFloat] = [9, 20, 34, 50]
+
+    /// Puts each name close to its artery and off the others: first the selected artery, then the side of the probe.
     private func placeTags() {
+        let arteries = tags.map { $0.artery.compactMap(onScreen) }
         var used = [CGRect(x: bounds.width - 60, y: 0, width: 60, height: 60)]        // button of the layers
-        func rank(_ t: Tag) -> Int { t.site == selected ? 0 : t.site?.side == probeSide ? 1 : 2 }
-        for t in tags.sorted(by: { rank($0) < rank($1) }) {
-            let size = t.bounds.size, at = t.points.map(onScreen)
-            /// On the right, on the left, above and below each of the points.
-            func frame(_ i: Int) -> CGRect? {
-                guard let p = at[i / 4] else { return nil }
-                switch i % 4 {
-                case 0: return CGRect(origin: CGPoint(x: p.x + 8, y: p.y - size.height / 2), size: size)
-                case 1: return CGRect(origin: CGPoint(x: p.x - 8 - size.width, y: p.y - size.height / 2), size: size)
-                case 2: return CGRect(origin: CGPoint(x: p.x - size.width / 2, y: p.y - 8 - size.height), size: size)
-                default: return CGRect(origin: CGPoint(x: p.x - size.width / 2, y: p.y + 8), size: size)
+        let path = CGMutablePath()
+        func rank(_ t: Tag) -> Int { t.site == selected ? 0 : t.site?.side == nil || t.site?.side == probeSide ? 1 : 2 }
+        let order = tags.indices.sorted { (rank(tags[$0]), $0) < (rank(tags[$1]), $1) }
+        for i in order {
+            let t = tags[i], anchors = t.anchors.map(onScreen)
+            var best: Spot?, current: Spot?
+            for place in 0..<(anchors.count * Self.distances.count * Self.directions.count) {
+                let limit = place == t.place ? CGFloat.infinity : best?.score ?? .infinity
+                guard let s = spot(place, tag: i, anchors: anchors, arteries: arteries, used: used, below: limit) else { continue }
+                if place == t.place { current = s }
+                if s.score < best?.score ?? .infinity { best = s }
+            }
+            if let c = current, let b = best, !moving, c.score < b.score + 12 { best = c }
+            if let s = best {
+                t.place = s.place
+                t.frame = s.frame
+                if layers.names {
+                    used.append(s.frame)
+                    path.move(to: s.anchor)
+                    path.addLine(to: s.end)
+                    path.addEllipse(in: CGRect(x: s.anchor.x - 1.5, y: s.anchor.y - 1.5, width: 3, height: 3))
                 }
-            }
-            func isFree(_ i: Int) -> Bool {
-                guard let r = frame(i), bounds.contains(r) else { return false }
-                return !used.contains { $0.intersects(r.insetBy(dx: -4, dy: -1)) }
-            }
-            let place = ([t.place] + Array(0..<at.count * 4)).first(where: isFree)
-            if let place, let r = frame(place) {
-                t.place = place
-                t.frame = r
-                if layers.names { used.append(r) }
-            } else if let p = at[0] {
+            } else if let p = anchors[0] {
                 t.center = p
             }
             // Transparent and not hidden, so that VoiceOver still finds the artery.
-            t.isShown = layers.names && place != nil
-            t.isHidden = place == nil && !(at[0].map { bounds.contains($0) } ?? false)
+            t.isShown = layers.names && best != nil
+            t.isHidden = best == nil && !(anchors[0].map { bounds.contains($0) } ?? false)
         }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        leaders.path = path
+        CATransaction.commit()
+    }
+
+    /// nil when the place is outside the view, on another name, or worse than `below`.
+    private func spot(_ place: Int, tag: Int, anchors: [CGPoint?], arteries: [[CGPoint]], used: [CGRect], below: CGFloat) -> Spot? {
+        let way = place % Self.directions.count, rest = place / Self.directions.count
+        let step = rest % Self.distances.count, which = rest / Self.distances.count
+        let d = Self.distances[step]
+        var score: CGFloat = (d - Self.distances[0]) * 0.8 + Self.preference[way]
+        if which > 0 { score += 4 }
+        guard score < below, let a = anchors[which], bounds.contains(a) else { return nil }
+        let v = Self.directions[way], size = tags[tag].bounds.size
+        var centre = CGPoint(x: a.x + v.dx * d, y: a.y + v.dy * d)
+        if v.dx != 0 { centre.x += v.dx > 0 ? size.width / 2 : -size.width / 2 }
+        if v.dy != 0 { centre.y += v.dy > 0 ? size.height / 2 : -size.height / 2 }
+        let r = CGRect(x: centre.x - size.width / 2, y: centre.y - size.height / 2, width: size.width, height: size.height)
+        guard bounds.insetBy(dx: 2, dy: 2).contains(r), !used.contains(where: { $0.intersects(r.insetBy(dx: -4, dy: -1)) }) else { return nil }
+        let end = CGPoint(x: min(max(a.x, r.minX), r.maxX), y: min(max(a.y, r.minY), r.maxY))
+        let wide = r.insetBy(dx: -4, dy: -3)
+        let line = ([0.35, 0.65, 1] as [CGFloat]).map { CGPoint(x: a.x + (end.x - a.x) * $0, y: a.y + (end.y - a.y) * $0) }
+        var covered = 0, own = 0, crossed = [false, false, false]
+        for (j, points) in arteries.enumerated() {
+            for p in points {
+                if wide.contains(p) { if j == tag { own += 1 } else { covered += 1 } }
+                if j != tag { for k in 0..<3 where hypot(line[k].x - p.x, line[k].y - p.y) < 5 { crossed[k] = true } }
+            }
+        }
+        score += CGFloat(12 * min(4, covered) + 4 * min(4, own) + 8 * crossed.filter { $0 }.count)
+        return score < below ? Spot(place: place, frame: r, anchor: a, end: end, score: score) : nil
     }
 
     private func choose(_ s: TCCD.Site?) { onSelect(s == selected ? nil : s) }
