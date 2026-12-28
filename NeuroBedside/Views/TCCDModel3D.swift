@@ -132,6 +132,7 @@ struct TCCDMap3D: View {
         }
         .menuActionDismissBehavior(.disabled)
         .accessibilityLabel(Text("Layers"))
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .padding(8)
     }
 }

@@ -62,7 +62,7 @@ extension TCCD {
         MapSegment(label: "A3", vessel: nil, place: .near, width: 1.8, labelAt: [34.0, 66.5],
                    points: [[44.5, 72.8], [39.0, 73.0], [34.0, 72.0]]),
         MapSegment(label: "M3", vessel: nil, place: .near, width: 2, labelAt: [108.0, 26.0],
-                   points: [[95.8, 36.1], [101.3, 37.9], [102.0, 37.7], [102.8, 36.7], [103.0, 35.6], [102.4, 33.6], [100.9, 31.4], [99.1, 29.6], [98.6, 28.4], [98.9, 26.8], [101.0, 24.7]]),
+                   points: [[90.2, 33.6], [97.3, 36.6], [101.3, 37.9], [102.0, 37.7], [103.0, 36.0], [102.8, 34.4], [101.5, 32.1], [99.1, 29.6], [98.5, 28.1], [99.1, 26.5], [101.0, 24.7]]),
         MapSegment(label: "P3", vessel: nil, place: .near, width: 2, labelAt: [125.0, 62.0],
                    points: [[111.8, 65.3], [121.4, 66.7], [124.8, 67.6], [128.4, 69.8], [132.1, 73.4]]),
         MapSegment(label: "PCom", vessel: nil, place: .near, width: 1.9, labelAt: [74.8, 61.8],
@@ -76,7 +76,7 @@ extension TCCD {
         MapSegment(label: "A1", vessel: .aca, place: .near, width: 3.5, labelAt: [56.8, 65.5],
                    points: [[63.5, 62.0], [64.1, 64.9], [64.0, 67.7], [63.3, 69.9], [61.6, 72.2]]),
         MapSegment(label: "M2", vessel: .mcaM2, place: .near, width: 3.5, labelAt: [84.0, 24.5],
-                   points: [[67.4, 38.3], [70.6, 33.5], [71.5, 32.6], [75.9, 31.0], [78.0, 30.7], [80.6, 30.7], [82.9, 31.2], [91.1, 33.9], [95.8, 36.1]]),
+                   points: [[67.4, 38.3], [71.0, 33.0], [72.0, 32.4], [76.6, 30.9], [79.1, 30.6], [81.4, 30.8], [90.2, 33.6]]),
         MapSegment(label: "ICA", vessel: .icaTerminal, place: .near, width: 5, labelAt: [69.8, 55.7],
                    points: [[67.5, 65.0], [63.5, 62.0]]),
         MapSegment(label: "M1", vessel: .mca, place: .near, width: 4.4, labelAt: [69.2, 45.0],
@@ -85,9 +85,9 @@ extension TCCD {
 
     private static let orbitalMap = MapFrame(width: 104, height: 89.05, probe: [52.0, 5.5], halfAngle: 0.56, segments: [
         MapSegment(label: "ICA siphon", vessel: .icaSiphon, place: .near, width: 5, labelAt: [32.1, 73.4],
-                   points: [[47.6, 83.4], [47.5, 75.9], [48.3, 69.5], [49.8, 66.8], [51.4, 65.4], [53.3, 64.6], [55.0, 64.5], [56.9, 65.3], [58.5, 66.6], [59.6, 68.3], [60.2, 70.4], [60.5, 73.9], [59.7, 81.4]]),
+                   points: [[47.6, 82.8], [47.5, 75.9], [48.3, 69.5], [49.1, 67.6], [50.6, 66.1], [52.4, 64.9], [54.1, 64.4], [55.9, 64.8], [57.7, 65.9], [59.1, 67.4], [60.0, 69.3], [60.4, 71.6], [60.5, 75.2], [59.7, 81.4]]),
         MapSegment(label: "OA", vessel: .ophthalmic, place: .near, width: 2.4, labelAt: [42.3, 48.4],
-                   points: [[53.6, 63.9], [54.0, 59.8], [53.6, 57.9], [51.4, 53.1], [48.7, 49.2], [48.5, 47.5], [49.0, 46.7], [50.3, 45.5], [53.3, 44.1], [56.4, 41.9], [58.5, 39.8], [59.4, 38.3], [61.3, 33.2], [63.0, 26.5], [63.5, 22.6], [63.6, 17.7]])
+                   points: [[53.6, 63.9], [54.0, 59.8], [53.6, 57.9], [51.4, 53.1], [48.7, 49.2], [48.5, 47.5], [49.0, 46.7], [50.3, 45.5], [53.3, 44.1], [56.4, 41.9], [59.0, 39.1], [61.3, 33.2], [63.1, 25.7]])
     ])
 
     private static let suboccipitalMap = MapFrame(width: 150, height: 128.44, probe: [75.0, 5.5], halfAngle: 0.74, segments: [
@@ -105,6 +105,6 @@ extension TCCD {
 
     private static let submandibularMap = MapFrame(width: 104, height: 89.05, probe: [52.0, 5.5], halfAngle: 0.56, segments: [
         MapSegment(label: "ICA neck", vessel: .icaNeck, place: .near, width: 5, labelAt: [69.5, 57.2],
-                   points: [[64.1, 27.6], [62.1, 29.9], [60.2, 33.9], [56.1, 48.7], [52.1, 68.0], [51.4, 79.4]])
+                   points: [[63.3, 28.2], [61.2, 31.5], [59.8, 34.9], [55.8, 49.9], [52.1, 68.0], [51.4, 79.4]])
     ])
 }

@@ -173,13 +173,13 @@ struct TCCDMap2D: View {
         let on = item.site == selected
         return Color.clear
             .frame(width: box.width, height: box.height)
-            .position(x: box.midX, y: box.midY)
-            .allowsHitTesting(false)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: [item.site?.vessel.title, item.site?.side?.title].compactMap { $0 }.joined(separator: ", ")))
             .accessibilityValue(Text(verbatim: item.flow?.title ?? ""))
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { selected = on ? nil : item.site }
+            .position(x: box.midX, y: box.midY)              // after the accessibility lines, or every frame is the whole map
+            .allowsHitTesting(false)
     }
 
     private func tap(_ at: CGPoint, _ active: [Item], _ k: CGFloat) {

@@ -98,7 +98,18 @@ def suboccipital():
 def submandibular():
     w=oblique('submandibular',(-55,-110,-6),(-26,-54,3),(1,0,0),104,5.5,.56,80)
     ic=cl('FJ1682',(-30,-99,0),2.5,1.2); k=int(np.argmax(ic[:,1]>-46)); q=w.f(ic); w.S=[dict(label='ICA',v=None,side='near',w=2.6,p=spline(q[k:k+6]),at=None,c=None),dict(label='ICA neck',v='icaNeck',side='near',w=5,p=spline(q[:k+1]),at=q[k//2+1]+[15,1],c='b')]; return w
-FS={'temporal':temporal,'orbital':orbital,'suboccipital':suboccipital,'submandibular':submandibular}
+def trim(w):
+    """Doppler shows colour only inside the sector: the arteries stop at its edge."""
+    for q in w.S:
+        if not q['v']: continue
+        p=q['p']; p=np.vstack([np.linspace(p[i],p[i+1],8)[:-1] for i in range(len(p)-1)]+[p[-1:]]); d=p-np.array(w.apex); r=np.hypot(*d.T); m=q['w']/2
+        ok=(np.abs(np.arctan2(d[:,0],d[:,1]))+m/r<w.half)&(r+m<w.R)
+        if ok.all(): continue
+        i=np.flatnonzero(ok); q['p']=p[i[0]:i[-1]+1]
+        for o in w.S:      # the grey continuation takes over from there
+            if not o['v'] and np.hypot(*(o['p'][0]-p[-1]))<2: o['p']=np.vstack([p[i[-1]:],o['p']])
+    return w
+FS={n:(lambda f=f:trim(f())) for n,f in dict(temporal=temporal,orbital=orbital,suboccipital=suboccipital,submandibular=submandibular).items()}
 # ---------- drawing
 def poly(g):
     o=''
@@ -166,6 +177,9 @@ def us(w,PX=1120):
         a=ras(ex); ln=ras(L('lens')); on=ras(L('optic')); sh=gaussian_filter(on,3*k)-gaussian_filter(on,9*k); e=e*(1-on)+.07*on+np.clip(-sh,0,1)*.7*(1-on)
         wall=np.clip(gaussian_filter(a,1.5*k)-gaussian_filter(a,5*k),0,None)*a; e=e*(1-a)+a*.02+wall*1.1; le=np.abs(np.gradient(gaussian_filter(ln,2*k),axis=0)); e+=le/(le.max()+1e-9)*.6
     e=e*(1-b)+b*.2; g=gaussian_filter(b,4*k); ed=np.clip((np.gradient(g,axis=0)*np.cos(th)+np.gradient(g,axis=1)*np.sin(th)),0,None); e+=ed/ed.max()
+    # gel between probe and skin, and the bright rings of the near field: the sector starts at the probe
+    e+=.13*(1-ras(hull(w)))*(r<30*s)
+    e+=.75*np.exp(-(r/s/5.5)**2)*(.75+.25*np.cos(r/s*2*np.pi/2.4))
     nr,nt=900,520; n=gaussian_filter(rng.rayleigh(1,(nr,nt)),(1.5,1.7)); n=(n-n.mean())/n.std(); rm=r.max(); pos=[np.clip(r/rm*nr,0,nr-1),np.clip((th/1.6+.5)*nt,0,nt-1)]
     sp=map_coordinates(n,pos,order=1); e=gaussian_filter(e,3.2*k); rr=np.arange(nr)*rm/nr; tt=(np.arange(nt)/nt-.5)*1.6
     pr=map_coordinates(b,[w.apex[1]*s+rr[:,None]*np.cos(tt),w.apex[0]*s+rr[:,None]*np.sin(tt)],order=1); pr[rr<near*s]=0; sd=gaussian_filter(np.exp(-np.cumsum(pr,0)*(rm/nr)/s/7),(2,6)); e*=map_coordinates(sd,pos,order=1)
