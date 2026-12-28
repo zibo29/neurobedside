@@ -1087,6 +1087,15 @@ final class TCCDTests: XCTestCase {
         p.npiLeft = 4.6; p.sheathRight = 4.5
         XCTAssertEqual(p.icpScreen, .unlikely)
         XCTAssertEqual(p.measuredICPSigns, 2)
+        p.npiLeft = 43                                                       // typing error: the normal eye does not reassure
+        XCTAssertNil(p.state(.pupils))
+        XCTAssertFalse(p.summary.contains("43"))
+        p.npiRight = 1.8                                                     // an abnormal one still counts
+        XCTAssertEqual(p.state(.pupils), .abnormal)
+        p.npiRight = 4.5; p.npiLeft = 4.6
+        p.sheathLeft = 62
+        XCTAssertNil(p.state(.sheath))
+        p.sheathLeft = nil
         p.sheathNotUsable = true
         XCTAssertNil(p.valueText(.sheath))
         XCTAssertEqual(p.measuredICPSigns, 1)

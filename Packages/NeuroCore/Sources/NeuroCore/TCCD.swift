@@ -476,7 +476,7 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
             parts.append(s)
         }
         for side in TCCD.Side.allCases {
-            if let mm = sheathValue(side) { parts.append(trf(side == .right ? "Right optic nerve %.1f mm" : "Left optic nerve %.1f mm", mm)) }
+            if sheath(side) != nil, let mm = sheathValue(side) { parts.append(trf(side == .right ? "Right optic nerve %.1f mm" : "Left optic nerve %.1f mm", mm)) }
         }
         for side in TCCD.Side.allCases {
             if npi(side) != nil, let v = npiValue(side) { parts.append(trf(side == .right ? "Right NPi %.1f" : "Left NPi %.1f", v)) }

@@ -123,10 +123,10 @@ struct TCCDView: View {
     /// The first saved value of each eye is the baseline for this patient.
     private func loadBaselines() {
         let earlier = patient.sortedAssessments.reversed().filter { $0.module == .tccd }.compactMap { $0.decode(TCCDPayload.self) }
-        payload.sheathBaselineRight = earlier.lazy.compactMap(\.sheathRight).first
-        payload.sheathBaselineLeft = earlier.lazy.compactMap(\.sheathLeft).first
-        payload.npiBaselineRight = earlier.lazy.compactMap(\.npiRight).first
-        payload.npiBaselineLeft = earlier.lazy.compactMap(\.npiLeft).first
+        payload.sheathBaselineRight = earlier.lazy.compactMap(\.sheathRight).first { TCCD.sheath($0) != nil }
+        payload.sheathBaselineLeft = earlier.lazy.compactMap(\.sheathLeft).first { TCCD.sheath($0) != nil }
+        payload.npiBaselineRight = earlier.lazy.compactMap(\.npiRight).first { TCCD.npi($0) != nil }
+        payload.npiBaselineLeft = earlier.lazy.compactMap(\.npiLeft).first { TCCD.npi($0) != nil }
     }
 
     private func save() {
@@ -163,7 +163,7 @@ struct TCCDView: View {
     /// The wider sheath, mm.
     private var sheathChip: String? {
         guard payload.sheathNotUsable != true else { return nil }
-        return TCCD.Side.allCases.compactMap { payload.sheathValue($0) }.max().map { $0.formatted(.number.precision(.fractionLength(1))) }
+        return TCCD.Side.allCases.filter { payload.sheath($0) != nil }.compactMap { payload.sheathValue($0) }.max().map { $0.formatted(.number.precision(.fractionLength(1))) }
     }
 
     private func chip(_ p: Page, _ value: String?, _ tint: Color?) -> some View {
@@ -589,7 +589,7 @@ struct TCCDView: View {
             }
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: state.systemImage).font(.title3)
+                Image(systemName: state.systemImage).font(.title3).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: sign.title).font(.caption.weight(.semibold))
                     if let value = payload.valueText(sign) {
@@ -612,6 +612,7 @@ struct TCCDView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(Text(verbatim: [sign.title, payload.valueText(sign)].compactMap { $0 }.joined(separator: ", ")))
         .accessibilityValue(state.spoken)
+        .accessibilityRemoveTraits(.isSelected)         // the tick of a normal sign is not a choice
     }
 
     private var npiCard: some View {

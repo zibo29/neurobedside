@@ -829,7 +829,8 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-        g.view === self && other.view === self && g.numberOfTouches != 1
+        // Also while the first finger is turning: the second one can still land.
+        g.view === self && other.view === self && !(g is UITapGestureRecognizer) && !(other is UITapGestureRecognizer)
     }
     /// A finger on the model turns it instead of scrolling the page.
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
@@ -874,6 +875,7 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         guard hold(g, twoFingers: true) else { return }
         let t = g.translation(in: self), at = g.location(in: self)
         g.setTranslation(.zero, in: self)
+        if g.state == .began { return }         // the way made by the first finger alone is not a movement of the two
         change(from: CGPoint(x: at.x - t.x, y: at.y - t.y), to: at) {}
     }
 

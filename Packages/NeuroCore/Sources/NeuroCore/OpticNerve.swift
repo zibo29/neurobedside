@@ -112,6 +112,10 @@ extension TCCDPayload {
     public func sheath(_ side: TCCD.Side) -> TCCD.SheathFinding? {
         sheathValue(side).flatMap { TCCD.sheath($0, baseline: sheathBaseline(side)) }
     }
-    /// The worse eye counts.
-    public var worstSheath: TCCD.SheathFinding? { TCCD.Side.allCases.compactMap { sheath($0) }.max() }
+    /// The worse eye counts. With a typing error in one eye, the other one gives a result only if it is abnormal.
+    public var worstSheath: TCCD.SheathFinding? {
+        let worst = TCCD.Side.allCases.compactMap { sheath($0) }.max()
+        let hasError = TCCD.Side.allCases.contains { sheathValue($0) != nil && sheath($0) == nil }
+        return hasError && worst?.isAbnormal != true ? nil : worst
+    }
 }

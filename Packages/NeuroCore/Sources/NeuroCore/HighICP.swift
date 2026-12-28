@@ -116,8 +116,12 @@ extension TCCDPayload {
     public func npi(_ side: TCCD.Side) -> TCCD.NPiFinding? {
         npiValue(side).flatMap { TCCD.npi($0, baseline: npiBaseline(side)) }
     }
-    /// The worse eye counts.
-    public var worstNPi: TCCD.NPiFinding? { TCCD.Side.allCases.compactMap { npi($0) }.max() }
+    /// The worse eye counts. With a typing error in one eye, the other one gives a result only if it is abnormal.
+    public var worstNPi: TCCD.NPiFinding? {
+        let worst = TCCD.Side.allCases.compactMap { npi($0) }.max()
+        let hasError = TCCD.Side.allCases.contains { npiValue($0) != nil && npi($0) == nil }
+        return hasError && worst?.state != .abnormal ? nil : worst
+    }
 
     /// MCA pulsatility index of each side, where the velocities can be used.
     private var usablePulsatility: [(pi: Double, state: TCCD.SignState)] {

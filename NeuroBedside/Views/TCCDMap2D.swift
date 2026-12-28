@@ -11,28 +11,33 @@ struct TCCDBlendSwitch: View {
     @State private var start: Double?
     @GestureState private var dragging = false
 
+    private static let height: CGFloat = 48, margin: CGFloat = 16, line: CGFloat = 35
+
     var body: some View {
         let value = live ?? blend
         GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height, thumb = w / 2, travel = w - thumb
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 9).fill(Color(.tertiarySystemFill))
-                HStack(spacing: 0) {
-                    ForEach(0..<5) { i in
-                        Circle().fill(Color.secondary.opacity(0.6)).frame(width: 4, height: 4)
-                        if i < 4 { Spacer(minLength: 0) }
-                    }
-                }
-                .padding(.horizontal, thumb / 2 - 2)
-                .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 3)
-                RoundedRectangle(cornerRadius: 7).fill(Color.accentColor.opacity(0.35))
-                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.accentColor, lineWidth: 1.5))
-                    .frame(width: thumb - 4, height: h - 4)
-                    .offset(x: 2 + travel * value)
+            let w = geo.size.width, travel = max(1, w - 2 * Self.margin)
+            ZStack(alignment: .topLeading) {
+                // Each word lights up as much as its drawing shows.
+                RoundedRectangle(cornerRadius: 10).fill(Color(.tertiarySystemFill))
+                RoundedRectangle(cornerRadius: 10).fill(LinearGradient(
+                    stops: [.init(color: Color.accentColor.opacity(0.38 * (1 - value)), location: 0.2),
+                            .init(color: Color.accentColor.opacity(0.38 * value), location: 0.8)],
+                    startPoint: .leading, endPoint: .trailing))
                 HStack(spacing: 0) {
                     name("Anatomy", 1 - value)
                     name("Ultrasound", value)
                 }
+                .frame(height: 28)
+                Capsule().fill(Color.primary.opacity(0.22)).frame(width: travel, height: 3)
+                    .position(x: w / 2, y: Self.line)
+                ForEach(0..<5) { i in
+                    Circle().fill(Color.primary.opacity(0.45)).frame(width: 5, height: 5)
+                        .position(x: Self.margin + travel * CGFloat(i) / 4, y: Self.line)
+                }
+                Circle().fill(Color.accentColor).frame(width: 16, height: 16)
+                    .overlay(Circle().stroke(.white, lineWidth: 2))
+                    .position(x: Self.margin + travel * value, y: Self.line)
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 5)
@@ -42,17 +47,18 @@ struct TCCDBlendSwitch: View {
                     start = from
                     live = min(max(from + Double(g.translation.width / travel), 0), 1)
                 })
-            // The ends jump to one drawing, the middle to both.
+            // A word shows its drawing, a point of the line its mixture.
             .simultaneousGesture(SpatialTapGesture().onEnded { g in
-                stop(at: g.location.x < w * 0.35 ? 0 : g.location.x > w * 0.65 ? 1 : 0.5)
+                let x = Double((g.location.x - Self.margin) / travel)
+                stop(at: g.location.y < 26 ? (x < 0.5 ? 0 : 1) : min(max((x * 4).rounded() / 4, 0), 1))
             })
         }
-        .frame(height: 36)
+        .frame(height: Self.height)
         // At the end of the drag, and also when the system interrupts it.
         .onChange(of: dragging) { _, on in
             if !on, let live { stop(at: (live * 4).rounded() / 4) }
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .sensoryFeedback(.selection, trigger: Int((value * 4).rounded()))
         .accessibilityRepresentation {
             Slider(value: $blend, in: 0...1, step: 0.25) { Text("Drawing") }
@@ -67,7 +73,8 @@ struct TCCDBlendSwitch: View {
 
     private func name(_ title: LocalizedStringKey, _ weight: Double) -> some View {
         Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-            .opacity(0.55 + 0.45 * weight)
+            .opacity(0.5 + 0.5 * weight)
+            .padding(.horizontal, 4)
             .frame(maxWidth: .infinity)
     }
 }
