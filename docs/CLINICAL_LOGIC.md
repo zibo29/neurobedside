@@ -310,3 +310,8 @@ Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83)
 - Orbital and submandibular (build 39): only the side of the probe, in the middle of the screen.
 - Marker to the eye, and to the occiput with a cardiac preset: NICU 2025 vol. 1 p. 31. Screenshots in the sources disagree on front left or right, because it depends on marker and preset.
 - This replaces the CT orientation used up to build 37.
+
+### TCCD map: 2D and 3D from an anatomical model (build 41)
+- Dave (2026-12-28): 2D/3D selector; in 2D, ultrasound and anatomy views. Vessel colours unchanged.
+- Drawings and 3D view come from BodyParts3D: source, changes and limits in docs/TCCD_MODEL.md.
+- The orientation is the one of build 38. M2 now runs backward along the insula; the ophthalmic artery crosses above the optic nerve.

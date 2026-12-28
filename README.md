@@ -24,8 +24,10 @@ Packages/NeuroCore/          Pure-Swift clinical logic + unit tests (no UI)
   DoCClassifier.swift        Category suggestion + advisories
   AssessmentModules.swift    Module registry, stored payloads
   TCCD.swift                 Transcranial colour-coded Doppler: colours, normal values, calculators
+  TCCDMapData.swift          Lines of the arteries on the 2D map (generated, see docs/TCCD_MODEL.md)
 NeuroBedside/                SwiftUI app
 docs/                        Clinical logic, references, regulatory notes
+tools/tccd/                  Scripts that make the TCCD drawings and the 3D model
 project.yml                  XcodeGen spec
 ```
 

@@ -633,14 +633,14 @@ extension TCCD {
             tr("Grey: segments not studied from that window. M3, A3 and P3 are drawn only for orientation.")
         ],
         pitfalls: [
-            tr("The map is a simplified drawing: variants of the circle of Willis are common."),
+            tr("The map and the 3D model show one normal adult: variants of the circle of Willis are common. The ultrasound picture is simulated."),
             tr("In the temporal window point the marker of the probe to the patient's eye. A cardiac preset mirrors the image: point the marker to the occiput, or change preset."),
             tr("Normal velocities are without angle correction. They fall with age and rise with PaCO2, anaemia and blood pressure."),
             tr("Healthy young adults can have an MCA mean just above 80 cm/s; over 60 years about 60 cm/s is expected."),
             tr("Angle correction: leave it off, because the normal values are uncorrected. If you use it, only with a clear stretch of vessel and never above 60°."),
             tr("If no window is found on one side, try the other.")
         ],
-        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025", "bartels2024", "fda2023", "robba2025", "baska2024"])
+        referenceIDs: ["nedelmann2009", "siro2026", "schiro2022", "pocusTCD", "nicu2025", "grittiTCCD", "sonic2025", "bartels2024", "fda2023", "robba2025", "baska2024", "erdogmus2007", "mitsuhashi2009"])
 }
 
 public enum TCCDReferences {
@@ -757,7 +757,20 @@ public enum TCCDReferences {
         id: "fda2023",
         citation: "US Food and Drug Administration. Marketing clearance of diagnostic ultrasound systems and transducers: guidance. 2023.",
         status: .partiallyVerified, note: "Table and section on ophthalmic use read: MI 0.23 or less, TI 1 or less.")
+    public static let erdogmus2007 = Reference(
+        id: "erdogmus2007",
+        citation: "Erdogmus S, Govsa F. Accurate course and relationships of the intraorbital part of the ophthalmic artery in the sagittal plane. Minim Invasive Neurosurg. 2007;50(4):202-208.",
+        doi: "10.1055/s-2007-985862",
+        status: .partiallyVerified, note: "Abstract read. Course of the ophthalmic artery on the map: first part below and lateral to the optic nerve in 89%, then across it, above the nerve in 73.7%.")
+    /// Credit required by the licence of the anatomical model (CC BY 4.0): keep it visible in the app.
+    public static let mitsuhashi2009 = Reference(
+        id: "mitsuhashi2009",
+        citation: "Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37(Database issue):D782-D785.",
+        doi: "10.1093/nar/gkn613",
+        status: .verified,
+        note: "Anatomical model of the 3D view and of the maps: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (creativecommons.org/licenses/by/4.0), as prepared by Human Atlas and Dagno. Changed for this app: parts selected, simplified and recoloured, right side mirrored, ophthalmic artery redrawn.")
     public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
                              czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025,
-                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005, baska2024, pansell2023]
+                             hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005, baska2024, pansell2023,
+                             erdogmus2007, mitsuhashi2009]
 }

@@ -1,0 +1,733 @@
+import SwiftUI
+import SceneKit
+import simd
+import NeuroCore
+
+// MARK: - Model file
+
+/// Anatomy from BodyParts3D (The Database Center for Life Science, CC BY 4.0), prepared by the scripts in tools/tccd.
+/// Millimetres; x to the patient's left, y up, z forward; origin on the midline at the level of the circle of Willis.
+struct TCCDModel: Sendable {
+    struct Mesh: Sendable {
+        var positions: [SIMD3<Float>] = []
+        var normals: [SIMD3<Float>] = []
+        var indices: [UInt32] = []
+        /// Arteries only: index in `sites` and direction of the flow for each vertex.
+        var site: [UInt8] = []
+        var flow: [SIMD3<Float>] = []
+    }
+    var sites: [TCCD.Vessel?] = []
+    /// Centre lines of the arteries studied with Doppler, right side, along the flow.
+    var lines: [TCCD.Vessel: [[SIMD3<Float>]]] = [:]
+    var meshes: [String: Mesh] = [:]
+
+    private struct File: Decodable {
+        struct Mesh: Decodable { let v: Data; let i: Data; let w: Int; let s: Data?; let t: Data? }
+        let sites: [String]
+        let line: [String: [[[Float]]]]
+        let mesh: [String: Mesh]
+    }
+
+    static func load() async -> TCCDModel? {
+        await Task.detached(priority: .userInitiated) { () -> TCCDModel? in
+            guard let url = Bundle.main.url(forResource: "TCCDModel", withExtension: "json"),
+                  let data = try? Data(contentsOf: url),
+                  let file = try? JSONDecoder().decode(File.self, from: data) else { return nil }
+            return TCCDModel(file)
+        }.value
+    }
+
+    private init(_ file: File) {
+        sites = file.sites.map { TCCD.Vessel(rawValue: $0) }
+        for (name, branches) in file.line {
+            guard let v = TCCD.Vessel(rawValue: name) else { continue }
+            lines[v] = branches.map { $0.map { SIMD3($0[0], $0[1], $0[2]) } }
+        }
+        meshes = file.mesh.mapValues(Self.mesh)
+    }
+
+    private static func mesh(_ m: File.Mesh) -> Mesh {
+        var out = Mesh()
+        let n = m.v.count / 6
+        out.positions.reserveCapacity(n)
+        m.v.withUnsafeBytes { raw in
+            func c(_ i: Int) -> Float { Float(raw.loadUnaligned(fromByteOffset: i * 2, as: Int16.self)) / 100 }
+            for i in 0..<n { out.positions.append(SIMD3(c(i * 3), c(i * 3 + 1), c(i * 3 + 2))) }
+        }
+        let count = m.i.count / m.w
+        out.indices.reserveCapacity(count)
+        m.i.withUnsafeBytes { raw in
+            for i in 0..<count {
+                out.indices.append(m.w == 2 ? UInt32(raw.loadUnaligned(fromByteOffset: i * 2, as: UInt16.self))
+                                            : raw.loadUnaligned(fromByteOffset: i * 4, as: UInt32.self))
+            }
+        }
+        var normals = [SIMD3<Float>](repeating: .zero, count: n)
+        for t in stride(from: 0, to: count - 2, by: 3) {
+            let a = Int(out.indices[t]), b = Int(out.indices[t + 1]), c = Int(out.indices[t + 2])
+            let f = simd_cross(out.positions[b] - out.positions[a], out.positions[c] - out.positions[a])
+            normals[a] += f; normals[b] += f; normals[c] += f
+        }
+        out.normals = normals.map { simd_length($0) > 0 ? simd_normalize($0) : SIMD3(0, 1, 0) }
+        if let s = m.s { out.site = [UInt8](s) }
+        if let t = m.t {
+            let b = [UInt8](t).map { Float(Int8(bitPattern: $0)) / 127 }
+            out.flow = stride(from: 0, to: b.count - 2, by: 3).map { SIMD3(b[$0], b[$0 + 1], b[$0 + 2]) }
+        }
+        return out
+    }
+}
+
+// MARK: - SwiftUI
+
+struct TCCDLayers: Equatable {
+    var head = true, skull = false, brain = false, branches = false, names = true
+}
+
+struct TCCDMap3D: View {
+    let window: TCCD.Window
+    let probeSide: TCCD.Side
+    @Binding var selected: TCCD.Site?
+    /// The model turned as on the ultrasound screen, cut at the plane of the scan.
+    @Binding var asScreen: Bool
+    @State private var layers = TCCDLayers()
+    @State private var model: TCCDModel?
+    @State private var failed = false
+
+    var body: some View {
+        ZStack {
+            RadialGradient(colors: [Color(white: 0.16), Color(white: 0.03)], center: .center, startRadius: 0, endRadius: 280)
+            if let model {
+                TCCDSceneView(model: model, window: window, probeSide: probeSide, selected: $selected, asScreen: $asScreen, layers: layers)
+            } else if failed {
+                Text("The 3D model could not be loaded.").font(.callout).foregroundStyle(.secondary).padding()
+            } else {
+                ProgressView()
+            }
+        }
+        .overlay(alignment: .topTrailing) { layersMenu }
+        .aspectRatio(160 / 150, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: Bedside.corner))
+        .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(Color.secondary.opacity(0.4), lineWidth: 1))
+        .environment(\.colorScheme, .dark)
+        .task {
+            guard model == nil else { return }
+            model = await TCCDModel.load()
+            failed = model == nil
+        }
+    }
+
+    private var layersMenu: some View {
+        Menu {
+            Toggle("Head", isOn: $layers.head)
+            Toggle("Skull", isOn: $layers.skull)
+            Toggle("Brain", isOn: $layers.brain)
+            Toggle("Small branches", isOn: $layers.branches)
+            Toggle("Names", isOn: $layers.names)
+        } label: {
+            Image(systemName: "square.3.layers.3d").font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+        }
+        .menuActionDismissBehavior(.disabled)
+        .accessibilityLabel(Text("Layers"))
+        .padding(8)
+    }
+}
+
+private struct TCCDSceneView: UIViewRepresentable {
+    let model: TCCDModel
+    let window: TCCD.Window
+    let probeSide: TCCD.Side
+    @Binding var selected: TCCD.Site?
+    @Binding var asScreen: Bool
+    let layers: TCCDLayers
+
+    func makeUIView(context: Context) -> TCCDStage { TCCDStage(model: model) }
+
+    func updateUIView(_ stage: TCCDStage, context: Context) {
+        stage.onSelect = { selected = $0 }
+        stage.onLeaveScreen = { asScreen = false }
+        stage.show(window: window, probeSide: probeSide, selected: selected, asScreen: asScreen, layers: layers)
+    }
+
+    static func dismantleUIView(_ stage: TCCDStage, coordinator: ()) { stage.stop() }
+}
+
+// MARK: - Stage
+
+/// The model turns under the finger, the camera stays still.
+final class TCCDStage: UIView, UIGestureRecognizerDelegate {
+    var onSelect: (TCCD.Site?) -> Void = { _ in }
+    var onLeaveScreen: () -> Void = {}
+
+    private struct Scan {
+        /// Skin and target of the beam for the right side, and the direction on the right of the screen.
+        let probe, target, right: SIMD3<Float>
+        let half, length: Float
+        /// Free view: where the viewer stands, what is in the middle, height shown in mm.
+        let viewer, centre: SIMD3<Float>
+        let height: Float
+    }
+
+    private static func scan(_ w: TCCD.Window) -> Scan {
+        switch w {
+        case .temporal:
+            return Scan(probe: [-70.5, 4, 9], target: [70, 1, 2], right: [0, -0.2, -1], half: 0.76, length: 142,
+                        viewer: [-0.62, 0.5, 0.62], centre: [-8, -2, 2], height: 190)
+        case .orbital:
+            return Scan(probe: [-31, -15, 68], target: [-13, -5, 6], right: [1, 0, 0], half: 0.56, length: 80,
+                        viewer: [-0.75, 0.35, 0.6], centre: [-16, -8, 30], height: 130)
+        case .suboccipital:
+            return Scan(probe: [0, -76, -86], target: [0, -6, -6], right: [1, 0, 0], half: 0.74, length: 128,
+                        viewer: [-0.7, 0.12, -0.7], centre: [0, -36, -32], height: 170)
+        case .submandibular:
+            return Scan(probe: [-55, -110, -6], target: [-26, -54, 3], right: [1, 0, 0], half: 0.56, length: 80,
+                        viewer: [-0.72, 0.05, 0.7], centre: [-22, -52, 4], height: 190)
+        }
+    }
+
+    private struct Pose { var turn = simd_quatf(ix: 0, iy: 0, iz: 0, r: 1); var centre = SIMD3<Float>.zero; var distance: Float = 500 }
+    private struct Run { let points: [SIMD3<Float>]; let at: [Float]; let dots: [SCNNode] }
+
+    private final class Tag: UILabel {
+        var site: TCCD.Site?
+        var point = SIMD3<Float>.zero
+        var activate: () -> Void = {}
+        override func accessibilityActivate() -> Bool { activate(); return true }
+    }
+
+    private let model: TCCDModel
+    private let view = SCNView()
+    private let world = SCNNode(), camera = SCNNode(), probeNode = SCNNode(), dotsNode = SCNNode(), halo = SCNNode()
+    private var groups: [String: SCNNode] = [:]
+    private var arteries: [(mesh: String, side: TCCD.Side?, node: SCNNode)] = []
+    /// Materials cut at the plane of the scan, with the distance in front of it that stays visible.
+    private var cutMaterials: [(material: SCNMaterial, offset: Float)] = []
+    private let vesselMaterial = SCNMaterial(), dotMaterial = SCNMaterial(), haloMaterial = SCNMaterial()
+
+    private var window3D: TCCD.Window?
+    private var probeSide = TCCD.Side.right
+    private var selected: TCCD.Site?
+    private var asScreen = false
+    private var layers = TCCDLayers()
+    private var pose = Pose(), goal = Pose()
+    private var moving = false, dirty = true, placed = false
+    private var runs: [Run] = []
+    private var tags: [Tag] = []
+    private var link: CADisplayLink?
+    private var lastTime: CFTimeInterval = 0, clock: Float = 0
+    private static let halfField: Float = 13 * .pi / 180
+
+    init(model: TCCDModel) {
+        self.model = model
+        super.init(frame: .zero)
+        backgroundColor = .clear
+        view.backgroundColor = .clear
+        view.antialiasingMode = .multisampling4X
+        view.isAccessibilityElement = false
+        view.accessibilityElementsHidden = true
+        view.isUserInteractionEnabled = false
+        addSubview(view)
+        build()
+        addGestures()
+    }
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        view.frame = bounds
+        if bounds.height > 0 && window3D != nil { aim(animated: placed); placed = true }
+        dirty = true
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil { start() } else { stop() }
+    }
+
+    private func start() {
+        guard link == nil else { return }
+        lastTime = 0
+        let l = CADisplayLink(target: Ticker(self), selector: #selector(Ticker.tick(_:)))
+        l.add(to: .main, forMode: .common)
+        link = l
+    }
+    func stop() { link?.invalidate(); link = nil }
+
+    /// The display link keeps its target alive: this one does not keep the view alive.
+    @MainActor private final class Ticker: NSObject {
+        weak var stage: TCCDStage?
+        init(_ s: TCCDStage) { stage = s }
+        @objc func tick(_ l: CADisplayLink) { stage?.tick(l.timestamp) }
+    }
+
+    // MARK: State from SwiftUI
+
+    func show(window w: TCCD.Window, probeSide side: TCCD.Side, selected site: TCCD.Site?, asScreen screen: Bool, layers l: TCCDLayers) {
+        let newScan = w != window3D || side != probeSide
+        let newView = newScan || screen != asScreen
+        window3D = w; probeSide = side; asScreen = screen
+        if newScan { paint(); drawProbe(); drawDots(); makeTags() }
+        if newScan || site != selected { selected = site; drawHalo(); markTags() }
+        if l != layers || newScan { layers = l; applyLayers() }
+        if newView && bounds.height > 0 { aim(animated: placed) }
+        dirty = true
+    }
+
+    private func applyLayers() {
+        groups["skin"]?.isHidden = !layers.head
+        groups["skull"]?.isHidden = !layers.skull
+        groups["brain"]?.isHidden = !layers.brain
+        groups["branches"]?.isHidden = !layers.branches
+        dirty = true
+    }
+
+    // MARK: Scene
+
+    private func build() {
+        let scene = SCNScene()
+        let cam = SCNCamera()
+        cam.fieldOfView = 26; cam.projectionDirection = .vertical; cam.zNear = 10; cam.zFar = 3000
+        camera.camera = cam
+        scene.rootNode.addChildNode(camera)
+        let ambient = SCNNode(); ambient.light = SCNLight(); ambient.light?.type = .ambient; ambient.light?.intensity = 420
+        let key = SCNNode(); key.light = SCNLight(); key.light?.type = .directional; key.light?.intensity = 820
+        key.simdEulerAngles = [-0.62, -0.38, 0]
+        scene.rootNode.addChildNode(ambient); scene.rootNode.addChildNode(key)
+        scene.rootNode.addChildNode(world)
+        [probeNode, dotsNode, halo].forEach(world.addChildNode)
+
+        add("stem", solid(UIColor(red: 0.85, green: 0.73, blue: 0.54, alpha: 1), cut: 0))
+        let cerebellum = solid(UIColor(red: 0.73, green: 0.56, blue: 0.5, alpha: 1), cut: 0)
+        cerebellum.transparency = 0.3; cerebellum.writesToDepthBuffer = false
+        add("cereb", cerebellum, order: 1)
+        add("optic", solid(UIColor(red: 0.91, green: 0.82, blue: 0.48, alpha: 1), cut: 0))
+        add("eye", solid(UIColor(red: 0.89, green: 0.93, blue: 0.95, alpha: 1), cut: nil), bothSides: true)
+        add("branches", solid(UIColor(red: 0.54, green: 0.42, blue: 0.41, alpha: 1), cut: 4), bothSides: true)
+        add("acom", solid(UIColor(red: 0.56, green: 0.5, blue: 0.5, alpha: 1), cut: nil))
+        add("brain", ghost("float3(1.0, 0.55, 0.46)", 0.42, 1.6), bothSides: true, order: 3)
+        add("skull", ghost("float3(1.0, 0.88, 0.68)", 0.62, 1.7), order: 4)
+        add("skin", ghost("float3(0.48, 0.6, 0.8)", 0.5, 2.6), order: 5)
+
+        vesselMaterial.lightingModel = .blinn
+        vesselMaterial.diffuse.contents = UIColor.white
+        vesselMaterial.specular.contents = UIColor(white: 0.35, alpha: 1)
+        vesselMaterial.shininess = 0.4
+        for (mesh, side) in [("main", TCCD.Side.right), ("main", .left), ("mid", nil)] as [(String, TCCD.Side?)] {
+            let n = SCNNode()
+            world.addChildNode(n)
+            arteries.append((mesh, side, n))
+        }
+        dotMaterial.lightingModel = .constant
+        dotMaterial.diffuse.contents = UIColor.white
+        dotMaterial.readsFromDepthBuffer = false
+        haloMaterial.lightingModel = .constant
+        haloMaterial.diffuse.contents = UIColor(red: 1, green: 0.84, blue: 0.04, alpha: 1)
+        haloMaterial.transparency = 0.45
+        haloMaterial.writesToDepthBuffer = false
+        view.scene = scene
+        view.pointOfView = camera
+        applyLayers()
+    }
+
+    private func add(_ name: String, _ material: SCNMaterial, bothSides: Bool = false, order: Int = 0) {
+        guard let mesh = model.meshes[name] else { return }
+        let node = SCNNode()
+        for mirrored in bothSides ? [false, true] : [false] {
+            let g = Self.geometry(mesh, mirrored: mirrored)
+            g.firstMaterial = material
+            let n = SCNNode(geometry: g)
+            n.renderingOrder = order
+            node.addChildNode(n)
+        }
+        world.addChildNode(node)
+        groups[name] = node
+    }
+
+    private static func geometry(_ m: TCCDModel.Mesh, mirrored: Bool, colors: [SIMD4<Float>]? = nil) -> SCNGeometry {
+        let flip = SIMD3<Float>(mirrored ? -1 : 1, 1, 1)
+        func source<V>(_ a: [V], _ semantic: SCNGeometrySource.Semantic, _ components: Int) -> SCNGeometrySource {
+            SCNGeometrySource(data: a.withUnsafeBytes { Data($0) }, semantic: semantic, vectorCount: a.count, usesFloatComponents: true,
+                              componentsPerVector: components, bytesPerComponent: 4, dataOffset: 0, dataStride: MemoryLayout<V>.stride)
+        }
+        var sources = [source(m.positions.map { $0 * flip }, .vertex, 3), source(m.normals.map { $0 * flip }, .normal, 3)]
+        if let colors { sources.append(source(colors, .color, 4)) }
+        var index = m.indices
+        if mirrored { for t in stride(from: 0, to: index.count - 2, by: 3) { index.swapAt(t + 1, t + 2) } }
+        let element = SCNGeometryElement(data: index.withUnsafeBytes { Data($0) }, primitiveType: .triangles,
+                                         primitiveCount: index.count / 3, bytesPerIndex: 4)
+        return SCNGeometry(sources: sources, elements: [element])
+    }
+
+    private static let cutArguments = "#pragma arguments\nfloat cutZ;\n#pragma body\nif (cutZ < 0.0 && _surface.position.z > cutZ) { discard_fragment(); }\n"
+
+    private func solid(_ color: UIColor, cut: Float?) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .blinn
+        m.diffuse.contents = color
+        m.specular.contents = UIColor(white: 0.12, alpha: 1)
+        m.isDoubleSided = true
+        if let cut {
+            m.shaderModifiers = [.fragment: Self.cutArguments]
+            m.setValue(NSNumber(value: Float(0)), forKey: "cutZ")
+            cutMaterials.append((m, cut))
+        }
+        return m
+    }
+
+    /// See-through surface, visible at its edges.
+    private func ghost(_ color: String, _ alpha: Float, _ power: Float) -> SCNMaterial {
+        let m = SCNMaterial()
+        m.lightingModel = .constant
+        m.isDoubleSided = true
+        m.writesToDepthBuffer = false
+        m.shaderModifiers = [.fragment: "#pragma transparent\n" + Self.cutArguments + """
+        float edge = 1.0 - abs(dot(normalize(_surface.normal), normalize(_surface.view)));
+        float seen = \(alpha) * (0.1 + pow(edge, \(power)));
+        _output.color = float4(\(color) * seen, seen);
+        """]
+        m.setValue(NSNumber(value: Float(0)), forKey: "cutZ")
+        cutMaterials.append((m, 4))
+        return m
+    }
+
+    // MARK: Colours
+
+    private static func linear(_ r: Float, _ g: Float, _ b: Float) -> SIMD4<Float> { [pow(r, 2.2), pow(g, 2.2), pow(b, 2.2), 1] }
+    private static let red = linear(1, 0.27, 0.227), blue = linear(0.04, 0.5, 1), grey = linear(0.56, 0.5, 0.5)
+
+    private func flow(_ v: TCCD.Vessel, _ side: TCCD.Side?) -> TCCD.Flow? {
+        window3D.flatMap { TCCD.expectedFlow(v, side: side, window: $0, probeSide: probeSide) }
+    }
+
+    /// Same colours as the 2D map. In the segments with both colours the change is where the vessel turns across the beam.
+    private func paint() {
+        guard let w = window3D else { return }
+        let probe = Self.scan(w).probe
+        for a in arteries {
+            guard let mesh = model.meshes[a.mesh] else { continue }
+            let flows = model.sites.map { v in v.flatMap { flow($0, a.side) } }
+            let inverted = w.hasSide && a.side != nil && a.side != probeSide
+            var colors = [SIMD4<Float>](repeating: Self.grey, count: mesh.positions.count)
+            for i in mesh.positions.indices {
+                switch flows[Int(mesh.site[i])] {
+                case .toward?: colors[i] = Self.red
+                case .away?: colors[i] = Self.blue
+                case .both?:
+                    var q = simd_dot(mesh.flow[i], simd_normalize(probe - mesh.positions[i])) / 0.22
+                    q = max(-1, min(1, inverted ? -q : q))
+                    var c = (q > 0 ? Self.red : Self.blue) * (0.15 + 0.85 * abs(q))
+                    c.w = 1
+                    colors[i] = c
+                case nil: break
+                }
+            }
+            let g = Self.geometry(mesh, mirrored: a.side == .left, colors: colors)
+            g.firstMaterial = vesselMaterial
+            a.node.geometry = g
+        }
+    }
+
+    // MARK: Probe, flow, selection
+
+    /// Position of the probe and axes of the screen: right, up (towards the probe), out of the screen.
+    private func scanFrame() -> (probe: SIMD3<Float>, right: SIMD3<Float>, up: SIMD3<Float>, out: SIMD3<Float>, scan: Scan) {
+        let w = window3D ?? .temporal, s = Self.scan(w)
+        let flip: SIMD3<Float> = w.hasSide && probeSide == .left ? [-1, 1, 1] : [1, 1, 1]
+        let p = s.probe * flip, up = simd_normalize(p - s.target * flip)
+        let right = simd_normalize(s.right - simd_dot(s.right, up) * up)
+        return (p, right, up, simd_cross(right, up), s)
+    }
+
+    private func drawProbe() {
+        probeNode.childNodes.forEach { $0.removeFromParentNode() }
+        let f = scanFrame(), n = 40
+        var p: [SCNVector3] = [SCNVector3(0, 0, 0)], fan: [Int32] = [], edge: [Int32] = [0, 1]
+        for i in 0...n {
+            let a = -f.scan.half + 2 * f.scan.half * Float(i) / Float(n)
+            p.append(SCNVector3(sin(a) * f.scan.length, -cos(a) * f.scan.length, 0))
+            if i < n { fan += [0, Int32(i + 1), Int32(i + 2)]; edge += [Int32(i + 1), Int32(i + 2)] }
+        }
+        edge += [Int32(n + 1), 0]
+        let points = SCNGeometrySource(vertices: p)
+        func part(_ index: [Int32], _ type: SCNGeometryPrimitiveType, _ alpha: CGFloat) {
+            let g = SCNGeometry(sources: [points], elements: [SCNGeometryElement(indices: index, primitiveType: type)])
+            let m = SCNMaterial()
+            m.lightingModel = .constant; m.isDoubleSided = true; m.writesToDepthBuffer = false
+            m.diffuse.contents = UIColor(red: 0.75, green: 0.83, blue: 1, alpha: 1); m.transparency = alpha
+            g.firstMaterial = m
+            let node = SCNNode(geometry: g); node.renderingOrder = 2
+            probeNode.addChildNode(node)
+        }
+        part(fan, .triangles, 0.11)
+        part(edge, .line, 0.45)
+        func body(_ g: SCNGeometry, _ c: UIColor, _ y: Float) {
+            let m = SCNMaterial(); m.lightingModel = .blinn; m.diffuse.contents = c; m.specular.contents = UIColor(white: 0.3, alpha: 1)
+            g.materials = [m]
+            let node = SCNNode(geometry: g)
+            node.simdPosition = [0, y, 0]; node.simdScale = [1, 1, 0.55]
+            probeNode.addChildNode(node)
+        }
+        body(SCNCone(topRadius: 7, bottomRadius: 10, height: 30), UIColor(white: 0.95, alpha: 1), 19)
+        body(SCNCylinder(radius: 10, height: 4), UIColor(white: 0.32, alpha: 1), 2)
+        probeNode.simdPosition = f.probe
+        probeNode.simdOrientation = simd_quatf(simd_float3x3(columns: (f.right, f.up, f.out)))
+    }
+
+    /// Arteries coloured in this window, on each side.
+    private func activeSites() -> [TCCD.Site] {
+        TCCD.Site.all.filter { flow($0.vessel, $0.side) != nil }
+    }
+    private func lines(_ s: TCCD.Site) -> [[SIMD3<Float>]] {
+        let l = model.lines[s.vessel] ?? []
+        return s.side == .left ? l.map { $0.map { $0 * [-1, 1, 1] } } : l
+    }
+
+    /// White dots that move along the flow.
+    private func drawDots() {
+        dotsNode.childNodes.forEach { $0.removeFromParentNode() }
+        let sphere = SCNSphere(radius: 0.75)
+        sphere.segmentCount = 10
+        sphere.firstMaterial = dotMaterial
+        runs = activeSites().flatMap(lines).map { l in
+            var at: [Float] = [0]
+            for (a, b) in zip(l, l.dropFirst()) { at.append(at[at.count - 1] + simd_distance(a, b)) }
+            let dots = (0..<max(1, Int((at[at.count - 1] / 10).rounded()))).map { _ -> SCNNode in
+                let n = SCNNode(geometry: sphere)
+                n.renderingOrder = 9
+                dotsNode.addChildNode(n)
+                return n
+            }
+            return Run(points: l, at: at, dots: dots)
+        }
+        moveDots()
+    }
+
+    private func moveDots() {
+        for r in runs {
+            guard let total = r.at.last, total > 0 else { continue }
+            for (i, dot) in r.dots.enumerated() {
+                let s = (Float(i) / Float(r.dots.count) * total + clock * 13).truncatingRemainder(dividingBy: total)
+                let j = max(1, r.at.firstIndex { $0 >= s } ?? r.at.count - 1)
+                let t = (s - r.at[j - 1]) / max(0.001, r.at[j] - r.at[j - 1])
+                dot.simdPosition = simd_mix(r.points[j - 1], r.points[j], SIMD3(repeating: t))
+            }
+        }
+    }
+
+    private func drawHalo() {
+        halo.childNodes.forEach { $0.removeFromParentNode() }
+        guard let selected, flow(selected.vessel, selected.side) != nil else { return }
+        for l in lines(selected) {
+            let g = Self.geometry(Self.tube(l, radius: 2.7), mirrored: false)
+            g.firstMaterial = haloMaterial
+            let n = SCNNode(geometry: g)
+            n.renderingOrder = 6
+            halo.addChildNode(n)
+        }
+    }
+
+    private static func tube(_ line: [SIMD3<Float>], radius: Float) -> TCCDModel.Mesh {
+        var m = TCCDModel.Mesh()
+        let k = 14
+        var side = SIMD3<Float>(0.31, 0.93, 0.2)
+        for (i, p) in line.enumerated() {
+            let d = simd_normalize(line[min(i + 1, line.count - 1)] - line[max(i - 1, 0)])
+            side -= simd_dot(side, d) * d
+            side = simd_length(side) > 0.001 ? simd_normalize(side) : simd_normalize(simd_cross(d, [1, 0, 0]))
+            let other = simd_cross(d, side)
+            for j in 0..<k {
+                let a = Float(j) / Float(k) * 2 * .pi, n = cos(a) * side + sin(a) * other
+                m.positions.append(p + radius * n); m.normals.append(n)
+            }
+            guard i > 0 else { continue }
+            for j in 0..<k {
+                let a = UInt32((i - 1) * k + j), b = UInt32((i - 1) * k + (j + 1) % k), n = UInt32(k)
+                m.indices += [a, b, a + n, b, b + n, a + n]
+            }
+        }
+        return m
+    }
+
+    // MARK: Names
+
+    private static func label(_ v: TCCD.Vessel) -> String {
+        switch v {
+        case .mca: return "M1"
+        case .mcaM2: return "M2"
+        case .aca: return "A1"
+        case .acaA2: return "A2"
+        case .pcaP1: return "P1"
+        case .pcaP2: return "P2"
+        case .vaV3: return "V3"
+        case .vaV4: return "V4"
+        case .icaTerminal: return String(localized: "ICA")
+        case .icaSiphon: return String(localized: "ICA siphon")
+        case .icaNeck: return String(localized: "ICA neck")
+        case .ophthalmic: return String(localized: "OA")
+        case .basilar: return String(localized: "BA")
+        }
+    }
+
+    private func makeTags() {
+        tags.forEach { $0.removeFromSuperview() }
+        tags = activeSites().compactMap { site in
+            guard let l = lines(site).first, !l.isEmpty else { return nil }
+            let t = Tag()
+            t.site = site
+            t.point = l[l.count / 2]
+            t.text = Self.label(site.vessel)
+            t.font = .systemFont(ofSize: 13, weight: .bold)
+            t.layer.shadowColor = UIColor.black.cgColor
+            t.layer.shadowRadius = 2; t.layer.shadowOpacity = 1; t.layer.shadowOffset = .zero
+            t.sizeToFit()
+            t.isAccessibilityElement = true
+            t.accessibilityLabel = [site.vessel.title, site.side?.title].compactMap { $0 }.joined(separator: ", ")
+            t.accessibilityValue = flow(site.vessel, site.side)?.title
+            t.activate = { [weak self] in self?.choose(site) }
+            addSubview(t)
+            return t
+        }
+        markTags()
+    }
+
+    private func markTags() {
+        for t in tags {
+            let on = t.site == selected
+            t.textColor = on ? .systemYellow : .white
+            t.accessibilityTraits = on ? [.button, .selected] : .button
+        }
+        dirty = true
+    }
+
+    private func onScreen(_ p: SIMD3<Float>) -> CGPoint? {
+        let c = pose.turn.act(p - pose.centre), depth = pose.distance - c.z
+        guard depth > 1 else { return nil }
+        let k = Float(bounds.height) / 2 / tan(Self.halfField) / depth
+        return CGPoint(x: bounds.midX + CGFloat(c.x * k), y: bounds.midY - CGFloat(c.y * k))
+    }
+
+    /// The selected artery first, then the side of the probe; names that would overlap stay hidden.
+    private func placeTags() {
+        var used: [CGRect] = []
+        func rank(_ t: Tag) -> Int { t.site == selected ? 0 : t.site?.side == probeSide ? 1 : 2 }
+        for t in tags.sorted(by: { rank($0) < rank($1) }) {
+            guard layers.names, let p = onScreen(t.point) else { t.isHidden = true; continue }
+            let r = CGRect(x: p.x + 8, y: p.y - t.bounds.height / 2, width: t.bounds.width, height: t.bounds.height)
+            t.isHidden = !bounds.contains(r) || used.contains { $0.intersects(r.insetBy(dx: -2, dy: 0)) }
+            if !t.isHidden { t.frame = r; used.append(r) }
+        }
+    }
+
+    private func choose(_ s: TCCD.Site?) { onSelect(s == selected ? nil : s) }
+
+    // MARK: Camera
+
+    private func fit(_ height: Float) -> Float {
+        let aspect = Float(bounds.width / max(1, bounds.height))
+        return height / 2 / tan(Self.halfField) / min(1, aspect * 0.92)
+    }
+
+    private func aim(animated: Bool) {
+        let f = scanFrame()
+        if asScreen {
+            goal.turn = simd_quatf(simd_float3x3(columns: (f.right, f.up, f.out))).inverse
+            goal.centre = f.probe - f.up * f.scan.length * 0.5
+            goal.distance = fit(f.scan.length * 1.12)
+        } else {
+            let flip: SIMD3<Float> = probeSide == .left && (window3D?.hasSide ?? false) ? [-1, 1, 1] : [1, 1, 1]
+            let out = simd_normalize(f.scan.viewer * flip), right = simd_normalize(simd_cross([0, 1, 0], out))
+            goal.turn = simd_quatf(simd_float3x3(columns: (right, simd_cross(out, right), out))).inverse
+            goal.centre = f.scan.centre * flip
+            goal.distance = fit(f.scan.height)
+        }
+        if animated && !UIAccessibility.isReduceMotionEnabled { moving = true } else { pose = goal; moving = false }
+        dirty = true
+    }
+
+    private func tick(_ time: CFTimeInterval) {
+        let dt = lastTime == 0 ? 0 : Float(min(0.05, time - lastTime))
+        lastTime = time
+        guard window3D != nil, bounds.height > 0 else { return }
+        if moving {
+            let k = 1 - exp(-dt * 7)
+            pose.turn = simd_slerp(pose.turn, goal.turn, k)
+            pose.centre += (goal.centre - pose.centre) * k
+            pose.distance += (goal.distance - pose.distance) * k
+            let left = abs(1 - abs(simd_dot(pose.turn.vector, goal.turn.vector)))
+            if left < 0.000_01 && simd_distance(pose.centre, goal.centre) < 0.05 && abs(pose.distance - goal.distance) < 0.2 { pose = goal; moving = false }
+            dirty = true
+        }
+        if !UIAccessibility.isReduceMotionEnabled { clock += dt; moveDots() }
+        guard dirty else { return }
+        dirty = false
+        world.simdOrientation = pose.turn
+        world.simdPosition = -pose.turn.act(pose.centre)
+        camera.simdPosition = [0, 0, pose.distance]
+        for c in cutMaterials { c.material.setValue(NSNumber(value: asScreen ? c.offset - pose.distance : 0), forKey: "cutZ") }
+        placeTags()
+    }
+
+    // MARK: Fingers
+
+    private func addGestures() {
+        let turn = UIPanGestureRecognizer(target: self, action: #selector(turned(_:)))
+        turn.maximumNumberOfTouches = 1
+        let slide = UIPanGestureRecognizer(target: self, action: #selector(slid(_:)))
+        slide.minimumNumberOfTouches = 2; slide.maximumNumberOfTouches = 2
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
+        for g in [turn, slide, pinch, tap] { g.delegate = self; addGestureRecognizer(g) }
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        g.view === self && other.view === self && g.numberOfTouches != 1
+    }
+    /// A finger on the model turns it instead of scrolling the page.
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        g is UIPanGestureRecognizer && other is UIPanGestureRecognizer && other.view is UIScrollView
+    }
+
+    @objc private func turned(_ g: UIPanGestureRecognizer) {
+        let t = g.translation(in: self)
+        g.setTranslation(.zero, in: self)
+        moving = false
+        let s: Float = 0.0075
+        pose.turn = simd_normalize(simd_quatf(angle: Float(t.x) * s, axis: [0, 1, 0]) * simd_quatf(angle: Float(t.y) * s, axis: [1, 0, 0]) * pose.turn)
+        if asScreen { asScreen = false; onLeaveScreen() }       // keeps the pose: only the cut goes away
+        dirty = true
+    }
+
+    @objc private func slid(_ g: UIPanGestureRecognizer) {
+        let t = g.translation(in: self)
+        g.setTranslation(.zero, in: self)
+        moving = false
+        let mm = 2 * pose.distance * tan(Self.halfField) / Float(max(1, bounds.height))
+        pose.centre += pose.turn.inverse.act([-Float(t.x) * mm, Float(t.y) * mm, 0])
+        dirty = true
+    }
+
+    @objc private func pinched(_ g: UIPinchGestureRecognizer) {
+        moving = false
+        pose.distance = max(90, min(1400, pose.distance / Float(max(0.1, g.scale))))
+        g.scale = 1
+        dirty = true
+    }
+
+    @objc private func tapped(_ g: UITapGestureRecognizer) {
+        let at = g.location(in: self)
+        var best: CGFloat = 30, hit: TCCD.Site?
+        for s in activeSites() {
+            for l in lines(s) {
+                for p in l {
+                    guard let q = onScreen(p) else { continue }
+                    let d = hypot(q.x - at.x, q.y - at.y)
+                    if d < best { best = d; hit = s }
+                }
+            }
+        }
+        if hit == nil { onSelect(nil) } else { choose(hit) }
+    }
+}

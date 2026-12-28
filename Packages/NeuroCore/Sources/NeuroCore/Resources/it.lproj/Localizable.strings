@@ -885,7 +885,7 @@
 "Red: flow toward the probe. Blue: flow away from the probe. Check that the colour scale on the machine is not inverted." = "Rosso: flusso verso la sonda. Blu: flusso in allontanamento. Controllare che la scala colore dell'ecografo non sia invertita.";
 "Through the opposite temporal window the colours invert." = "Dalla finestra temporale opposta i colori si invertono.";
 "Grey: segments not studied from that window. M3, A3 and P3 are drawn only for orientation." = "Grigio: tratti non studiati da quella finestra. M3, A3 e P3 sono disegnati solo come orientamento.";
-"The map is a simplified drawing: variants of the circle of Willis are common." = "La mappa è un disegno semplificato: le varianti del poligono di Willis sono frequenti.";
+"The map and the 3D model show one normal adult: variants of the circle of Willis are common. The ultrasound picture is simulated." = "La mappa e il modello 3D rappresentano un singolo adulto normale: le varianti del poligono di Willis sono frequenti. L'immagine ecografica è simulata.";
 "Normal velocities are without angle correction. They fall with age and rise with PaCO2, anaemia and blood pressure." = "Le velocità normali sono senza correzione d'angolo. Si riducono con l'età e aumentano con PaCO2, anemia e pressione arteriosa.";
 "If no window is found on one side, try the other." = "Se da un lato la finestra non si trova, provare dall'altro.";
 "Transcranial Doppler" = "Doppler transcranico";

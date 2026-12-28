@@ -831,6 +831,58 @@ final class PathologyMenuTests: XCTestCase {
 final class TCCDTests: XCTestCase {
     private typealias M = TCCD.Measurement
 
+    /// Side of a line on the map for a probe on the right.
+    private func side(_ p: TCCD.MapSegment.Place) -> TCCD.Side? {
+        switch p {
+        case .near, .right: return .right
+        case .far, .left: return .left
+        case .middle: return nil
+        }
+    }
+
+    func testMapShowsEveryArteryOfItsWindowOnce() {
+        for w in TCCD.Window.allCases {
+            let drawn = TCCD.mapFrame(w).segments.compactMap { s in s.vessel.map { TCCD.Site($0, side(s.place)) } }
+            XCTAssertEqual(drawn.count, Set(drawn).count, "\(w)")
+            let expected = TCCD.Site.all.filter { TCCD.expectedFlow($0.vessel, side: $0.side, window: w, probeSide: .right) != nil }
+            XCTAssertTrue(Set(expected).isSubset(of: Set(drawn)), "\(w): \(Set(expected).subtracting(drawn).map(\.id))")
+            XCTAssertTrue(drawn.allSatisfy { $0.vessel.window == w }, "\(w)")
+        }
+    }
+
+    func testMapLinesStayInTheFrame() {
+        for w in TCCD.Window.allCases {
+            let f = TCCD.mapFrame(w)
+            for s in f.segments {
+                XCTAssertGreaterThan(s.points.count, 1, s.label)
+                for p in s.points + [s.labelAt] {
+                    XCTAssertEqual(p.count, 2)
+                    XCTAssertTrue((0...f.width).contains(p[0]) && (0...f.height).contains(p[1]), "\(w) \(s.label) \(p)")
+                }
+            }
+        }
+    }
+
+    /// The drawn direction of the flow must agree with the colour: red comes closer to the probe, blue goes away.
+    func testMapDirectionsAgreeWithTheColours() {
+        for w in TCCD.Window.allCases {
+            let f = TCCD.mapFrame(w)
+            for s in f.segments {
+                guard let v = s.vessel, v != .acaA2, v != .vaV3,        // almost across the beam; a loop
+                      let flow = TCCD.expectedFlow(v, side: side(s.place), window: w, probeSide: .right), flow != .both else { continue }
+                func depth(_ p: [Double]) -> Double { hypot(p[0] - f.probe[0], p[1] - f.probe[1]) }
+                let change = depth(s.points[s.points.count - 1]) - depth(s.points[0])
+                XCTAssertEqual(change < 0 ? TCCD.Flow.toward : .away, flow, "\(w) \(v) \(s.place)")
+            }
+        }
+    }
+
+    func testAnatomicalModelIsCredited() {
+        let credit = TCCD.mapGuide.referenceIDs.compactMap(Bibliography.reference).first { $0.id == "mitsuhashi2009" }
+        XCTAssertTrue(credit?.note?.contains("CC BY 4.0") == true)
+        XCTAssertTrue(credit?.note?.contains("The Database Center for Life Science") == true)
+    }
+
     func testExpectedColours() {
         func f(_ v: TCCD.Vessel, _ s: TCCD.Side?, _ w: TCCD.Window) -> TCCD.Flow? {
             TCCD.expectedFlow(v, side: s, window: w, probeSide: .right)

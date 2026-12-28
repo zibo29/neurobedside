@@ -14,6 +14,10 @@ struct TCCDView: View {
     @State private var window = TCCD.Window.temporal
     @State private var probeSide = TCCD.Side.right
     @State private var selected: TCCD.Site?
+    @AppStorage("tccdMap3D") private var map3D = false
+    @AppStorage("tccdMapStyle") private var mapStyle = TCCDMapStyle.ultrasound
+    /// 3D model turned as on the ultrasound screen.
+    @State private var modelAsScreen = false
 
     enum Page: String, CaseIterable, Identifiable {
         case map, vasospasm, pressure, sheath, arrest
@@ -238,12 +242,19 @@ struct TCCDView: View {
                 .pickerStyle(.segmented)
                 .onChange(of: probeSide) { _, _ in selected = nil }
             }
-            WillisMap(window: window, probeSide: probeSide, selected: $selected)
-                .frame(maxWidth: 440)
-                .frame(maxWidth: .infinity)
+            mapControls
+            Group {
+                if map3D {
+                    TCCDMap3D(window: window, probeSide: probeSide, selected: $selected, asScreen: $modelAsScreen)
+                } else {
+                    TCCDMap2D(window: window, probeSide: probeSide, style: mapStyle, selected: $selected)
+                }
+            }
+            .frame(maxWidth: 440)
+            .frame(maxWidth: .infinity)
             Label {
-                if window == .temporal { Text("As on the screen: probe at the top, front of the head on the left.") } else { Text("As on the screen: probe at the top.") }
-            } icon: { Image(systemName: "rectangle.inset.filled.and.person.filled") }
+                if map3D { Text("Drag to turn, pinch to zoom, tap an artery.") } else { Text(verbatim: mapCaption) }
+            } icon: { Image(systemName: map3D ? "rotate.3d" : "rectangle.inset.filled.and.person.filled") }
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)       // keeps the legend on the first screen
             legend
@@ -259,6 +270,35 @@ struct TCCDView: View {
             MachineSetupPanel(setup: TCCD.setup(window))
         }
         .sensoryFeedback(.selection, trigger: selected)
+    }
+
+    /// 2D or 3D, and the look of each.
+    private var mapControls: some View {
+        HStack(spacing: 10) {
+            Picker("Map", selection: $map3D) {
+                Text(verbatim: "2D").tag(false)
+                Text(verbatim: "3D").tag(true)
+            }
+            .frame(width: 104)
+            if map3D {
+                Picker("View", selection: $modelAsScreen) {
+                    Text("Free view").tag(false)
+                    Text("As on screen").tag(true)
+                }
+            } else {
+                Picker("Drawing", selection: $mapStyle) {
+                    ForEach(TCCDMapStyle.allCases) { Text($0.title).tag($0) }
+                }
+            }
+        }
+        .pickerStyle(.segmented)
+        .sensoryFeedback(.selection, trigger: map3D)
+    }
+
+    private var mapCaption: String {
+        let position = window == .temporal ? String(localized: "As on the screen: probe at the top, front of the head on the left.")
+                                           : String(localized: "As on the screen: probe at the top.")
+        return mapStyle == .ultrasound ? position + " " + String(localized: "Simulated picture, not a real scan.") : position
     }
 
     private func windowTile(_ w: TCCD.Window) -> some View {
@@ -287,6 +327,7 @@ struct TCCDView: View {
             swatch(.blue, "Away from the probe")
         }
         .font(.caption.weight(.semibold))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: .infinity)
     }
     private func swatch(_ c: Color, _ t: LocalizedStringKey) -> some View {
@@ -799,309 +840,7 @@ extension TCCD.ArrestVerdict {
     }
 }
 
-// MARK: - Circle of Willis
-
-/// Simplified drawing in a 100 × 128 space, front at the top, patient's right on the left. `DopplerScreen` turns it into the view of each window.
-/// `dx` is the distance from the midline; paths run from the heart outward, so arrows show the normal flow.
-private struct WillisSegment: Identifiable {
-    let label: String
-    /// nil = drawn for orientation only.
-    let vessel: TCCD.Vessel?
-    let side: TCCD.Side?
-    var points: [CGPoint]        // start, control, end, control, end…
-    var labelAt: CGPoint
-
-    var id: String { label + (side?.rawValue ?? "") }
-    var site: TCCD.Site? { vessel.map { TCCD.Site($0, side) } }
-
-    private static func paired(_ label: String, _ vessel: TCCD.Vessel?, _ pts: [(CGFloat, CGFloat)], _ at: (CGFloat, CGFloat)) -> [WillisSegment] {
-        TCCD.Side.allCases.map { side in
-            func p(_ q: (CGFloat, CGFloat)) -> CGPoint { CGPoint(x: side == .right ? 50 - q.0 : 50 + q.0, y: q.1) }
-            return WillisSegment(label: label, vessel: vessel, side: side, points: pts.map(p), labelAt: p(at))
-        }
-    }
-
-    static let all: [WillisSegment] = {
-        var out: [WillisSegment] = []
-        out += paired("ICA neck", .icaNeck, [(30, 104), (31, 93), (28, 86)], (19, 99))
-        // Before the siphon, so that the whole bend of the siphon stays visible.
-        out += paired("OA", .ophthalmic, [(20, 63), (26, 46), (20.5, 21)], (29, 33))
-        out += paired("ICA siphon", .icaSiphon, [(28, 86), (22, 76), (23, 70), (24, 64), (17, 62)], (38, 74))
-        out += paired("ICA", .icaTerminal, [(17, 62), (13, 60), (13, 54)], (8, 58))
-        out += paired("M1", .mca, [(13, 54), (20, 49), (28, 52)], (21.5, 45.5))
-        out += paired("M2", .mcaM2, [(28, 52), (35, 54), (37, 46)], (33, 58))
-        out += paired("M3", nil, [(37, 46), (38.5, 39), (35, 33)], (31, 39))
-        out += paired("A1", .aca, [(13, 54), (9, 46), (3.5, 44)], (11.5, 42))
-        out += paired("A2", .acaA2, [(3.5, 44), (3, 38), (3, 31)], (9, 36))
-        out += paired("A3", nil, [(3, 31), (3, 24), (6, 19)], (10.5, 24))
-        out += paired("PCom", nil, [(13, 58), (9, 66), (11, 73)], (3, 68))
-        out += paired("P1", .pcaP1, [(0, 79), (6, 79), (11, 73)], (7, 84))
-        out += paired("P2", .pcaP2, [(11, 73), (18, 76), (18, 86)], (23, 80))
-        out += paired("P3", nil, [(18, 86), (18, 94), (13, 100)], (20.5, 97))
-        out += paired("V4", .vaV4, [(9, 109), (5, 105), (0, 98)], (9.5, 104))
-        out += paired("V3", .vaV3, [(16, 116), (17, 109), (9, 109)], (20.5, 111))
-        out.append(WillisSegment(label: "BA", vessel: .basilar, side: nil,
-                                 points: [CGPoint(x: 50, y: 98), CGPoint(x: 50, y: 88), CGPoint(x: 50, y: 79)], labelAt: CGPoint(x: 45.5, y: 90)))
-        out.append(WillisSegment(label: "ACom", vessel: nil, side: nil,
-                                 points: [CGPoint(x: 46.5, y: 44), CGPoint(x: 50, y: 44), CGPoint(x: 53.5, y: 44)], labelAt: CGPoint(x: 50, y: 51)))
-        return out
-    }()
-}
-
-private extension TCCD.Window {
-    /// The screen shows only the side of the probe.
-    var isOneSided: Bool { self == .orbital || self == .submandibular }
-}
-
-/// The map as the ultrasound screen shows it: probe at the top. In the temporal window the front of the head is on the left
-/// for both sides, because the marker of the probe points to the front (Bartels, EFSUMB Course Book ch. 42, 2024).
-struct DopplerScreen {
-    let window: TCCD.Window
-    let probeSide: TCCD.Side
-
-    var size: CGSize {
-        switch window {
-        case .temporal: return CGSize(width: 120, height: 100)
-        case .orbital: return CGSize(width: 100, height: 74)
-        case .suboccipital: return CGSize(width: 100, height: 64)
-        case .submandibular: return CGSize(width: 100, height: 60)
-        }
-    }
-    /// From the drawing space to the screen.
-    func map(_ p: CGPoint) -> CGPoint {
-        switch window {
-        case .temporal: return CGPoint(x: p.y, y: probeSide == .right ? p.x : 100 - p.x)
-        case .orbital: return CGPoint(x: centred(p.x, 21), y: p.y * 0.8)
-        case .suboccipital: return CGPoint(x: p.x, y: 128 - p.y)
-        case .submandibular: return CGPoint(x: centred(p.x, 30), y: 16 + (104 - p.y) * 2)
-        }
-    }
-    /// Brings a vertical line of the probe side, `dx` from the midline, to the middle of the screen.
-    private func centred(_ x: CGFloat, _ dx: CGFloat) -> CGFloat { x + (probeSide == .right ? dx : -dx) }
-
-    fileprivate func map(_ s: WillisSegment) -> WillisSegment {
-        var out = s
-        out.points = s.points.map { map($0) }
-        out.labelAt = map(s.labelAt)
-        return out
-    }
-    /// Arteries of other windows are drawn in grey for orientation only where they help.
-    fileprivate func shows(_ s: WillisSegment) -> Bool {
-        switch window {
-        case .temporal: return s.vessel.map { $0.window == .temporal } ?? true
-        case .suboccipital: return s.vessel.map { [.temporal, .suboccipital].contains($0.window) } ?? true
-        case .orbital, .submandibular: return s.vessel?.window == window && s.side == probeSide      // one side only
-        }
-    }
-}
-
-private struct SegmentShape: Shape {
-    let points: [CGPoint]
-    /// Width of the screen in drawing units.
-    let units: CGFloat
-    func path(in rect: CGRect) -> Path {
-        let k = rect.width / units
-        func s(_ p: CGPoint) -> CGPoint { CGPoint(x: rect.minX + p.x * k, y: rect.minY + p.y * k) }
-        var path = Path()
-        guard let first = points.first else { return path }
-        path.move(to: s(first))
-        for i in stride(from: 1, to: points.count - 1, by: 2) { path.addQuadCurve(to: s(points[i + 1]), control: s(points[i])) }
-        return path
-    }
-}
-
-/// Small arrowhead at the middle of a segment, along the flow.
-private struct FlowArrow: Shape {
-    let points: [CGPoint]
-    let units: CGFloat
-    func path(in rect: CGRect) -> Path {
-        let whole = SegmentShape(points: points, units: units).path(in: rect)
-        guard let a = whole.trimmedPath(from: 0, to: 0.45).currentPoint,
-              let b = whole.trimmedPath(from: 0, to: 0.6).currentPoint else { return Path() }
-        let angle = atan2(b.y - a.y, b.x - a.x), r = rect.width * 1.3 / units
-        func p(_ d: CGFloat, _ turn: CGFloat) -> CGPoint { CGPoint(x: b.x + d * cos(angle + turn), y: b.y + d * sin(angle + turn)) }
-        var path = Path()
-        path.move(to: p(r, 2.4)); path.addLine(to: p(r * 0.6, 0)); path.addLine(to: p(r, -2.4))
-        return path
-    }
-}
-
-struct WillisMap: View {
-    let window: TCCD.Window
-    let probeSide: TCCD.Side
-    @Binding var selected: TCCD.Site?
-
-    private func flow(_ s: WillisSegment) -> TCCD.Flow? {
-        s.vessel.flatMap { TCCD.expectedFlow($0, side: s.side, window: window, probeSide: probeSide) }
-    }
-
-    private var screen: DopplerScreen { DopplerScreen(window: window, probeSide: probeSide) }
-
-    var body: some View {
-        let screen = self.screen
-        let shown = WillisSegment.all.filter { screen.shows($0) }
-        return GeometryReader { geo in
-            let k = geo.size.width / screen.size.width
-            ZStack {
-                Color(white: 0.05)
-                beam(k)
-                head(k)
-                ForEach(shown.filter { flow($0) == nil }) { segment(screen.map($0), nil, k) }
-                ForEach(shown.filter { flow($0) != nil }) { segment(screen.map($0), flow($0), k) }
-                sideNames(k)
-            }
-        }
-        .aspectRatio(screen.size.width / screen.size.height, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: Bedside.corner))
-        .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(Color.secondary.opacity(0.4), lineWidth: 1))
-        .environment(\.colorScheme, .dark)               // like the ultrasound screen, also in the light appearance
-        .id("\(window.rawValue)-\(probeSide.rawValue)")   // the arteries jump to the new view instead of crossing the drawing
-        .transition(.opacity)
-        .animation(.snappy, value: selected)
-        .dynamicTypeSize(...DynamicTypeSize.large)       // the drawing does not grow with the text; the card below does
-    }
-
-    /// Skull, eyes and, in the temporal window, the midbrain.
-    private func head(_ k: CGFloat) -> some View {
-        let screen = self.screen
-        func scaled(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            let p = screen.map(CGPoint(x: x, y: y))
-            return CGPoint(x: p.x * k, y: p.y * k)
-        }
-        func ellipse(_ x: CGFloat, _ y: CGFloat, _ rx: CGFloat, _ ry: CGFloat) -> Path {
-            let c = scaled(x, y), turned = window == .temporal
-            let w = (turned ? ry : rx) * k, h = (turned ? rx : ry) * k
-            return Path(ellipseIn: CGRect(x: c.x - w, y: c.y - h, width: 2 * w, height: 2 * h))
-        }
-        return ZStack {
-            if !window.isOneSided { ellipse(50, 64, 46, 58).stroke(Color(white: 0.5), lineWidth: 2) }
-            if window != .submandibular {
-                ForEach(window == .orbital ? [probeSide == .right ? 30.0 : 70.0] : [30.0, 70.0], id: \.self) { x in
-                    ellipse(x, 14, 7.5, 7.5).stroke(Color(white: 0.5), lineWidth: 1.5)
-                }
-            }
-            if window == .temporal {
-                ForEach([44.0, 56.0], id: \.self) { x in ellipse(x, 88, 7, 8).fill(Color(white: 0.06)) }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func sideNames(_ k: CGFloat) -> some View {
-        ZStack {
-            if window == .temporal {
-                name(probeSide == .right ? "Right" : "Left", 90, 20, k)
-                name(probeSide == .right ? "Left" : "Right", 90, 82, k)
-                name("Front", 12, 5, k)
-                name("Back", 107, 5, k)
-            } else if window.isOneSided {
-                name(probeSide == .right ? "Right" : "Left", 12, 6, k)
-            } else {
-                name("Right", 10, 5, k)
-                name("Left", 90, 5, k)
-            }
-        }
-        .font(.caption.bold()).foregroundStyle(Color(white: 0.75))
-        .accessibilityHidden(true)
-    }
-    private func name(_ t: LocalizedStringKey, _ x: CGFloat, _ y: CGFloat, _ k: CGFloat) -> some View {
-        Text(t).fixedSize().position(x: x * k, y: y * k)
-    }
-
-    /// Probe position and the point it looks at, on the screen.
-    private var probe: (at: CGPoint, target: CGPoint) {
-        func side(_ dx: CGFloat, _ y: CGFloat) -> CGPoint { screen.map(CGPoint(x: probeSide == .right ? 50 - dx : 50 + dx, y: y)) }
-        func middle(_ y: CGFloat) -> CGPoint { screen.map(CGPoint(x: 50, y: y)) }
-        switch window {
-        case .temporal: return (side(47, 60), side(-46, 60))
-        case .orbital: return (side(21, 3), side(21, 92))
-        case .suboccipital: return (middle(124), middle(66))
-        case .submandibular: return (side(30, 110.5), side(30, 82))
-        }
-    }
-
-    /// The sector scanned by the probe.
-    private func beam(_ k: CGFloat) -> some View {
-        let (a, t) = probe
-        let angle = atan2(t.y - a.y, t.x - a.x), d = hypot(t.x - a.x, t.y - a.y)
-        let half: CGFloat
-        switch window {
-        case .temporal, .suboccipital: half = 0.72
-        case .orbital, .submandibular: half = 0.5
-        }
-        return ZStack {
-            Path { p in
-                p.move(to: CGPoint(x: a.x * k, y: a.y * k))
-                p.addArc(center: CGPoint(x: a.x * k, y: a.y * k), radius: d * k,
-                         startAngle: .radians(angle - half), endAngle: .radians(angle + half), clockwise: false)
-                p.closeSubpath()
-            }
-            .fill(Color(white: 0.18))
-            RoundedRectangle(cornerRadius: 1.5 * k).fill(Color.white)
-                .frame(width: 4 * k, height: 11 * k)
-                .rotationEffect(.radians(angle))
-                .position(x: a.x * k, y: a.y * k)
-        }
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder private func segment(_ s: WillisSegment, _ flow: TCCD.Flow?, _ k: CGFloat) -> some View {
-        let units = screen.size.width
-        let shape = SegmentShape(points: s.points, units: units)
-        let isSelected = selected != nil && selected == s.site
-        if let flow, let site = s.site {
-            ZStack {
-                if isSelected {
-                    shape.stroke(Color.yellow, style: StrokeStyle(lineWidth: 7.5 * k, lineCap: .round))
-                }
-                shape.stroke(style(flow, s), style: StrokeStyle(lineWidth: 4.4 * k, lineCap: .round))
-                FlowArrow(points: s.points, units: units).stroke(Color.white, style: StrokeStyle(lineWidth: 0.9 * k, lineCap: .round, lineJoin: .round))
-                label(s, k).foregroundStyle(Color.primary)
-            }
-            .contentShape(SegmentHitShape(points: s.points, units: units, width: 9))
-            .onTapGesture { selected = isSelected ? nil : site }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: [site.vessel.title, site.side?.title].compactMap { $0 }.joined(separator: ", ")))
-            .accessibilityValue(Text(verbatim: flow.title))
-            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-            .accessibilityAction { selected = isSelected ? nil : site }
-        } else {
-            ZStack {
-                shape.stroke(Color(white: 0.42), style: StrokeStyle(lineWidth: 1.8 * k, lineCap: .round))
-                if window == .temporal && (s.vessel == nil || s.vessel?.window == .temporal) { label(s, k).foregroundStyle(Color.secondary) }
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
-    }
-
-    private func label(_ s: WillisSegment, _ k: CGFloat) -> some View {
-        Text(LocalizedStringKey(s.label)).font(.system(size: (window == .temporal ? 3.9 : 3.5) * k, weight: .bold))
-            .fixedSize()
-            .position(x: s.labelAt.x * k, y: s.labelAt.y * k)
-    }
-
-    /// Bidirectional segments fade from the colour of their first part to that of the last.
-    private func style(_ flow: TCCD.Flow, _ s: WillisSegment) -> AnyShapeStyle {
-        guard flow == .both, let a = s.points.first, let b = s.points.last else { return AnyShapeStyle(flow.color) }
-        let h = screen.size.width, v = screen.size.height
-        let inverted = window == .temporal && s.side != probeSide
-        let colors: [Color] = inverted ? [.blue, .red] : [.red, .blue]
-        return AnyShapeStyle(LinearGradient(colors: colors, startPoint: UnitPoint(x: a.x / h, y: a.y / v),
-                                            endPoint: UnitPoint(x: b.x / h, y: b.y / v)))
-    }
-}
-
-/// Wider than the drawn line, so a finger can hit it.
-private struct SegmentHitShape: Shape {
-    let points: [CGPoint]
-    let units: CGFloat
-    let width: CGFloat
-    func path(in rect: CGRect) -> Path {
-        SegmentShape(points: points, units: units).path(in: rect)
-            .strokedPath(StrokeStyle(lineWidth: width * rect.width / units, lineCap: .round))
-    }
-}
+// MARK: - Waveforms
 
 /// Schematic Doppler traces, two beats, with the baseline.
 private struct WaveformIcon: Shape {
