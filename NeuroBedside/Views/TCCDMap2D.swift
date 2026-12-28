@@ -46,12 +46,12 @@ struct TCCDBlendSwitch: View {
                     let from = start ?? value
                     start = from
                     live = min(max(from + Double(g.translation.width / travel), 0), 1)
-                })
-            // A word shows its drawing, a point of the line its mixture.
-            .simultaneousGesture(SpatialTapGesture().onEnded { g in
-                let x = Double((g.location.x - Self.margin) / travel)
-                stop(at: g.location.y < 26 ? (x < 0.5 ? 0 : 1) : min(max((x * 4).rounded() / 4, 0), 1))
-            })
+                }
+                // Only if the finger did not slide: a word shows its drawing, a point of the line its mixture.
+                .exclusively(before: SpatialTapGesture().onEnded { g in
+                    let x = Double((g.location.x - Self.margin) / travel)
+                    stop(at: g.location.y < 26 ? (x < 0.5 ? 0 : 1) : min(max((x * 4).rounded() / 4, 0), 1))
+                }))
         }
         .frame(height: Self.height)
         // At the end of the drag, and also when the system interrupts it.
