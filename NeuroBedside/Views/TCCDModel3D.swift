@@ -93,19 +93,30 @@ struct TCCDMap3D: View {
     @State private var layers = TCCDLayers()
     @State private var model: TCCDModel?
     @State private var failed = false
+    /// The fingers have changed the view; each step of `resets` brings back the initial one.
+    @State private var moved = false
+    @State private var resets = 0
 
     var body: some View {
         ZStack {
             RadialGradient(colors: [Color(white: 0.16), Color(white: 0.03)], center: .center, startRadius: 0, endRadius: 280)
             if let model {
-                TCCDSceneView(model: model, window: window, probeSide: probeSide, selected: $selected, asScreen: $asScreen, layers: layers)
+                TCCDSceneView(model: model, window: window, probeSide: probeSide, selected: $selected, asScreen: $asScreen, moved: $moved, layers: layers, resets: resets)
             } else if failed {
                 Text("The 3D model could not be loaded.").font(.callout).foregroundStyle(.secondary).padding()
             } else {
                 ProgressView()
             }
         }
-        .overlay(alignment: .topTrailing) { layersMenu }
+        .overlay(alignment: .topTrailing) {
+            VStack(spacing: 8) {
+                layersMenu
+                if moved { resetButton }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .padding(8)
+            .animation(.snappy, value: moved)
+        }
         .aspectRatio(160 / 150, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: Bedside.corner))
         .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(Color.secondary.opacity(0.4), lineWidth: 1))
@@ -124,16 +135,22 @@ struct TCCDMap3D: View {
             Toggle("Brain", isOn: $layers.brain)
             Toggle("Small branches", isOn: $layers.branches)
             Toggle("Names", isOn: $layers.names)
-        } label: {
-            Image(systemName: "square.3.layers.3d").font(.body.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
-        }
+        } label: { icon("square.3.layers.3d") }
         .menuActionDismissBehavior(.disabled)
         .accessibilityLabel(Text("Layers"))
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .padding(8)
+    }
+
+    private var resetButton: some View {
+        Button { resets += 1 } label: { icon("arrow.counterclockwise") }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Initial view"))
+    }
+
+    private func icon(_ name: String) -> some View {
+        Image(systemName: name).font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: 44, height: 44)
+            .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -143,14 +160,17 @@ private struct TCCDSceneView: UIViewRepresentable {
     let probeSide: TCCD.Side
     @Binding var selected: TCCD.Site?
     @Binding var asScreen: Bool
+    @Binding var moved: Bool
     let layers: TCCDLayers
+    let resets: Int
 
     func makeUIView(context: Context) -> TCCDStage { TCCDStage(model: model) }
 
     func updateUIView(_ stage: TCCDStage, context: Context) {
         stage.onSelect = { selected = $0 }
         stage.onLeaveScreen = { asScreen = false }
-        stage.show(window: window, probeSide: probeSide, selected: selected, asScreen: asScreen, layers: layers)
+        stage.onMoved = { moved = $0 }
+        stage.show(window: window, probeSide: probeSide, selected: selected, asScreen: asScreen, layers: layers, resets: resets)
     }
 
     static func dismantleUIView(_ stage: TCCDStage, coordinator: ()) { stage.stop() }
@@ -162,6 +182,7 @@ private struct TCCDSceneView: UIViewRepresentable {
 final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     var onSelect: (TCCD.Site?) -> Void = { _ in }
     var onLeaveScreen: () -> Void = {}
+    var onMoved: (Bool) -> Void = { _ in }
 
     private struct Scan {
         /// Skin and target of the beam for the right side, and the direction on the right of the screen.
@@ -225,6 +246,10 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     private var layers = TCCDLayers()
     private var pose = Pose(), goal = Pose()
     private var moving = false, dirty = true, placed = false
+    /// The view was changed by the fingers, and how many times the initial one was asked for.
+    private var moved = false, resets = 0
+    private var laidOut = CGSize.zero
+    private let turn = UIPanGestureRecognizer()
     private var runs: [Run] = []
     private var tags: [Tag] = []
     /// Thin lines from the names to the arteries.
@@ -257,7 +282,8 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     override func layoutSubviews() {
         super.layoutSubviews()
         view.frame = bounds
-        if bounds.height > 0 && window3D != nil { aim(animated: placed); placed = true }
+        // Only a new size: any other layout pass would undo what the fingers did.
+        if bounds.height > 0 && window3D != nil && bounds.size != laidOut { laidOut = bounds.size; aim(animated: placed); placed = true }
         dirty = true
     }
 
@@ -284,10 +310,10 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
 
     // MARK: State from SwiftUI
 
-    func show(window w: TCCD.Window, probeSide side: TCCD.Side, selected site: TCCD.Site?, asScreen screen: Bool, layers l: TCCDLayers) {
+    func show(window w: TCCD.Window, probeSide side: TCCD.Side, selected site: TCCD.Site?, asScreen screen: Bool, layers l: TCCDLayers, resets n: Int) {
         let newScan = w != window3D || side != probeSide
-        let newView = newScan || screen != asScreen
-        window3D = w; probeSide = side; asScreen = screen
+        let newView = newScan || screen != asScreen || n != resets
+        window3D = w; probeSide = side; asScreen = screen; resets = n
         if newScan { paint(); drawProbe(); drawDots(); makeTags() }
         if newScan || site != selected { selected = site; drawHalo(); markTags() }
         if l != layers || newScan { layers = l; applyLayers() }
@@ -643,7 +669,7 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
     /// where A1 and the terminal ICA come first because they have the least room.
     private func placeTags() {
         let arteries = tags.map { $0.artery.compactMap(onScreen) }
-        var used = [CGRect(x: bounds.width - 60, y: 0, width: 60, height: 60)]        // button of the layers
+        var used = [CGRect(x: bounds.width - 60, y: 0, width: 60, height: moved ? 112 : 60)]        // layers and initial view
         let path = CGMutablePath()
         var lines: [(from: CGPoint, to: CGPoint)] = []
         func rank(_ t: Tag) -> Int {
@@ -761,6 +787,8 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         }
         if animated && !UIAccessibility.isReduceMotionEnabled { moving = true } else { pose = goal; moving = false }
         dirty = true
+        // Not at once: this runs while SwiftUI is updating.
+        if moved { moved = false; DispatchQueue.main.async { [weak self] in self?.onMoved(false) } }
     }
 
     private func tick(_ time: CFTimeInterval) {
@@ -788,14 +816,16 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
 
     // MARK: Fingers
 
+    /// One finger turns the model. Two fingers hold it: they move it, zoom it and tilt it at the same time.
     private func addGestures() {
-        let turn = UIPanGestureRecognizer(target: self, action: #selector(turned(_:)))
+        turn.addTarget(self, action: #selector(turned(_:)))
         turn.maximumNumberOfTouches = 1
         let slide = UIPanGestureRecognizer(target: self, action: #selector(slid(_:)))
         slide.minimumNumberOfTouches = 2; slide.maximumNumberOfTouches = 2
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
+        let tilt = UIRotationGestureRecognizer(target: self, action: #selector(tilted(_:)))
         let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
-        for g in [turn, slide, pinch, tap] { g.delegate = self; addGestureRecognizer(g) }
+        for g in [turn, slide, pinch, tilt, tap] { g.delegate = self; addGestureRecognizer(g) }
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
@@ -806,30 +836,60 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         g is UIPanGestureRecognizer && other is UIPanGestureRecognizer && other.view is UIScrollView
     }
 
+    /// The fingers take over from the animation. With the second finger down, the first one no longer turns the model.
+    private func hold(_ g: UIGestureRecognizer, twoFingers: Bool) -> Bool {
+        if twoFingers && g.state == .began && (turn.state == .began || turn.state == .changed) { turn.isEnabled = false; turn.isEnabled = true }
+        guard g.state == .began || g.state == .changed else { return false }
+        moving = false; dirty = true
+        if !moved { moved = true; onMoved(true) }
+        return true
+    }
+
+    /// From the centre of the view to a point of the screen, in mm on the plane through the centre of the model.
+    private func offset(_ at: CGPoint) -> SIMD3<Float> {
+        let mm = 2 * pose.distance * tan(Self.halfField) / Float(max(1, bounds.height))
+        return [Float(at.x - bounds.midX) * mm, Float(bounds.midY - at.y) * mm, 0]
+    }
+
+    /// Changes the pose, with the point of the model under the fingers still under them at the end.
+    private func change(from: CGPoint, to: CGPoint, _ edit: () -> Void) {
+        let held = pose.centre + pose.turn.inverse.act(offset(from))
+        edit()
+        let centre = held - pose.turn.inverse.act(offset(to))
+        // The model cannot be moved out of the picture.
+        let away = centre - goal.centre, far = simd_length(away), limit: Float = 110
+        pose.centre = far > limit ? goal.centre + away * (limit / far) : centre
+    }
+
     @objc private func turned(_ g: UIPanGestureRecognizer) {
+        guard hold(g, twoFingers: false) else { return }
         let t = g.translation(in: self)
         g.setTranslation(.zero, in: self)
-        moving = false
         let s: Float = 0.0075
         pose.turn = simd_normalize(simd_quatf(angle: Float(t.x) * s, axis: [0, 1, 0]) * simd_quatf(angle: Float(t.y) * s, axis: [1, 0, 0]) * pose.turn)
         if asScreen { asScreen = false; onLeaveScreen() }       // keeps the pose: only the cut goes away
-        dirty = true
     }
 
     @objc private func slid(_ g: UIPanGestureRecognizer) {
-        let t = g.translation(in: self)
+        guard hold(g, twoFingers: true) else { return }
+        let t = g.translation(in: self), at = g.location(in: self)
         g.setTranslation(.zero, in: self)
-        moving = false
-        let mm = 2 * pose.distance * tan(Self.halfField) / Float(max(1, bounds.height))
-        pose.centre += pose.turn.inverse.act([-Float(t.x) * mm, Float(t.y) * mm, 0])
-        dirty = true
+        change(from: CGPoint(x: at.x - t.x, y: at.y - t.y), to: at) {}
     }
 
     @objc private func pinched(_ g: UIPinchGestureRecognizer) {
-        moving = false
-        pose.distance = max(90, min(1400, pose.distance / Float(max(0.1, g.scale))))
+        guard hold(g, twoFingers: true), g.numberOfTouches == 2 else { return }
+        let at = g.location(in: self), scale = Float(max(0.1, g.scale))
         g.scale = 1
-        dirty = true
+        change(from: at, to: at) { pose.distance = max(90, min(1400, pose.distance / scale)) }
+    }
+
+    @objc private func tilted(_ g: UIRotationGestureRecognizer) {
+        // On the plane of the scan the orientation is the one of the screen.
+        guard !asScreen, hold(g, twoFingers: true), g.numberOfTouches == 2 else { return }
+        let at = g.location(in: self), angle = -Float(g.rotation)
+        g.rotation = 0
+        change(from: at, to: at) { pose.turn = simd_normalize(simd_quatf(angle: angle, axis: [0, 0, 1]) * pose.turn) }
     }
 
     @objc private func tapped(_ g: UITapGestureRecognizer) {

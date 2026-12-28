@@ -720,7 +720,7 @@
 "Free view" = "Vista libera";
 "As on screen" = "Come a schermo";
 "Simulated picture, not a real scan." = "Immagine simulata, non un esame reale.";
-"Drag to turn, pinch to zoom, tap an artery." = "Trascina per ruotare, allarga le dita per ingrandire, tocca un'arteria.";
+"One finger turns the model, two fingers move and zoom it. Tap an artery." = "Un dito ruota il modello, due dita lo spostano e lo ingrandiscono. Tocca un'arteria.";
 "The 3D model could not be loaded." = "Impossibile caricare il modello 3D.";
 "Layers" = "Strutture visibili";
 "Head" = "Testa";
@@ -741,3 +741,4 @@
 "First: %@" = "Prima misura: %@";
 "NPi goes from 0 to 5: check the value." = "L'NPi va da 0 a 5: controlla il valore.";
 "Anatomy %lld%%, ultrasound %lld%%" = "Anatomia %lld%%, ecografia %lld%%";
+"Initial view" = "Vista iniziale";

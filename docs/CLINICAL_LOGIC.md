@@ -346,3 +346,7 @@ Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83)
   Barra 2020 gave about 2.2 g as first dose to 24 patients. Not in the stroke guidelines.
 - **Limit for another dose**: 150 mg/dL (NCS/SCCM, AHA/ASA 2017); the 2018 AHA/ASA table says 200. The AHA/ASA 2026 table could not be read. **[NOT VERIFIED]**
 - **Tenecteplase**: fibrinogen depletion 38% after alteplase, 0% after tenecteplase (Theodorou 2025). "A normal value does not exclude the effect of the drug" is an **[INFERENCE]** from these data.
+
+### 3D view: two fingers (build 47, Dave 2026-12-28)
+- One finger turns the model. Two fingers hold it: they move, zoom and tilt it at the same time, around the point between them; tilting is off in "As on screen".
+- The model cannot be moved out of the picture. A button under the layers brings back the initial view after any change.

@@ -257,7 +257,7 @@ struct TCCDView: View {
             .frame(maxWidth: 440)
             .frame(maxWidth: .infinity)
             Label {
-                if map3D { Text("Drag to turn, pinch to zoom, tap an artery.") } else { Text(verbatim: mapCaption) }
+                if map3D { Text("One finger turns the model, two fingers move and zoom it. Tap an artery.") } else { Text(verbatim: mapCaption) }
             } icon: { Image(systemName: map3D ? "rotate.3d" : "rectangle.inset.filled.and.person.filled") }
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)       // keeps the legend on the first screen
