@@ -198,22 +198,66 @@ public enum Antithrombotics {
                          detail: tr("Only if emergency neurosurgery cannot be avoided. Very low certainty. Repeat only if bleeding continues.")),
                     desmopressin(w), noPlatelets]
         case .clopidogrel, .prasugrel:
-            return [Step(kind: .give, title: tr("Platelets: consider them"), amount: tr("1 apheresis unit"),
-                         detail: tr("Only if emergency neurosurgery cannot be avoided. Little data for this drug. Within 6 h of the last dose they work less, because the drug is still circulating.")),
+            return [Step(kind: .give, title: tr("Platelets: consider them"), amount: tr("1–2 apheresis units"),
+                         detail: tr("Only if emergency neurosurgery cannot be avoided. Little data: NCS/SCCM starts with 1 unit, other protocols give twice the aspirin dose. Within 6 h of the last dose they work less, because the drug is still circulating.")),
                     desmopressin(w), noPlatelets]
         case .ticagrelor:
-            return [Step(kind: .avoid, title: tr("Do not rely on platelets"), detail: tr("Ticagrelor still in the blood also blocks the transfused platelets.")),
-                    Step(kind: .note, title: tr("Time is the main treatment"), detail: tr("The effect wears off in 3–5 days. If surgery can wait, agree on the delay with the neurosurgeon.")),
-                    desmopressin(w)]
+            return ticagrelorSteps + [desmopressin(w)]
         case .gpInhibitor:
             return [Step(kind: .give, title: tr("Stop the infusion"), detail: tr("The effect wears off in 4–8 h, longer if renal function is reduced.")),
                     Step(kind: .avoid, title: tr("Platelets"), detail: tr("Not recommended for these drugs, even before surgery."))]
         case .thrombolytic:
-            return [Step(kind: .give, title: tr("Stop the infusion and give cryoprecipitate"), amount: tr("10 units")),
-                    Step(kind: .give, title: tr("Not available: tranexamic acid"),
+            return [Step(kind: .give, title: tr("Stop the infusion and give cryoprecipitate"), amount: tr("10 units"),
+                         detail: tr("IV over 10–30 min, without waiting for the fibrinogen result. For symptomatic haemorrhage within 24 h of the drug.")),
+                    Step(kind: .give, title: tr("No cryoprecipitate: fibrinogen concentrate"), amount: "2 g",
+                         detail: tr("Most European hospitals have no cryoprecipitate. 2 g is about the fibrinogen of 10 units. Little evidence: one series of 24 patients.")),
+                    Step(kind: .give, title: tr("Neither available quickly: tranexamic acid"),
                          amount: w.flatMap { adultWeights.contains($0) ? "\(text(10 * $0...15 * $0, step: 10)) mg" : nil }, detail: tr("10–15 mg/kg IV over 20 min.")),
-                    Step(kind: .check, title: tr("Fibrinogen"), detail: tr("Below 150 mg/dL: more cryoprecipitate."))]
+                    Step(kind: .check, title: tr("Fibrinogen"), detail: tr("Send it at once and repeat it 30–60 min after the dose. Below 150 mg/dL: another dose.")),
+                    Step(kind: .note, title: tr("Tenecteplase: fibrinogen is often normal"),
+                         detail: tr("In one study it fell in 4 patients in 10 after alteplase and in none of 35 after tenecteplase. A normal value does not exclude the effect of the drug."))]
         }
+    }
+
+    private static var ticagrelorSteps: [Step] {
+        [Step(kind: .avoid, title: tr("Do not rely on platelets"), detail: tr("Ticagrelor still in the blood also blocks the transfused platelets: no useful effect within 24 h of the last dose, partial later.")),
+         Step(kind: .note, title: tr("Time is the main treatment"), detail: tr("The effect wears off in 3–5 days. If surgery can wait, agree on the delay with the neurosurgeon."))]
+    }
+
+    // MARK: Dual antiplatelet therapy
+
+    private static let p2y12Inhibitors: [Drug] = [.clopidogrel, .prasugrel, .ticagrelor]
+
+    /// The steps for one drug, or for aspirin with a P2Y12 inhibitor together: platelets and desmopressin are given once, not once per drug.
+    public struct UrgentCard: Identifiable, Sendable {
+        public let drugs: [Drug]
+        public let steps: [Step]
+        public var id: String { drugs.map(\.rawValue).joined(separator: "+") }
+        public var isDual: Bool { drugs.count > 1 }
+        public var title: String { isDual ? tr("Dual antiplatelet therapy") : drugs.map(\.title).joined() }
+        public var subtitle: String? { isDual ? drugs.map(\.title).joined(separator: " + ") : nil }
+    }
+
+    public static func urgentCards(_ p: AntithromboticsPayload) -> [UrgentCard] {
+        let partners = p.shown.filter(p2y12Inhibitors.contains)
+        guard p.shown.contains(.aspirin), !partners.isEmpty else {
+            return p.shown.map { UrgentCard(drugs: [$0], steps: urgent($0, p)) }
+        }
+        return p.shown.filter { !partners.contains($0) }.map { d in
+            d == .aspirin ? UrgentCard(drugs: [d] + partners, steps: dualSteps(partners, p.weight)) : UrgentCard(drugs: [d], steps: urgent(d, p))
+        }
+    }
+
+    private static func dualSteps(_ partners: [Drug], _ weight: Double?) -> [Step] {
+        let platelets = partners.contains(.ticagrelor) ? ticagrelorSteps : [
+            Step(kind: .give, title: tr("Platelets: consider them"), amount: tr("2 apheresis units"),
+                 detail: tr("Only if emergency neurosurgery cannot be avoided. One dose for both drugs, twice the aspirin dose. The best dose is not known. Within 6 h of the last dose they work less."))]
+        return platelets + [
+            desmopressin(weight),
+            Step(kind: .avoid, title: tr("No surgery: no platelets"),
+                 detail: tr("In spontaneous haemorrhage they worsened the outcome (PATCH, mostly on aspirin alone). In head injury there is no recommendation for or against.")),
+            Step(kind: .note, title: tr("Recent stent: high risk of thrombosis"),
+                 detail: tr("Decide with the cardiologist or the interventional radiologist when to restart, and with which drug."))]
     }
 
     private static var charcoal: Step {
@@ -343,7 +387,7 @@ public enum AntithromboticReferences {
         citation: "Vallejo MC, Kennedy LS, Dengler B, et al. Treatment of antithrombotic-associated intracranial hemorrhage in adults: a focused guideline update from the Neurocritical Care Society and the Society of Critical Care Medicine. Neurocrit Care. 2026;45(3):887-911.",
         doi: "10.1007/s12028-026-02601-4",
         status: .verified,
-        note: "Read: PCC rather than andexanet; platelets before surgery on aspirin (very low certainty), not without surgery; no recommendation on desmopressin.")
+        note: "Read: open question on the platelet dose for each drug and for dual therapy; PCC rather than andexanet; platelets before surgery on aspirin (very low certainty), not without surgery; no recommendation on desmopressin.")
     public static let frontera2016 = Reference(
         id: "frontera2016",
         citation: "Frontera JA, Lewin JJ, Rabinstein AA, et al. Guideline for reversal of antithrombotics in intracranial hemorrhage. Neurocritical Care Society and Society of Critical Care Medicine. Neurocrit Care. 2016;24(1):6-46.",
@@ -411,7 +455,7 @@ public enum AntithromboticReferences {
         citation: "Rossaint R, Afshari A, Bouillon B, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. Crit Care. 2023;27(1):80.",
         doi: "10.1186/s13054-023-04327-7",
         status: .verified,
-        note: "Recommendations 33–36 read: PCC with vitamin K 5–10 mg; andexanet or PCC 25–50 U/kg; idarucizumab 5 g; no routine platelets on antiplatelets; platelet count above 100 in head injury.")
+        note: "Read: 3–4 g of fibrinogen concentrate = 15–20 units of cryoprecipitate, which most European countries do not have. Recommendations 33–36 read: PCC with vitamin K 5–10 mg; andexanet or PCC 25–50 U/kg; idarucizumab 5 g; no routine platelets on antiplatelets; platelet count above 100 in head injury.")
     public static let iaccarino2024 = Reference(
         id: "iaccarino2024",
         citation: "Iaccarino C, Carretta A, Demetriades AK, et al. Management of antithrombotic drugs in patients with isolated traumatic brain injury: an intersociety consensus document. Neurocrit Care. 2024;40(1):314-327.",
@@ -442,6 +486,41 @@ public enum AntithromboticReferences {
         doi: "10.23736/S0375-9393.26.19833-2",
         status: .verified,
         note: "Abstract read: 19 hospitals, marked variability; LMWH after intracranial surgery mostly started on day 2–4.")
-    public static let all = [nicuCoagulation2025, iaquaniello2026, iaquanielloSurvey2026, rossaint2023, iaccarino2024, greenberg2022, frontera2016, vallejo2026,
+    public static let godier2019 = Reference(
+        id: "godier2019",
+        citation: "Godier A, Garrigue D, Lasne D, et al. Management of antiplatelet therapy for non-elective invasive procedures or bleeding complications: proposals from the French Working Group on Perioperative Haemostasis (GIHP), in collaboration with SFAR. Anaesth Crit Care Pain Med. 2019;38(3):289-302.",
+        doi: "10.1016/j.accpm.2018.10.004",
+        status: .verified,
+        note: "Proposals read on sfar.org: neutralise before urgent intracranial surgery; platelets 0.5–0.7 × 10¹¹ per 10 kg for aspirin, at least double for clopidogrel and prasugrel; none within 24 h of ticagrelor. It does not propose desmopressin.")
+    public static let ahaICHReversal = Reference(
+        id: "ahaICHReversal",
+        citation: "American Heart Association. Intracranial hemorrhage: reversal of anticoagulant, antiplatelet and thrombolytic agents. Hemorrhagic stroke toolkit (file dated May 2021).",
+        status: .partiallyVerified,
+        note: "Unsigned summary sheet, read online: 2 units of platelets for clopidogrel, prasugrel or dual therapy; fibrinogen repeated 30 min after cryoprecipitate, more below 150 mg/dL.")
+    public static let powers2018 = Reference(
+        id: "powers2018",
+        citation: "Powers WJ, Rabinstein AA, Ackerson T, et al. 2018 guidelines for the early management of patients with acute ischemic stroke. AHA/ASA. Stroke. 2018;49(3):e46-e110.",
+        doi: "10.1161/STR.0000000000000158",
+        status: .partiallyVerified,
+        note: "Table 8 read: cryoprecipitate 10 units over 10–30 min, again below 200 mg/dL; tranexamic acid 1000 mg over 10 min. The app keeps the 150 mg/dL limit of NCS/SCCM.")
+    public static let charbonnier2021 = Reference(
+        id: "charbonnier2021",
+        citation: "Charbonnier G, Bonnet L, Biondi A, Moulin T. Intracranial bleeding after reperfusion therapy in acute ischemic stroke. Front Neurol. 2021;11:629920.",
+        doi: "10.3389/fneur.2020.629920",
+        status: .verified,
+        note: "Table 4 read, adapted from the AHA/ASA statement of 2017 (Yaghi): cryoprecipitate 10 units without waiting for the fibrinogen, target 150 mg/dL or more.")
+    public static let barra2020 = Reference(
+        id: "barra2020",
+        citation: "Barra ME, Feske SK, Sylvester KW, et al. Fibrinogen concentrate for the treatment of thrombolysis-associated hemorrhage in adult ischemic stroke patients. Clin Appl Thromb Hemost. 2020;26:1076029620951867.",
+        doi: "10.1177/1076029620951867",
+        status: .verified,
+        note: "Full text read: 24 patients, first dose of about 2 g without waiting for the fibrinogen, level repeated after 1 h; 3 thromboembolic events.")
+    public static let theodorou2025 = Reference(
+        id: "theodorou2025",
+        citation: "Theodorou A, Psychogios K, Kargiotis O, et al. Fibrinogen time course in acute ischemic stroke patients treated with intravenous thrombolysis with alteplase or tenecteplase. Eur Stroke J. 2025;10(4):1364-1372.",
+        doi: "10.1177/23969873251345387",
+        status: .verified,
+        note: "Abstract read: fibrinogen depletion at 2 h in 38% of 81 patients after alteplase and in none of 35 after tenecteplase.")
+    public static let all = [nicuCoagulation2025, iaquaniello2026, iaquanielloSurvey2026, rossaint2023, iaccarino2024, godier2019, ahaICHReversal, powers2018, charbonnier2021, barra2020, theodorou2025, greenberg2022, frontera2016, vallejo2026,
                              kuramatsu2015, pollack2017, connolly2024, ondexxya, baharoglu2016, ahaReversal2019, douketis2022, vivas2026, garwood2011, farkas]
 }

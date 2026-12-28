@@ -70,7 +70,7 @@ public enum Seizure {
     }
 
     public enum DrugID: String, Codable, CaseIterable, Sendable {
-        case midazolamIM, lorazepam, diazepam, midazolamMucosal, diazepamRectal
+        case midazolamIM, midazolamIV, lorazepam, diazepam, midazolamMucosal, diazepamRectal
         case levetiracetam, valproate, phenytoin, fosphenytoin, lacosamide, brivaracetam, phenobarbital
         case propofol, midazolam, ketamine, thiopental
     }
@@ -152,6 +152,8 @@ public enum Seizure {
         // 5–20 min
         Drug(id: .midazolamIM, phase: .first, name: "Midazolam", route: "IM", dose: .fixed(10...10),
              rate: tr("Single dose. First choice without venous access."), cautions: [sedation]),
+        Drug(id: .midazolamIV, phase: .first, name: "Midazolam", route: tr("IV"), dose: .perKg(0.2...0.2, max: 10),
+             rate: tr("Can be repeated once after 5 min."), maxDoses: 2, cautions: [sedation]),
         Drug(id: .lorazepam, phase: .first, name: "Lorazepam", route: tr("IV"), dose: .perKg(0.1...0.1, max: 4),
              rate: tr("Can be repeated once."), maxDoses: 2, cautions: [sedation]),
         Drug(id: .diazepam, phase: .first, name: "Diazepam", route: tr("IV"), dose: .perKg(0.15...0.2, max: 10),
@@ -217,7 +219,7 @@ public enum Seizure {
             tr("The doses are for adults of 40 kg or more. Check the local protocol."),
             tr("In Italy several of these drugs are used off label for status epilepticus.")
         ],
-        referenceIDs: ["aes2016", "lice2020", "rossetti2024", "kapur2019", "mullhi2025", "trinka2015", "silbergleit2012", "delorenzo1998"])
+        referenceIDs: ["aes2016", "lice2020", "rossetti2024", "kapur2019", "mullhi2025", "trinka2015", "silbergleit2012", "delorenzo1998", "dgn2022"])
 }
 
 public struct SeizurePayload: Codable, Sendable, Equatable {
@@ -261,7 +263,10 @@ public struct SeizurePayload: Codable, Sendable, Equatable {
         parts += given.sorted { $0.at < $1.at }.map { g in
             // Time of day and minutes from the start of the seizure.
             let after = startedAt.map { Int((g.at.timeIntervalSince($0) / 60).rounded(.down)) }.flatMap { $0 >= 0 ? " (+\($0) min)" : nil } ?? ""
-            return "\(Seizure.drug(g.drug)?.name ?? g.drug.rawValue) \(g.amount) \(g.at.formatted(date: .omitted, time: .shortened))\(after)"
+            // With the route: midazolam and diazepam can be given in more than one way.
+            let drug = Seizure.drug(g.drug)
+            let name = [drug?.name ?? g.drug.rawValue, drug?.route].compactMap { $0 }.joined(separator: " ")
+            return "\(name) \(g.amount) \(g.at.formatted(date: .omitted, time: .shortened))\(after)"
         }
         return parts.joined(separator: " · ")
     }
@@ -610,6 +615,8 @@ public enum EpilepsyReferences {
                   doi: "10.1007/s00134-023-07263-w", status: .partiallyVerified, note: "Flowchart read as reproduced in the NICU 2025 notes: brivaracetam, phenytoin, anaesthetics. Its clonazepam dose looks like a misprint and is not used."),
         Reference(id: "delorenzo1998", citation: "DeLorenzo RJ, Waterhouse EJ, Towne AR, et al. Persistent nonconvulsive status epilepticus after the control of convulsive status epilepticus. Epilepsia. 1998;39(8):833-840.",
                   doi: "10.1111/j.1528-1157.1998.tb01177.x", status: .verified, note: "Abstract read: EEG needed after the convulsions stop."),
+        Reference(id: "dgn2022", citation: "Rosenow F, Weber J, for the DGN and ÖGN. S2k guidelines: status epilepticus in adulthood [German]. Nervenarzt. 2021;92(10):1002-1030. AWMF 030-079, version 2022.",
+                  doi: "10.1007/s00115-020-01036-2", status: .verified, note: "Read on awmf.org: IV midazolam 0.2 mg/kg, max 10 mg per bolus, repeated once after about 5 min; same doses as the app for lorazepam and diazepam."),
         Reference(id: "trinka2015", citation: "Trinka E, Cock H, Hesdorffer D, et al. A definition and classification of status epilepticus. Report of the ILAE Task Force. Epilepsia. 2015;56(10):1515-1523.",
                   doi: "10.1111/epi.13121", status: .verified, note: "Abstract read: 5 and 30 minutes for convulsive status."),
         Reference(id: "silbergleit2012", citation: "Silbergleit R, Durkalski V, Lowenstein D, et al. Intramuscular versus intravenous therapy for prehospital status epilepticus (RAMPART). N Engl J Med. 2012;366(7):591-600.",

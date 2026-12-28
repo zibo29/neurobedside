@@ -1,9 +1,8 @@
 import Foundation
 
-// MARK: - Optic nerve sheath and screening for high ICP
+// MARK: - Optic nerve sheath
 
-/// Optic nerve sheath diameter (ONSD), and its combination with nICP and pulsatility.
-/// Both are indirect signs: they raise or lower the suspicion of high ICP and guide the next step (CT, invasive monitoring).
+/// Optic nerve sheath diameter (ONSD): an indirect sign of high ICP, read together with the others in HighICP.swift.
 extension TCCD {
     /// Above this value the sheath is enlarged (B-ICONIC, statement 28).
     public static let sheathCutoff = 6.0
@@ -35,43 +34,6 @@ extension TCCD {
         return mm < sheathGrey ? .normal : .borderline
     }
 
-    /// The three bedside signs combined at the end of the optic nerve page.
-    public enum ICPSign: String, CaseIterable, Sendable, Identifiable {
-        case sheath, nicp, pulsatility
-        public var id: String { rawValue }
-        public var title: String {
-            switch self {
-            case .sheath: return tr("Optic nerve")
-            case .nicp: return tr("nICP")
-            case .pulsatility: return tr("Pulsatility")
-            }
-        }
-    }
-    public enum SignState: Int, Sendable, Comparable {
-        case negative, borderline, abnormal
-        public static func < (a: SignState, b: SignState) -> Bool { a.rawValue < b.rawValue }
-    }
-
-    public enum ICPScreen: Sendable {
-        case incomplete, unlikely, uncertain, suspected
-        public var title: String {
-            switch self {
-            case .incomplete: return tr("Measure at least two signs")
-            case .unlikely: return tr("High ICP unlikely")
-            case .uncertain: return tr("Uncertain: high ICP not excluded")
-            case .suspected: return tr("High ICP suspected")
-            }
-        }
-        public var nextStep: String {
-            switch self {
-            case .incomplete: return tr("One sign alone is not enough, in either direction.")
-            case .unlikely: return tr("Repeat every 2–4 h if GCS is below 9, every 4–6 h if it is 9–12. If the examination worsens, do a CT anyway.")
-            case .uncertain: return tr("Add another sign or repeat soon. CT if doubt remains or the examination worsens.")
-            case .suspected: return tr("Urgent CT if there is no recent one, and consider invasive ICP monitoring.")
-            }
-        }
-    }
-
     public static let opticNerveGuide = HelpGuide(
         howToElicit: [
             tr("Patient supine, eyes closed, gaze straight ahead. Plenty of gel, no pressure on the eye: rest the hand on the forehead or cheek."),
@@ -93,7 +55,6 @@ extension TCCD {
             tr("After subarachnoid haemorrhage the sheath can stay enlarged after ICP has fallen."),
             tr("Shadows from the lens or the retina and the central retinal artery can look like the edge of the sheath: change the angle slightly, and check with a brief colour Doppler."),
             tr("At 5.9 mm sensitivity and specificity are about 83%: about one patient in six is misclassified."),
-            tr("The overall result needs two abnormal signs among optic nerve, nICP and pulsatility. nICP and pulsatility come from the same Doppler trace, so the optic nerve adds more information. B-ICONIC also uses pupillometry (NPi below 3) and was written for head injury."),
             tr("Adult values only. In children the upper limit is about 4.5 mm, 4.0 mm under one year.")
         ],
         referenceIDs: ["robba2025", "hirzallah2024", "robba2018", "robba2026", "melo2025", "aspide2020", "pansell2023", "sonic2025"])
@@ -153,39 +114,4 @@ extension TCCDPayload {
     }
     /// The worse eye counts.
     public var worstSheath: TCCD.SheathFinding? { TCCD.Side.allCases.compactMap { sheath($0) }.max() }
-
-    /// nil = not measured or not usable.
-    public func state(_ sign: TCCD.ICPSign) -> TCCD.SignState? {
-        switch sign {
-        case .sheath:
-            guard sheathNotUsable != true, let w = worstSheath else { return nil }
-            return w.isAbnormal ? .abnormal : w == .borderline ? .borderline : .negative
-        case .nicp:
-            guard let p = worstPressure else { return nil }
-            switch p.suspicion {
-            case .unlikely: return .negative
-            case .borderline: return .borderline
-            case .suspected: return .abnormal
-            }
-        case .pulsatility:
-            return TCCD.Side.allCases.compactMap { side -> TCCD.SignState? in
-                let m = self[.init(.mca, side)]
-                guard !m.isInconsistent, !m.isImplausible, let pi = m.pulsatilityIndex, let edv = m.edv else { return nil }
-                switch TCCD.piFinding(pi, edv: edv) {
-                case .low, .normal: return .negative       // low resistance is not a sign of high ICP
-                case .raised: return .borderline
-                case .lowFlow: return .abnormal
-                }
-            }.max()
-        }
-    }
-
-    /// Two abnormal signs raise the suspicion (B-ICONIC, statements 4 and 22); two or more signs, all negative, lower it.
-    /// A significant midline shift is never compatible with "unlikely".
-    public var icpScreen: TCCD.ICPScreen {
-        let states = TCCD.ICPSign.allCases.compactMap { state($0) }
-        if states.filter({ $0 == .abnormal }).count >= 2 { return .suspected }
-        if (midlineShift ?? 0) >= TCCD.significantShift || states.contains(where: { $0 != .negative }) { return .uncertain }
-        return states.count >= 2 ? .unlikely : .incomplete
-    }
 }

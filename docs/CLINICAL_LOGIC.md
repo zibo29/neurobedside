@@ -215,8 +215,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - **nICP**: MAP − (MAP × EDV / mean + 14) (Czosnyka 1998). < 20 unlikely, 20–22 borderline, > 22 suspected (B-ICONIC 2025, TBI only). PI > 1.2 raised; > 1.3 with
   EDV < 20 cm/s low flow. Each side is shown separately; the PI formula for ICP (10.93 × PI − 1.28) is not used because of its wide error.
 - **Midline shift**: half the difference of the two distances; ≥ 5 mm significant.
-- **Circulatory arrest**: oscillating flow, systolic spikes, or no signal with a proven window, in both MCAs and one posterior vessel, repeated after 30 min.
-  Any forward flow = pattern not met. The screen states only that the pattern is compatible; it does not feed the brain death checklist.
+- **Circulatory arrest**: page removed in build 46 (Dave), replaced by "High ICP". The Doppler criteria stay in the "i" of the flow study on the brain death page.
 - Build 16: a typed mean is used for the ratios even if older PSV/EDV do not match it (PI and nICP then need matching values). Values outside a plausible
   range are flagged and not judged (velocity > 500 cm/s, systolic 40–300, diastolic 20–200, MAP 20–250 mmHg: app limits for typing errors, not clinical).
   Midline shift also shows the direction: away from the side with the longer distance. The section "Pathologies" is named by disease; Stroke opens a submenu.
@@ -231,9 +230,9 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
   5–6 mm borderline are an **app choice, confirmed by Dave on 2026-12-26**: B-ICONIC gives no separate rule-out value; published cut-offs are 4.8–6 mm and the SoNIC 2025 slides use < 5 mm as
   the lowest band. The worse eye counts. Values outside 2–10 mm are treated as typing errors. Not used with skull-base fracture or eye injury (statement 11).
   Measured 3 mm behind the retina, internal diameter, 90° to the nerve (Hirzallah 2024, as reproduced on the slides).
-- **Combined result**: signs = optic nerve, nICP, pulsatility (PI > 1.3 with EDV < 20 cm/s). Two abnormal = suspected (statements 4 and 22). One abnormal, any
+- **Combined result**: signs = optic nerve, nICP, pulsatility (PI > 1.3 with EDV < 20 cm/s) and, from build 46, NPi. Two abnormal = suspected (statements 4 and 22). One abnormal, any
   borderline value or a midline shift ≥ 5 mm = uncertain. At least two signs, all negative = unlikely. One negative sign alone = incomplete. "Uncertain",
-  "unlikely" and the wording of the next steps are app choices built on B-ICONIC, which covers TBI only. Repeat intervals: statements 25–26. NPi is not entered in the app.
+  "unlikely" and the wording of the next steps are app choices built on B-ICONIC, which covers TBI only. Repeat intervals: statements 25–26.
 - **Machine settings**: probe 2–3 MHz (Del Sette; Bartels 1.6–3.5), image depth 14–16 cm temporal and 10–12 cm suboccipital, colour scale 30 up to 60 cm/s (Bartels).
   Image depth 7–8 cm for the orbital and submandibular windows is **derived** from the vessel depths, not from a source. Wall filter about 100 Hz comes from one example
   screen in the Gritti slides. Gate 5–10 mm (Show Me The POCUS); Bartels asks for 10–15 mm, the Gritti example shows 2 mm. Angle correction off because the normal
@@ -315,3 +314,35 @@ Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83)
 - Dave (2026-12-28): 2D/3D selector; in 2D, ultrasound and anatomy views. Vessel colours unchanged.
 - Drawings and 3D view come from BodyParts3D: source, changes and limits in docs/TCCD_MODEL.md.
 - The orientation is the one of build 38. M2 now runs backward along the insula; the ophthalmic artery crosses above the optic nerve.
+
+## Build 46 (Dave, 2026-12-28)
+### High ICP page and NPi
+- The page "High ICP" is the last one of TCCD. It holds the combined result, with the value of each sign, and the NPi of each eye.
+- **NPi limits** (B-ICONIC statement 27): < 3 abnormal, only together with another tool; ≥ 4 normal. 3–3.9 borderline: between the two limits, **app choice**.
+  Fall ≥ 1 from the first saved exam of the same eye = abnormal (statement 31). 0 = pupil fixed to light (Citerio 2026). The worse eye counts. Values outside 0–5 are typing errors.
+- NPi counts as one of the signs, so it never decides alone: one abnormal NPi = uncertain, one normal NPi = incomplete.
+- **Sources disagree**: in the ORANGE secondary analysis (Petrosino 2025, 318 patients) NPi and ICP were not associated; Pansell 2022 (65 patients) found a negative predictive
+  value of 96.7% and a positive one of 13.4%; Citerio and Taccone 2026 say that NPi is not a surrogate of ICP. The app follows B-ICONIC and states this in the "i".
+- "CT if it stays abnormal, falls further or concerns one eye only": from Citerio 2026 (confirm first, then escalate).
+- Exams saved up to build 45 still open: the data of the removed page are ignored, the text in the History is unchanged.
+
+### 2D map: from anatomy to ultrasound
+- A sliding switch replaces the two-way selector: it follows the finger and stops at 0, 25, 50, 75 and 100%. The two pictures come from the same model and have the same size, so they overlie exactly.
+- The names of the grey arteries fade with the anatomy; depth scale and colour bar appear with the ultrasound.
+
+### IV midazolam
+- First step, next to IM midazolam: 0.2 mg/kg, max 10 mg, repeated once after about 5 min (DGN/ÖGN S2k 2022). NICU 2025 vol. 2 p. 46 lists it as first line with lorazepam, without a dose.
+  AES 2016 does not include it. No injection speed is stated by the source, so the app gives none. The History now shows the route of each drug.
+
+### Dual antiplatelet therapy and reversal after thrombolysis
+- **Before**: with two antiplatelets the steps were listed twice, as if platelets and desmopressin had to be given for each drug. Now aspirin with clopidogrel, prasugrel or ticagrelor gives one card.
+- **Platelet dose**: 2 units for dual therapy (AHA toolkit sheet). PATCH gave two concentrates to patients on ADP inhibitors and one to the others (read in NCS/SCCM 2026); GIHP 2019 proposes for clopidogrel
+  and prasugrel at least twice the aspirin dose. NCS/SCCM starts with 1 unit and lists the dose for dual therapy among the open questions. Clopidogrel or prasugrel alone: 1–2 units.
+- **Ticagrelor**: no useful effect of platelets within 24 h, partial later (GIHP 2019).
+- **Desmopressin** 0.3 µg/kg (NICU 2025) unchanged. NCS/SCCM 2016: 0.4 µg/kg; 2026: no recommendation; GIHP does not propose it.
+- **Head injury**: no recommendation for or against platelets (NCS/SCCM 2026).
+- **Cryoprecipitate**: 10 units (NCS/SCCM 2016, kept in 2026) was already right. Added: over 10–30 min (Powers 2018), without waiting for the fibrinogen (AHA/ASA 2017 in Charbonnier 2021).
+- **Fibrinogen concentrate 2 g** where there is no cryoprecipitate, as in most European countries (Rossaint 2023). 3–4 g = 15–20 units (Rossaint), so 10 units are about 2 g **[INFERENCE]**;
+  Barra 2020 gave about 2.2 g as first dose to 24 patients. Not in the stroke guidelines.
+- **Limit for another dose**: 150 mg/dL (NCS/SCCM, AHA/ASA 2017); the 2018 AHA/ASA table says 200. The AHA/ASA 2026 table could not be read. **[NOT VERIFIED]**
+- **Tenecteplase**: fibrinogen depletion 38% after alteplase, 0% after tenecteplase (Theodorou 2025). "A normal value does not exclude the effect of the drug" is an **[INFERENCE]** from these data.

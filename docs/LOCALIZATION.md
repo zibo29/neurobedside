@@ -47,3 +47,4 @@ word-for-word with its validated Italian version (and permission obtained where 
 - 0.1.2 build 31: epilepsy (seizure, 2HELPS2B, continuous EEG): working translation, clinician review needed. EEG acronyms (LPD, BIPD, LRDA, GRDA, BIRDs) kept in English.
 - 0.1.2 build 37: surgery (antithrombotics), ESUS/RoPE, low pressure in stroke: working translation, clinician review needed. PCC = CCP, LMWH = EBPM, PFO = FOP.
 - 0.1.2 build 41: TCCD map selectors and 3D view: working translation, clinician review needed.
+- 0.1.2 build 46: High ICP page, NPi, dual antiplatelet therapy, fibrinogen after thrombolysis: working translation, clinician review needed.

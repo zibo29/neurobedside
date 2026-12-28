@@ -1064,19 +1064,41 @@ final class TCCDTests: XCTestCase {
         XCTAssertEqual(p.worstPressure?.suspicion, .suspected)
     }
 
-    func testArrest() {
+    func testNPi() {
+        XCTAssertEqual(TCCD.npi(0), .absent)
+        XCTAssertEqual(TCCD.npi(2.9), .low)
+        XCTAssertEqual(TCCD.npi(3), .borderline)
+        XCTAssertEqual(TCCD.npi(3.9), .borderline)
+        XCTAssertEqual(TCCD.npi(4), .normal)
+        XCTAssertEqual(TCCD.npi(3.7, baseline: 4.7), .fallen)
+        XCTAssertEqual(TCCD.npi(4.2, baseline: 4.7), .normal)
+        XCTAssertEqual(TCCD.npi(2.5, baseline: 4.7), .low)
+        XCTAssertNil(TCCD.npi(43))                                           // typing error
         var p = TCCDPayload()
-        XCTAssertEqual(p.arrestVerdict, .incomplete)
-        p.arrest = ["mcaRight": .oscillating, "mcaLeft": .spikes]
-        XCTAssertEqual(p.arrestVerdict, .incomplete)
-        p.arrest["basilar"] = .noSignal
-        XCTAssertEqual(p.arrestVerdict, .windowNotProven)
-        p.windowProven = true
-        XCTAssertEqual(p.arrestVerdict, .repeatNeeded)
-        p.repeatedAfter30Min = true
-        XCTAssertEqual(p.arrestVerdict, .compatible)
-        p.arrest["mcaLeft"] = .forward
-        XCTAssertEqual(p.arrestVerdict, .flowPresent)
+        p.npiRight = 4.5
+        XCTAssertFalse(p.isEmpty)
+        XCTAssertEqual(p.icpScreen, .incomplete)                             // never decides alone, in either direction
+        p.npiLeft = 1.8
+        XCTAssertEqual(p.worstNPi, .low)
+        XCTAssertEqual(p.valueText(.pupils), 1.8.formatted(.number.precision(.fractionLength(1))))
+        XCTAssertEqual(p.icpScreen, .uncertain)
+        p.sheathRight = 6.4
+        XCTAssertEqual(p.icpScreen, .suspected)
+        p.npiLeft = 4.6; p.sheathRight = 4.5
+        XCTAssertEqual(p.icpScreen, .unlikely)
+        XCTAssertEqual(p.measuredICPSigns, 2)
+        p.sheathNotUsable = true
+        XCTAssertNil(p.valueText(.sheath))
+        XCTAssertEqual(p.measuredICPSigns, 1)
+    }
+
+    /// Exams saved up to build 45 also hold the circulatory arrest page, which was removed.
+    func testOldExamStillOpens() throws {
+        let old = #"{"measurements":{},"map":90,"arrest":{"mcaRight":"oscillating"},"windowProven":true,"sheathRight":5.4,"notes":"x"}"#
+        let p = try JSONDecoder().decode(TCCDPayload.self, from: Data(old.utf8))
+        XCTAssertEqual(p.sheathRight, 5.4)
+        XCTAssertEqual(p.notes, "x")
+        XCTAssertNil(p.npiRight)
     }
 
     func testStorageAndReferences() throws {
@@ -1088,7 +1110,7 @@ final class TCCDTests: XCTestCase {
         XCTAssertEqual(back, p)
         p[.init(.mca, .left)].psv = nil
         XCTAssertTrue(p.isEmpty)
-        for g in [TCCD.mapGuide, TCCD.vasospasmGuide, TCCD.pressureGuide, TCCD.arrestGuide, TCCD.opticNerveGuide] {
+        for g in [TCCD.mapGuide, TCCD.vasospasmGuide, TCCD.pressureGuide, TCCD.opticNerveGuide, TCCD.highICPGuide] {
             for id in g.referenceIDs { XCTAssertNotNil(Bibliography.reference(id), id) }
         }
     }
@@ -1106,6 +1128,8 @@ final class EpilepsyTests: XCTestCase {
         XCTAssertEqual(drug(.lorazepam).amount(weight: 40), 4...4)
         XCTAssertEqual(drug(.lorazepam).amount(weight: 100), 4...4)
         XCTAssertEqual(drug(.diazepam).amount(weight: 100), 10...10)
+        XCTAssertEqual(drug(.midazolamIV).amount(weight: 40), 8...8)
+        XCTAssertEqual(drug(.midazolamIV).amount(weight: 70), 10...10)             // maximum dose
         XCTAssertEqual(drug(.midazolamIM).amount(weight: nil), 10...10)            // fixed dose, no weight needed
         XCTAssertNil(drug(.levetiracetam).amount(weight: nil))
         XCTAssertNil(drug(.levetiracetam).amount(weight: 39))                      // adults only
@@ -1292,7 +1316,7 @@ final class AntithromboticsTests: XCTestCase {
         p.weight = 70
         XCTAssertEqual(A.urgent(.aspirin, p)[1].amount, "21 µg")
         XCTAssertTrue(A.urgent(.fondaparinux, p)[0].amount?.hasPrefix("1400 ") == true)
-        XCTAssertEqual(A.urgent(.thrombolytic, p)[1].amount, "700–1050 mg")
+        XCTAssertEqual(A.urgent(.thrombolytic, p)[2].amount, "700–1050 mg")
         p.weight = 20
         XCTAssertNil(A.urgent(.xaInhibitor, p)[0].amount)
     }
@@ -1307,6 +1331,26 @@ final class AntithromboticsTests: XCTestCase {
         XCTAssertNil(A.urgent(.lmwh, p)[0].amount)                            // dose and time missing
         p.lmwhUnits = 6000; p.lmwhTime = .from8to12
         XCTAssertEqual(A.urgent(.lmwh, p)[0].amount, "30 mg")
+    }
+    /// Platelets and desmopressin are given once for both drugs.
+    func testDualAntiplatelets() {
+        var p = AntithromboticsPayload()
+        p.weight = 70
+        p.toggle(.aspirin); p.toggle(.vka)
+        XCTAssertEqual(A.urgentCards(p).map(\.drugs), [[.vka], [.aspirin]])
+        p.toggle(.clopidogrel)
+        var cards = A.urgentCards(p)
+        XCTAssertEqual(cards.map(\.drugs), [[.vka], [.aspirin, .clopidogrel]])
+        XCTAssertTrue(cards[1].isDual)
+        XCTAssertEqual(cards[1].steps.filter { $0.amount == "21 µg" }.count, 1)
+        XCTAssertEqual(cards[1].steps.first?.kind, .give)
+        p.toggle(.clopidogrel); p.toggle(.ticagrelor)
+        cards = A.urgentCards(p)
+        XCTAssertEqual(cards[1].drugs, [.aspirin, .ticagrelor])
+        XCTAssertEqual(cards[1].steps.first?.kind, .avoid)                    // platelets blocked by ticagrelor
+        for c in cards { XCTAssertEqual(Set(c.steps.map(\.id)).count, c.steps.count) }
+        p.toggle(.aspirin)
+        XCTAssertEqual(A.urgentCards(p).map(\.drugs), [[.vka], [.ticagrelor]])
     }
     func testElective() {
         for d in A.Drug.allCases {

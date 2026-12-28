@@ -113,7 +113,7 @@ public enum ModuleRegistry {
         .init(id: .isncsci, title: tr("ASIA / ISNCSCI"), subtitle: tr("Spinal cord injury: levels and AIS A–E"), isAvailable: true, payloadVersion: 1, referenceIDs: ["rupp2021", "isncsciItalian"]),
         .init(id: .postAnoxic, title: tr("Post-anoxic coma"), subtitle: tr("ERC-ESICM 2025 prognostication checklist"), isAvailable: true, payloadVersion: 1, referenceIDs: ["nolan2025"]),
         .init(id: .brainDeath, title: tr("Brain death criteria"), subtitle: tr("International or Italy (DM 11/04/2008)"), isAvailable: true, payloadVersion: 1, referenceIDs: ["greer2023", "dm2008"]),
-        .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, optic nerve, circulatory arrest"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"]),
+        .init(id: .tccd, title: "TCCD", subtitle: tr("Circle of Willis, vasospasm, nICP, optic nerve, high ICP"), isAvailable: true, payloadVersion: 1, referenceIDs: ["siro2026", "schiro2022", "robba2025"]),
         .init(id: .seizure, title: tr("Seizure and status epilepticus"), subtitle: tr("Clock, steps and drug doses by weight"), isAvailable: true, payloadVersion: 1, referenceIDs: ["aes2016", "lice2020"]),
         .init(id: .twoHelps2b, title: "2HELPS2B", subtitle: tr("Risk of seizures from 1 hour of EEG, 0–7"), isAvailable: true, payloadVersion: 1, referenceIDs: ["struck2017", "struck2020"]),
         .init(id: .ceeg, title: tr("Continuous EEG"), subtitle: tr("Where to place the electrodes"), isAvailable: true, payloadVersion: 1, referenceIDs: ["seeck2017", "herman2015b"]),

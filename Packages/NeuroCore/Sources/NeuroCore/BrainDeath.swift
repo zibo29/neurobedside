@@ -152,7 +152,7 @@ public enum BrainDeath {
                 ],
                 whatCounts: [
                     scan, angiography,
-                    tr("Transcranial Doppler: oscillating flow or short systolic spikes in the large intracranial arteries.")
+                    tr("Transcranial Doppler: oscillating flow or systolic spikes (under 200 ms and under 50 cm/s) in the large intracranial arteries.")
                 ],
                 pitfalls: [
                     report,
@@ -162,7 +162,7 @@ public enum BrainDeath {
                     tr("It does not replace correcting hypothermia or high sedative levels first (AAN 2023)."),
                     ecmo
                 ],
-                referenceIDs: ["greer2023", "ibccBrainDeath", "ihle2020"])
+                referenceIDs: ["greer2023", "ibccBrainDeath", "ihle2020", "ducrocq1998", "deana2024"])
         case .italy:
             return HelpGuide(
                 howToElicit: [
@@ -173,7 +173,7 @@ public enum BrainDeath {
                 ],
                 whatCounts: [
                     angiography, scan,
-                    tr("Transcranial Doppler: oscillating flow or short systolic spikes, in two exams at least 30 min apart."),
+                    tr("Transcranial Doppler: oscillating flow or systolic spikes (under 200 ms and under 50 cm/s), in two exams at least 30 min apart."),
                     tr("CT angiography: intracranial arteries do not fill, while the external carotids do.")
                 ],
                 pitfalls: [
@@ -185,7 +185,7 @@ public enum BrainDeath {
                     tr("Absent flow does not need to be checked again at the end of the observation (DM 2008, art. 4)."),
                     ecmo
                 ],
-                referenceIDs: ["dm2008", "marzana2022", "pro2012", "ihle2020"])
+                referenceIDs: ["dm2008", "marzana2022", "pro2012", "ihle2020", "ducrocq1998", "deana2024"])
         }
     }
 

@@ -24,6 +24,7 @@ Packages/NeuroCore/          Pure-Swift clinical logic + unit tests (no UI)
   DoCClassifier.swift        Category suggestion + advisories
   AssessmentModules.swift    Module registry, stored payloads
   TCCD.swift                 Transcranial colour-coded Doppler: colours, normal values, calculators
+  HighICP.swift              Signs of high ICP together: optic nerve, nICP, pulsatility, NPi
   TCCDMapData.swift          Lines of the arteries on the 2D map (generated, see docs/TCCD_MODEL.md)
 NeuroBedside/                SwiftUI app
 docs/                        Clinical logic, references, regulatory notes

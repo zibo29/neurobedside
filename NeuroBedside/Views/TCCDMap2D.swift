@@ -1,14 +1,74 @@
 import SwiftUI
 import NeuroCore
 
-enum TCCDMapStyle: String, CaseIterable, Identifiable {
-    case ultrasound, anatomy
-    var id: String { rawValue }
-    var title: LocalizedStringKey {
-        switch self {
-        case .ultrasound: return "Ultrasound"
-        case .anatomy: return "Anatomy"
+/// Sliding switch between the two drawings: anatomy on the left, ultrasound on the right, one over the other in between.
+/// It follows the finger and stops at every quarter.
+struct TCCDBlendSwitch: View {
+    /// 0 = anatomy, 1 = ultrasound.
+    @Binding var blend: Double
+    /// Value while the finger is down: the stored one changes only at the end.
+    @Binding var live: Double?
+    @State private var start: Double?
+    @GestureState private var dragging = false
+
+    var body: some View {
+        let value = live ?? blend
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height, thumb = w / 2, travel = w - thumb
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 9).fill(Color(.tertiarySystemFill))
+                HStack(spacing: 0) {
+                    ForEach(0..<5) { i in
+                        Circle().fill(Color.secondary.opacity(0.6)).frame(width: 4, height: 4)
+                        if i < 4 { Spacer(minLength: 0) }
+                    }
+                }
+                .padding(.horizontal, thumb / 2 - 2)
+                .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 3)
+                RoundedRectangle(cornerRadius: 7).fill(Color.accentColor.opacity(0.35))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.accentColor, lineWidth: 1.5))
+                    .frame(width: thumb - 4, height: h - 4)
+                    .offset(x: 2 + travel * value)
+                HStack(spacing: 0) {
+                    name("Anatomy", 1 - value)
+                    name("Ultrasound", value)
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 5)
+                .updating($dragging) { _, state, _ in state = true }
+                .onChanged { g in
+                    let from = start ?? value
+                    start = from
+                    live = min(max(from + Double(g.translation.width / travel), 0), 1)
+                })
+            // The ends jump to one drawing, the middle to both.
+            .simultaneousGesture(SpatialTapGesture().onEnded { g in
+                stop(at: g.location.x < w * 0.35 ? 0 : g.location.x > w * 0.65 ? 1 : 0.5)
+            })
         }
+        .frame(height: 36)
+        // At the end of the drag, and also when the system interrupts it.
+        .onChange(of: dragging) { _, on in
+            if !on, let live { stop(at: (live * 4).rounded() / 4) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .sensoryFeedback(.selection, trigger: Int((value * 4).rounded()))
+        .accessibilityRepresentation {
+            Slider(value: $blend, in: 0...1, step: 0.25) { Text("Drawing") }
+                .accessibilityValue(Text("Anatomy \(100 - Int(blend * 100))%, ultrasound \(Int(blend * 100))%"))
+        }
+    }
+
+    private func stop(at value: Double) {
+        withAnimation(.snappy) { blend = value; live = nil }
+        start = nil
+    }
+
+    private func name(_ title: LocalizedStringKey, _ weight: Double) -> some View {
+        Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            .opacity(0.55 + 0.45 * weight)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -17,7 +77,8 @@ enum TCCDMapStyle: String, CaseIterable, Identifiable {
 struct TCCDMap2D: View {
     let window: TCCD.Window
     let probeSide: TCCD.Side
-    let style: TCCDMapStyle
+    /// 0 = anatomy, 1 = ultrasound: in between the two pictures, drawn from the same model, lie one over the other.
+    let blend: Double
     @Binding var selected: TCCD.Site?
 
     private struct Item: Identifiable {
@@ -33,8 +94,10 @@ struct TCCDMap2D: View {
     /// Orbital and submandibular show one side only: the picture is the right side, mirrored for the left.
     private var isOneSided: Bool { window == .orbital || window == .submandibular }
     private var isMirrored: Bool { isOneSided && probeSide == .left }
-    private var picture: String {
-        (style == .ultrasound ? "TCCDUltrasound" : "TCCDAnatomy") + window.rawValue.capitalized
+    private func picture(_ name: String) -> some View {
+        Image(name + window.rawValue.capitalized).resizable()
+            .scaleEffect(x: isMirrored ? -1 : 1)
+            .accessibilityHidden(true)
     }
 
     private var items: [Item] {
@@ -62,12 +125,12 @@ struct TCCDMap2D: View {
             let k = geo.size.width / d.width            // points per mm
             let u = geo.size.width / 160                // the same size of text and lines in every window
             ZStack(alignment: .topLeading) {
-                Image(picture).resizable()
-                    .scaleEffect(x: isMirrored ? -1 : 1)
-                    .accessibilityHidden(true)
-                if style == .ultrasound { scales(d, k, u) }
+                picture("TCCDAnatomy")
+                picture("TCCDUltrasound").opacity(blend)
+                scales(d, k, u).opacity(blend)
                 ForEach(active.filter { $0.site == selected }) { outline($0, k, u) }
-                ForEach(style == .ultrasound ? active : items) { name($0, k, u) }
+                // The grey arteries belong to the anatomy: their names fade with it.
+                ForEach(items) { name($0, k, u).opacity($0.flow == nil ? 1 - blend : 1) }
                 sideNames(geo.size, u)
                 UnevenRoundedRectangle(bottomLeadingRadius: 2 * u, bottomTrailingRadius: 2 * u).fill(Color.white)
                     .frame(width: 16 * u, height: (d.probe[1] + 1.6) * k)          // down to the first echoes
@@ -85,7 +148,7 @@ struct TCCDMap2D: View {
         .clipShape(RoundedRectangle(cornerRadius: Bedside.corner))
         .overlay(RoundedRectangle(cornerRadius: Bedside.corner).stroke(Color.secondary.opacity(0.4), lineWidth: 1))
         .environment(\.colorScheme, .dark)
-        .id("\(window.rawValue)-\(probeSide.rawValue)-\(style.rawValue)")
+        .id("\(window.rawValue)-\(probeSide.rawValue)")
         .transition(.opacity)
         .dynamicTypeSize(...DynamicTypeSize.large)       // the drawing does not grow with the text; the card below does
     }

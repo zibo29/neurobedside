@@ -545,7 +545,6 @@
 "Arteries" = "Arterie";
 "Vasospasm" = "Vasospasmo";
 "nICP" = "nICP";
-"Flow arrest" = "Arresto";
 "Arteries and colours" = "Arterie e colori";
 "nICP and midline" = "nICP e linea mediana";
 "How to measure" = "Come misurare";
@@ -583,9 +582,6 @@
 "Significant: confirm with CT" = "Significativo: confermare con la TC";
 "nCPP" = "nCPP";
 "Enter the mean arterial pressure to estimate nICP." = "Inserisci la pressione arteriosa media per stimare la nICP.";
-"Was flow seen earlier through the same window?" = "In precedenza si era visto flusso dalla stessa finestra?";
-"Same pattern on a second study after at least 30 minutes?" = "Stesso quadro in un secondo esame dopo almeno 30 minuti?";
-"Ancillary test: it does not replace the clinical examination and the apnea test." = "Indagine strumentale: non sostituisce l'esame clinico e il test di apnea.";
 "ICA neck" = "ACI collo";
 "ICA siphon" = "Sifone ACI";
 "OA" = "AO";
@@ -597,7 +593,6 @@
 "Calculated: %@" = "Calcolata: %@";
 "Next: vasospasm" = "Avanti: vasospasmo";
 "Next: nICP" = "Avanti: nICP";
-"Next: flow arrest" = "Avanti: arresto di circolo";
 "Non-invasive ICP" = "PIC non invasiva";
 "Optic nerve sheath" = "Guaina del nervo ottico";
 "Skull-base fracture or eye injury?" = "Frattura della base cranica o lesione oculare?";
@@ -733,3 +728,16 @@
 "Brain" = "Encefalo";
 "Small branches" = "Rami minori";
 "Names" = "Nomi";
+
+/* High ICP page, NPi and sliding switch of the map (build 46) */
+"High ICP" = "PIC elevata";
+"Next: high ICP" = "Avanti: PIC elevata";
+"Midline shift: %@ mm" = "Shift della linea mediana: %@ mm";
+"To measure" = "Da misurare";
+"Not to be measured" = "Da non misurare";
+"Pupils: NPi" = "Pupille: NPi";
+"Index from the pupillometer, 0 to 5" = "Indice del pupillometro, da 0 a 5";
+"NPi" = "NPi";
+"First: %@" = "Prima misura: %@";
+"NPi goes from 0 to 5: check the value." = "L'NPi va da 0 a 5: controlla il valore.";
+"Anatomy %lld%%, ultrasound %lld%%" = "Anatomia %lld%%, ecografia %lld%%";

@@ -28,12 +28,16 @@ struct AntithromboticsView: View {
                     }
                     ForEach(Antithrombotics.Group.allCases) { group($0) }
                     if !payload.shown.isEmpty { patientCard }
-                    ForEach(payload.shown) { urgent ? AnyView(urgentCard($0)) : AnyView(electiveCard($0)) }
+                    if urgent {
+                        ForEach(Antithrombotics.urgentCards(payload)) { urgentCard($0) }
+                    } else {
+                        ForEach(payload.shown) { electiveCard($0) }
+                    }
                     if urgent { restartCard }
                     TextField("Notes", text: $payload.notes, axis: .vertical).textFieldStyle(.roundedBorder)
                     ExaminerInline()
                     PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill", action: save).disabled(payload.shown.isEmpty)
-                    ReferenceLine(ids: urgent ? ["nicuCoagulation2025", "greenberg2022", "rossaint2023", "frontera2016", "vallejo2026"] : ["nicuCoagulation2025", "iaquaniello2026", "douketis2022", "vivas2026"])
+                    ReferenceLine(ids: urgent ? ["nicuCoagulation2025", "greenberg2022", "rossaint2023", "frontera2016", "vallejo2026", "godier2019", "barra2020"] : ["nicuCoagulation2025", "iaquaniello2026", "douketis2022", "vivas2026"])
                 }
                 .padding()
             }
@@ -142,10 +146,13 @@ struct AntithromboticsView: View {
 
     // MARK: Cards
 
-    private func urgentCard(_ d: Antithrombotics.Drug) -> some View {
+    private func urgentCard(_ card: Antithrombotics.UrgentCard) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: d.title).font(.title3.bold())
-            ForEach(Antithrombotics.urgent(d, payload)) { step($0) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: card.title).font(.title3.bold())
+                if let s = card.subtitle { Text(verbatim: s).font(.callout).foregroundStyle(.secondary) }
+            }
+            ForEach(card.steps) { step($0) }
         }
         .bedsideCard(tint: .orange)
     }

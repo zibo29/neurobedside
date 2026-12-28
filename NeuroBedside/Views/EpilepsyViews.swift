@@ -391,7 +391,7 @@ struct SeizureView: View {
             ForEach(payload.given) { g in
                 HStack {
                     Text(verbatim: g.at.formatted(date: .omitted, time: .shortened)).monospacedDigit().foregroundStyle(.secondary)
-                    Text(verbatim: "\(Seizure.drug(g.drug)?.name ?? "") \(g.amount)").fontWeight(.semibold)
+                    Text(verbatim: [Seizure.drug(g.drug)?.name, Seizure.drug(g.drug)?.route, g.amount].compactMap { $0 }.joined(separator: " ")).fontWeight(.semibold)
                     Spacer(minLength: 0)
                     Button { payload.given.removeAll { $0.id == g.id } } label: {
                         Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(.secondary).frame(width: 44, height: 36)

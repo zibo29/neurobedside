@@ -351,60 +351,6 @@ public enum TCCD {
     /// Midline shift, mm: half the difference between the distances skull–third ventricle from the two sides.
     public static func midlineShift(right: Double, left: Double) -> Double { abs(right - left) / 2 }
     public static let significantShift = 5.0
-
-    // MARK: Circulatory arrest
-
-    public enum ArrestSite: String, Codable, CaseIterable, Sendable, Identifiable {
-        case mcaRight, mcaLeft, basilar
-        public var id: String { rawValue }
-        public var title: String {
-            switch self {
-            case .mcaRight: return Side.right.mcaTitle
-            case .mcaLeft: return Side.left.mcaTitle
-            case .basilar: return tr("Basilar or vertebral artery")
-            }
-        }
-    }
-
-    public enum FlowPattern: String, Codable, CaseIterable, Sendable, Identifiable {
-        case forward, oscillating, spikes, noSignal
-        public var id: String { rawValue }
-        public var title: String {
-            switch self {
-            case .forward: return tr("Forward flow")
-            case .oscillating: return tr("Oscillating")
-            case .spikes: return tr("Systolic spikes")
-            case .noSignal: return tr("No signal")
-            }
-        }
-        public var detail: String {
-            switch self {
-            case .forward: return tr("Flow goes forward in diastole too, or does not reverse.")
-            case .oscillating: return tr("Forward in systole, reversed in diastole, with no net flow.")
-            case .spikes: return tr("Only short systolic spikes: under 200 ms and under 50 cm/s.")
-            case .noSignal: return tr("Counts only if flow was seen earlier through the same window.")
-            }
-        }
-    }
-
-    public enum ArrestVerdict: Equatable, Sendable {
-        case incomplete
-        case flowPresent
-        /// A vessel without signal, and no proof that its window is good.
-        case windowNotProven
-        case repeatNeeded
-        case compatible
-
-        public var title: String {
-            switch self {
-            case .incomplete: return tr("Choose the waveform in all three vessels")
-            case .flowPresent: return tr("Forward flow present: pattern of circulatory arrest not met")
-            case .windowNotProven: return tr("No signal without a proven window: cannot be interpreted")
-            case .repeatNeeded: return tr("Pattern of circulatory arrest: repeat after 30 minutes")
-            case .compatible: return tr("Pattern compatible with cerebral circulatory arrest")
-            }
-        }
-    }
 }
 
 public struct TCCDPayload: Codable, Sendable, Equatable {
@@ -417,10 +363,6 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
     /// Distance from the skull to the third ventricle, mm.
     public var midlineRight: Double?
     public var midlineLeft: Double?
-    /// Keyed by `TCCD.ArrestSite.rawValue`.
-    public var arrest: [String: TCCD.FlowPattern] = [:]
-    public var windowProven: Bool?
-    public var repeatedAfter30Min: Bool?
     /// Optic nerve sheath diameter, mm, and the first value recorded for this patient.
     public var sheathRight: Double?
     public var sheathLeft: Double?
@@ -428,6 +370,11 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
     public var sheathBaselineLeft: Double?
     /// Skull-base fracture or eye injury.
     public var sheathNotUsable: Bool?
+    /// Neurological Pupil index, 0–5, and the first value recorded for this patient.
+    public var npiRight: Double?
+    public var npiLeft: Double?
+    public var npiBaselineRight: Double?
+    public var npiBaselineLeft: Double?
     public var notes = ""
     public init() {}
 
@@ -437,8 +384,8 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
     }
 
     public var isEmpty: Bool {
-        measurements.isEmpty && midlineShift == nil && arrest.isEmpty && sheathRight == nil && sheathLeft == nil
-            && rosenthalRight == nil && rosenthalLeft == nil
+        measurements.isEmpty && midlineShift == nil && sheathRight == nil && sheathLeft == nil
+            && rosenthalRight == nil && rosenthalLeft == nil && npiRight == nil && npiLeft == nil
     }
 
     // MARK: Vasospasm
@@ -511,16 +458,6 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
         return midlineRight > midlineLeft ? .left : .right
     }
 
-    // MARK: Circulatory arrest
-
-    public var arrestVerdict: TCCD.ArrestVerdict {
-        let patterns = TCCD.ArrestSite.allCases.compactMap { arrest[$0.rawValue] }
-        if patterns.contains(.forward) { return .flowPresent }
-        guard patterns.count == TCCD.ArrestSite.allCases.count else { return .incomplete }
-        if patterns.contains(.noSignal) && windowProven != true { return .windowNotProven }
-        return repeatedAfter30Min == true ? .compatible : .repeatNeeded
-    }
-
     public var summary: String {
         var parts: [String] = []
         for side in TCCD.Side.allCases {
@@ -541,9 +478,11 @@ public struct TCCDPayload: Codable, Sendable, Equatable {
         for side in TCCD.Side.allCases {
             if let mm = sheathValue(side) { parts.append(trf(side == .right ? "Right optic nerve %.1f mm" : "Left optic nerve %.1f mm", mm)) }
         }
+        for side in TCCD.Side.allCases {
+            if npi(side) != nil, let v = npiValue(side) { parts.append(trf(side == .right ? "Right NPi %.1f" : "Left NPi %.1f", v)) }
+        }
         if icpScreen != .incomplete { parts.append(icpScreen.title) }
         if let midlineShift { parts.append([trf("Midline shift %.1f mm", midlineShift), midlineShiftToward?.towardTitle].compactMap { $0 }.joined(separator: " ")) }
-        if !arrest.isEmpty { parts.append(arrestVerdict.title) }
         if parts.isEmpty { return measurements.isEmpty ? tr("TCCD: no measurements") : trf("TCCD: %d vessels measured", measurements.count) }
         return parts.joined(separator: " · ")
     }
@@ -599,24 +538,6 @@ extension TCCD {
             tr("Do not use it with non-pulsatile flow (V-A ECMO, LVAD). A previous craniectomy changes the measurements.")
         ],
         referenceIDs: ["robba2025", "robba2026", "siro2026", "baska2024", "rasulo2022", "czosnyka1998", "stolz1999", "pocusTCD", "nicu2025", "sonic2025"])
-
-    public static let arrestGuide = HelpGuide(
-        howToElicit: [
-            tr("Before starting: systolic pressure at least 70 mmHg, stable."),
-            tr("Study both middle cerebral arteries and the basilar or vertebral arteries."),
-            tr("Repeat the whole study after at least 30 minutes.")
-        ],
-        whatCounts: [
-            tr("Oscillating flow: forward in systole and reversed in diastole, with zero net flow."),
-            tr("Systolic spikes: under 200 ms and under 50 cm/s, with no flow in the rest of the cycle."),
-            tr("No signal: valid only if flow was seen earlier through the same window.")
-        ],
-        pitfalls: [
-            tr("It is an ancillary test: it does not replace the clinical examination and the apnea test. Follow local law."),
-            tr("Diastolic flow can persist despite brain death after craniectomy or skull-base fracture, in anoxic injury or with an intra-aortic balloon pump."),
-            tr("10–20% of patients have no usable temporal window.")
-        ],
-        referenceIDs: ["ducrocq1998", "deana2024", "greer2023", "nicu2025"])
 
     public static let mapGuide = HelpGuide(
         howToElicit: [
@@ -688,7 +609,7 @@ public enum TCCDReferences {
     public static let robba2025 = Reference(
         id: "robba2025",
         citation: "Robba C, Picetti E, Vásquez-García S, et al. The Brussels consensus for non-invasive ICP monitoring when invasive systems are not available in the care of TBI patients (B-ICONIC). Intensive Care Med. 2025;51(1):4-20.",
-        doi: "10.1007/s00134-024-07756-2", status: .verified, note: "Full text supplied by Dave. TBI only.")
+        doi: "10.1007/s00134-024-07756-2", status: .verified, note: "Full text supplied by Dave. TBI only. Statements 27 and 31 on NPi read again in the published version.")
     public static let rasulo2022 = Reference(
         id: "rasulo2022",
         citation: "Rasulo FA, Calza S, Robba C, et al. Transcranial Doppler as a screening test to exclude intracranial hypertension in brain-injured patients: the IMPRESSIT-2 study. Crit Care. 2022;26(1):110.",
@@ -733,6 +654,18 @@ public enum TCCDReferences {
         id: "hirzallah2024",
         citation: "Hirzallah MI, Lochner P, Hafeez MU, et al. Optic nerve sheath diameter point-of-care ultrasonography quality criteria checklist: an international consensus statement. Crit Care Med. 2024;52(10):1543-1556.",
         doi: "10.1097/CCM.0000000000006345", status: .partiallyVerified, note: "Abstract read; the criteria were read in the SoNIC 2025 slides that reproduce the checklist.")
+    public static let petrosino2025 = Reference(
+        id: "petrosino2025",
+        citation: "Petrosino M, Gouvêa Bogossian E, Rebora P, et al. Neurological Pupil Index and intracranial hypertension in patients with acute brain injury: a secondary analysis of the ORANGE study. JAMA Neurol. 2025;82(2):176-184.",
+        doi: "10.1001/jamaneurol.2024.4189", status: .verified, note: "Abstract read: 318 patients, 8692 measurements, no significant association between ICP and an abnormal (below 3) or absent NPi.")
+    public static let citerio2026 = Reference(
+        id: "citerio2026",
+        citation: "Citerio G, Taccone FS. How we use the neurological pupil index (NPi). Crit Care. 2026;30(1):349.",
+        doi: "10.1186/s13054-026-06177-5", status: .verified, note: "Full text read: scale, confirmation of abnormal values, causes of a low NPi other than ICP. The authors advise the maker of the pupillometer.")
+    public static let pansell2022 = Reference(
+        id: "pansell2022",
+        citation: "Pansell J, Hack R, Rudberg P, Bell M, Cooray C. Can quantitative pupillometry be used to screen for elevated intracranial pressure? A retrospective cohort study. Neurocrit Care. 2022;37(2):531-537.",
+        doi: "10.1007/s12028-022-01518-y", status: .verified, note: "Abstract read: 65 patients, ICP of 20 mmHg or more. AUROC 0.72, negative predictive value 96.7%, positive 13.4%.")
     public static let robba2018 = Reference(
         id: "robba2018",
         citation: "Robba C, Santori G, Czosnyka M, et al. Optic nerve sheath diameter measured sonographically as non-invasive estimator of intracranial pressure: a systematic review and meta-analysis. Intensive Care Med. 2018;44(8):1284-1294.",
@@ -772,5 +705,5 @@ public enum TCCDReferences {
     public static let all = [siro2026, schiro2022, nedelmann2009, lindegaard1989, sviri2006, soustiel2002, robba2025, rasulo2022,
                              czosnyka1998, stolz1999, ducrocq1998, deana2024, ibccSono, pocusTCD, nicu2025, grittiTCCD, sonic2025,
                              hirzallah2024, robba2018, robba2026, melo2025, aspide2020, bartels2024, fda2023, connolly2018, oertel2005, baska2024, pansell2023,
-                             erdogmus2007, mitsuhashi2009]
+                             erdogmus2007, mitsuhashi2009, petrosino2025, citerio2026, pansell2022]
 }
