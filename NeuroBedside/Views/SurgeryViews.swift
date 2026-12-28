@@ -37,7 +37,7 @@ struct AntithromboticsView: View {
                     TextField("Notes", text: $payload.notes, axis: .vertical).textFieldStyle(.roundedBorder)
                     ExaminerInline()
                     PrimaryButton(title: "Save", systemImage: "square.and.arrow.down.fill", action: save).disabled(payload.shown.isEmpty)
-                    ReferenceLine(ids: urgent ? ["nicuCoagulation2025", "greenberg2022", "rossaint2023", "frontera2016", "vallejo2026", "godier2019", "barra2020"] : ["nicuCoagulation2025", "iaquaniello2026", "douketis2022", "vivas2026"])
+                    ReferenceLine(ids: urgent ? ["nicuCoagulation2025", "greenberg2022", "rossaint2023", "frontera2016", "vallejo2026", "godier2019", "prabhakaran2026", "barra2020"] : ["nicuCoagulation2025", "iaquaniello2026", "douketis2022", "vivas2026"])
                 }
                 .padding()
             }

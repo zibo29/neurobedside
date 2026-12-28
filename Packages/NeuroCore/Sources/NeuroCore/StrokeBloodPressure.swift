@@ -216,8 +216,8 @@ public enum StrokeReferences {
         id: "prabhakaran2026",
         citation: "Prabhakaran S, Gonzalez NR, Zachrison KS, et al. 2026 Guideline for the early management of patients with acute ischemic stroke: a guideline from the AHA/ASA. Stroke. 2026;57(8):e316-e436.",
         doi: "10.1161/STR.0000000000000513",
-        status: .partiallyVerified,
-        note: "PubMed 41582814. Section 4.3 (blood pressure) read only through secondary summaries; full text not accessible.")
+        status: .verified,
+        note: "Full text supplied by Dave, with the correction (Stroke. 2026;57:e461-e467, doi 10.1161/STR.0000000000000530), which leaves the limits and doses used here unchanged. Read: section 4.3 (blood pressure, pp. e350-e352) and Table 5 (bleeding within 24 h of thrombolysis, p. e355).")
     public static let qaryouti2023 = Reference(
         id: "qaryouti2023",
         citation: "Qaryouti D, Greene-Chandos D. Neurocritical care aspects of ischemic stroke management. Crit Care Clin. 2023;39:55-70.",

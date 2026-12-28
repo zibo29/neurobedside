@@ -209,11 +209,12 @@ public enum Antithrombotics {
         case .thrombolytic:
             return [Step(kind: .give, title: tr("Stop the infusion and give cryoprecipitate"), amount: tr("10 units"),
                          detail: tr("IV over 10–30 min, without waiting for the fibrinogen result. For symptomatic haemorrhage within 24 h of the drug.")),
+                    Step(kind: .give, title: tr("Cryoprecipitate delayed or refused: tranexamic acid"), amount: "1000 mg",
+                         detail: tr("IV over 10 min. NCS/SCCM gives 10–15 mg/kg over 20 min.")),
                     Step(kind: .give, title: tr("No cryoprecipitate: fibrinogen concentrate"), amount: "2 g",
                          detail: tr("Most European hospitals have no cryoprecipitate. 2 g is about the fibrinogen of 10 units. Little evidence: one series of 24 patients.")),
-                    Step(kind: .give, title: tr("Neither available quickly: tranexamic acid"),
-                         amount: w.flatMap { adultWeights.contains($0) ? "\(text(10 * $0...15 * $0, step: 10)) mg" : nil }, detail: tr("10–15 mg/kg IV over 20 min.")),
-                    Step(kind: .check, title: tr("Fibrinogen"), detail: tr("Send it at once and repeat it 30–60 min after the dose. Below 150 mg/dL: another dose.")),
+                    Step(kind: .check, title: tr("Blood tests at once"),
+                         detail: tr("Fibrinogen, blood count, PT/INR, aPTT, type and cross-match. Repeat fibrinogen 30–60 min after the dose: below 150 mg/dL, another dose. 10 units of cryoprecipitate raise it by about 50 mg/dL.")),
                     Step(kind: .note, title: tr("Tenecteplase: fibrinogen is often normal"),
                          detail: tr("In one study it fell in 4 patients in 10 after alteplase and in none of 35 after tenecteplase. A normal value does not exclude the effect of the drug."))]
         }
@@ -497,12 +498,6 @@ public enum AntithromboticReferences {
         citation: "American Heart Association. Intracranial hemorrhage: reversal of anticoagulant, antiplatelet and thrombolytic agents. Hemorrhagic stroke toolkit (file dated May 2021).",
         status: .partiallyVerified,
         note: "Unsigned summary sheet, read online: 2 units of platelets for clopidogrel, prasugrel or dual therapy; fibrinogen repeated 30 min after cryoprecipitate, more below 150 mg/dL.")
-    public static let powers2018 = Reference(
-        id: "powers2018",
-        citation: "Powers WJ, Rabinstein AA, Ackerson T, et al. 2018 guidelines for the early management of patients with acute ischemic stroke. AHA/ASA. Stroke. 2018;49(3):e46-e110.",
-        doi: "10.1161/STR.0000000000000158",
-        status: .partiallyVerified,
-        note: "Table 8 read: cryoprecipitate 10 units over 10–30 min, again below 200 mg/dL; tranexamic acid 1000 mg over 10 min. The app keeps the 150 mg/dL limit of NCS/SCCM.")
     public static let charbonnier2021 = Reference(
         id: "charbonnier2021",
         citation: "Charbonnier G, Bonnet L, Biondi A, Moulin T. Intracranial bleeding after reperfusion therapy in acute ischemic stroke. Front Neurol. 2021;11:629920.",
@@ -521,6 +516,6 @@ public enum AntithromboticReferences {
         doi: "10.1177/23969873251345387",
         status: .verified,
         note: "Abstract read: fibrinogen depletion at 2 h in 38% of 81 patients after alteplase and in none of 35 after tenecteplase.")
-    public static let all = [nicuCoagulation2025, iaquaniello2026, iaquanielloSurvey2026, rossaint2023, iaccarino2024, godier2019, ahaICHReversal, powers2018, charbonnier2021, barra2020, theodorou2025, greenberg2022, frontera2016, vallejo2026,
+    public static let all = [nicuCoagulation2025, iaquaniello2026, iaquanielloSurvey2026, rossaint2023, iaccarino2024, godier2019, ahaICHReversal, charbonnier2021, barra2020, theodorou2025, greenberg2022, frontera2016, vallejo2026,
                              kuramatsu2015, pollack2017, connolly2024, ondexxya, baharoglu2016, ahaReversal2019, douketis2022, vivas2026, garwood2011, farkas]
 }

@@ -132,7 +132,7 @@ The app shows the AHA/ASA 2022 caution against using scores alone to limit care 
 - Inputs: thrombolysis (not done / about to start / done), thrombectomy (not done / planned or in progress / done), final TICI.
 - Limits, strictly below: no reperfusion 220/120 (first 48–72 h, permissive); before the bolus 185/110; after thrombolysis, during and
   for 24 h after thrombectomy 180/105. After thrombolysis or TICI 2b–3: do not actively lower systolic below 140.
-  Sources: ESO 2025 update (Sandset 2026, abstract verified) and AHA/ASA 2026 section 4.3 (**partially verified**, secondary summaries).
+  Sources: ESO 2025 update (Sandset 2026, abstract verified) and AHA/ASA 2026 section 4.3 (full text read on 2026-12-28, pp. e350–e352: all limits confirmed; the correction does not change them).
 - The table supplied with the request (Qaryouti 2023) has the before/after thrombolysis rows swapped, against its own text; the
   guideline values are used. Its 120–160 (TICI 2b–3) and 120–180 (TICI ≤ 2a) ranges are only mentioned in the info sheet.
 - **Low pressure** (build 37): no stroke guideline gives a number. AHA/ASA 2019 (section 3.2): correct hypotension and hypovolaemia. The app warns below
@@ -341,10 +341,14 @@ Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83)
 - **Ticagrelor**: no useful effect of platelets within 24 h, partial later (GIHP 2019).
 - **Desmopressin** 0.3 µg/kg (NICU 2025) unchanged. NCS/SCCM 2016: 0.4 µg/kg; 2026: no recommendation; GIHP does not propose it.
 - **Head injury**: no recommendation for or against platelets (NCS/SCCM 2026).
-- **Cryoprecipitate**: 10 units (NCS/SCCM 2016, kept in 2026) was already right. Added: over 10–30 min (Powers 2018), without waiting for the fibrinogen (AHA/ASA 2017 in Charbonnier 2021).
+- **Cryoprecipitate**: 10 units (NCS/SCCM 2016, kept in 2026) was already right. Added: over 10–30 min (AHA/ASA 2026, Table 5), without waiting for the fibrinogen (AHA/ASA 2017 in Charbonnier 2021).
 - **Fibrinogen concentrate 2 g** where there is no cryoprecipitate, as in most European countries (Rossaint 2023). 3–4 g = 15–20 units (Rossaint), so 10 units are about 2 g **[INFERENCE]**;
   Barra 2020 gave about 2.2 g as first dose to 24 patients. Not in the stroke guidelines.
-- **Limit for another dose**: 150 mg/dL (NCS/SCCM, AHA/ASA 2017); the 2018 AHA/ASA table says 200. The AHA/ASA 2026 table could not be read. **[NOT VERIFIED]**
+- **Limit for another dose**: 150 mg/dL (NCS/SCCM, AHA/ASA 2017 and 2026; the 2018 table said 200).
+- **AHA/ASA 2026, Table 5** (p. e355, full text from Dave, build 50; not changed by the correction): tranexamic acid 1000 mg over 10 min in place of 10–15 mg/kg over 20 min (NCS/SCCM 2016), which stays in the text.
+  It now comes before fibrinogen concentrate, which the table does not mention: the table names it above all when cryoprecipitate is not available in time or blood products are refused.
+  Added: blood count, PT/INR, aPTT, type and cross-match; 10 units raise fibrinogen by nearly 50 mg/dL.
+  Left out: head CT "if a clinical concern exists" (the page starts from a known haemorrhage), aminocaproic acid as alternative (4–5 g over 1 h, then 1 g).
 - **Tenecteplase**: fibrinogen depletion 38% after alteplase, 0% after tenecteplase (Theodorou 2025). "A normal value does not exclude the effect of the drug" is an **[INFERENCE]** from these data.
 
 ### 3D view: two fingers (build 47, Dave 2026-12-28)

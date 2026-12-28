@@ -1325,7 +1325,7 @@ final class AntithromboticsTests: XCTestCase {
         p.weight = 70
         XCTAssertEqual(A.urgent(.aspirin, p)[1].amount, "21 µg")
         XCTAssertTrue(A.urgent(.fondaparinux, p)[0].amount?.hasPrefix("1400 ") == true)
-        XCTAssertEqual(A.urgent(.thrombolytic, p)[2].amount, "700–1050 mg")
+        XCTAssertEqual(A.urgent(.thrombolytic, p).compactMap(\.amount).dropFirst(), ["1000 mg", "2 g"])   // fixed doses
         p.weight = 20
         XCTAssertNil(A.urgent(.xaInhibitor, p)[0].amount)
     }

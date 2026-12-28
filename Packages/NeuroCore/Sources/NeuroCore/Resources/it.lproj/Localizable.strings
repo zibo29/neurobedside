@@ -1240,8 +1240,7 @@
 "Not recommended for these drugs, even before surgery." = "Sconsigliate per questi farmaci, anche prima dell'intervento.";
 "Stop the infusion and give cryoprecipitate" = "Sospendere l'infusione e somministrare crioprecipitato";
 "10 units" = "10 unità";
-"10–15 mg/kg IV over 20 min." = "10–15 mg/kg EV in 20 min.";
-"Fibrinogen" = "Fibrinogeno";
+"IV over 10 min. NCS/SCCM gives 10–15 mg/kg over 20 min." = "EV in 10 min. NCS/SCCM indica 10–15 mg/kg in 20 min.";
 "Last tablet within 2 h: activated charcoal" = "Ultima compressa entro 2 h: carbone attivo";
 "Only with a protected airway." = "Solo con vie aeree protette.";
 "No surgery: no platelets" = "Senza intervento: niente piastrine";
@@ -1338,7 +1337,8 @@
 "IV over 10–30 min, without waiting for the fibrinogen result. For symptomatic haemorrhage within 24 h of the drug." = "EV in 10–30 min, senza attendere il risultato del fibrinogeno. Per emorragia sintomatica entro 24 h dal farmaco.";
 "No cryoprecipitate: fibrinogen concentrate" = "Crioprecipitato non disponibile: fibrinogeno concentrato";
 "Most European hospitals have no cryoprecipitate. 2 g is about the fibrinogen of 10 units. Little evidence: one series of 24 patients." = "In gran parte dell'Europa il crioprecipitato non è disponibile. 2 g corrispondono circa al fibrinogeno di 10 unità. Poche prove: una casistica di 24 pazienti.";
-"Neither available quickly: tranexamic acid" = "Nessuno dei due subito disponibile: acido tranexamico";
-"Send it at once and repeat it 30–60 min after the dose. Below 150 mg/dL: another dose." = "Dosarlo subito e ripeterlo 30–60 min dopo la dose. Sotto 150 mg/dL: un'altra dose.";
+"Cryoprecipitate delayed or refused: tranexamic acid" = "Crioprecipitato in ritardo o rifiutato: acido tranexamico";
+"Blood tests at once" = "Esami del sangue subito";
+"Fibrinogen, blood count, PT/INR, aPTT, type and cross-match. Repeat fibrinogen 30–60 min after the dose: below 150 mg/dL, another dose. 10 units of cryoprecipitate raise it by about 50 mg/dL." = "Fibrinogeno, emocromo, PT/INR, aPTT, gruppo e prove crociate. Ripetere il fibrinogeno 30–60 min dopo la dose: sotto 150 mg/dL, un'altra dose. 10 unità di crioprecipitato lo aumentano di circa 50 mg/dL.";
 "Tenecteplase: fibrinogen is often normal" = "Tenecteplasi: fibrinogeno spesso normale";
 "In one study it fell in 4 patients in 10 after alteplase and in none of 35 after tenecteplase. A normal value does not exclude the effect of the drug." = "In uno studio si riduceva in 4 pazienti su 10 dopo alteplasi e in nessuno dei 35 trattati con tenecteplasi. Un valore normale non esclude l'effetto del farmaco.";
