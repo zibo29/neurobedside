@@ -617,7 +617,7 @@ final class TCCDStage: UIView, UIGestureRecognizerDelegate {
         for t in tags.sorted(by: { rank($0) < rank($1) }) {
             guard layers.names, let p = onScreen(t.point) else { t.isHidden = true; continue }
             let r = CGRect(x: p.x + 8, y: p.y - t.bounds.height / 2, width: t.bounds.width, height: t.bounds.height)
-            t.isHidden = !bounds.contains(r) || used.contains { $0.intersects(r.insetBy(dx: -2, dy: 0)) }
+            t.isHidden = !bounds.contains(r) || used.contains { $0.intersects(r.insetBy(dx: -5, dy: -4)) }
             if !t.isHidden { t.frame = r; used.append(r) }
         }
     }
