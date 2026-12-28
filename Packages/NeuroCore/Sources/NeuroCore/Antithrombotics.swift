@@ -210,7 +210,7 @@ public enum Antithrombotics {
             return [Step(kind: .give, title: tr("Stop the infusion and give cryoprecipitate"), amount: tr("10 units"),
                          detail: tr("IV over 10–30 min, without waiting for the fibrinogen result. For symptomatic haemorrhage within 24 h of the drug.")),
                     Step(kind: .give, title: tr("No cryoprecipitate: fibrinogen concentrate"), amount: "2 g",
-                         detail: tr("Most European hospitals have no cryoprecipitate. 2 g is about the fibrinogen of 10 units. Little evidence: one series of 24 patients.")),
+                         detail: tr("Most European hospitals have no cryoprecipitate. 2 g is about the fibrinogen of 10 units. Little evidence: one series of 24 patients.")),
                     Step(kind: .give, title: tr("Neither available quickly: tranexamic acid"),
                          amount: w.flatMap { adultWeights.contains($0) ? "\(text(10 * $0...15 * $0, step: 10)) mg" : nil }, detail: tr("10–15 mg/kg IV over 20 min.")),
                     Step(kind: .check, title: tr("Fibrinogen"), detail: tr("Send it at once and repeat it 30–60 min after the dose. Below 150 mg/dL: another dose.")),
