@@ -352,3 +352,4 @@ Dave (2026-12-27): follow the NICU 2025 vol. 1 chapter (session 15, pp. 80–83)
 - The model cannot be moved out of the picture. A button under the layers brings back the initial view after any change.
 - Build 48: the second finger is accepted also while the first one is turning the model. A typing error in one eye (optic nerve or NPi) hides the result of the other eye unless that one is abnormal,
   and such values are never used as first measurement.
+- Build 49: on the Anatomy–Ultrasound switch a short slide no longer counts as a tap.
