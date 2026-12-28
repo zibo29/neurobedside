@@ -210,7 +210,7 @@ struct LanguageSection: View {
                 changed = true
             }
             if changed {
-                Label("Close and reopen the app to apply. / Chiudi e riapri l'app per applicare.",
+                Label("Force close the app from the app switcher, then reopen it. / Chiudi forzatamente l'app dal selettore app, poi riaprila.",
                       systemImage: "arrow.clockwise")
                     .font(.callout).foregroundStyle(.orange)
             }
